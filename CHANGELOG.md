@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Mesaj outbound SMS provider with per-recipient result mapping (#93).
+
 - Jusibe outbound SMS provider with fluent and configuration-based registration (#175).
 
 - XCall outbound SMS provider with fluent and configuration-based registration (#100).

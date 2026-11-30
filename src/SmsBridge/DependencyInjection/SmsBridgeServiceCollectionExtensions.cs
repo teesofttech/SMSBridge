@@ -128,6 +128,9 @@ public static class SmsBridgeServiceCollectionExtensions
                 case SmsProviderType.Jusibe:
                     builder.UseJusibe(name, config => BindProviderConfiguration(providerSection, config));
                     break;
+                case SmsProviderType.Mesaj:
+                    builder.UseMesaj(name, config => BindProviderConfiguration(providerSection, config));
+                    break;
                 case SmsProviderType.Termii:
                     builder.UseTermii(name, config => BindProviderConfiguration(providerSection, config));
                     break;
