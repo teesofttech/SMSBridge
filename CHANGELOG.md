@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- KudiSMS corporate outbound SMS provider with fluent and configuration-based registration (#92).
+
 - Voicebip outbound SMS provider with fluent and configuration-based registration (#174).
 
 - Mesaj outbound SMS provider with per-recipient result mapping (#93).

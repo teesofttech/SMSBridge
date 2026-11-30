@@ -134,6 +134,9 @@ public static class SmsBridgeServiceCollectionExtensions
                 case SmsProviderType.Voicebip:
                     builder.UseVoicebip(name, config => BindProviderConfiguration(providerSection, config));
                     break;
+                case SmsProviderType.KudiSms:
+                    builder.UseKudiSms(name, config => BindProviderConfiguration(providerSection, config));
+                    break;
                 case SmsProviderType.Termii:
                     builder.UseTermii(name, config => BindProviderConfiguration(providerSection, config));
                     break;

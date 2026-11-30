@@ -409,3 +409,25 @@ testing with SMSBridge failover enabled, configure the fallback for testing too.
 Voicebip returns a `queued` status when it accepts an SMS for dispatch.
 The returned message ID identifies the submission.
 [Send a message](https://docs.voicebip.com/api/messages/send-message)
+
+## KudiSMS (Corporate SMS)
+
+```csharp
+.UseKudiSms("kudisms", o =>
+{
+    o.ApiKey = configuration["KudiSms:ApiKey"];
+    o.From = configuration["KudiSms:From"];
+});
+```
+
+For configuration-based registration, set `Type` to `KudiSms` and supply
+`ApiKey` and `From`. Use a KudiSMS-approved corporate sender ID for
+transactional alerts and notifications. A message-level `From` can
+select another approved corporate sender.
+
+Provide one recipient in international format, such as `+2348012345678`.
+SMSBridge sends the digits and credentials in an HTTPS multipart form
+to the corporate endpoint. A successful acknowledgement includes the
+recipient and provider message ID.
+[Corporate SMS reference](https://www.kudisms.net/docs/sms/#send-corporate-sms) ·
+[Official Postman collection](https://documenter.getpostman.com/view/44181644/2sB2cd3HUd)

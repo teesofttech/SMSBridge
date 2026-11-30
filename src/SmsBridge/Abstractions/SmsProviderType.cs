@@ -24,5 +24,6 @@ public enum SmsProviderType
     XCall = 19,
     Jusibe = 20,
     Mesaj = 21,
-    Voicebip = 22
+    Voicebip = 22,
+    KudiSms = 23
 }

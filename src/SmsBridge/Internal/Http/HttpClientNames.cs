@@ -24,4 +24,5 @@ internal static class HttpClientNames
     public const string Jusibe = "SmsBridge.Jusibe";
     public const string Mesaj = "SmsBridge.Mesaj";
     public const string Voicebip = "SmsBridge.Voicebip";
+    public const string KudiSms = "SmsBridge.KudiSms";
 }
