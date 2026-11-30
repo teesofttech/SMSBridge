@@ -230,6 +230,7 @@ policy, and treat that identifier as potentially personal data.
 | Jusibe | Supported |
 | Mesaj | Supported |
 | Voicebip | Supported |
+| KudiSMS (Corporate SMS) | Supported |
 
 ---
 
