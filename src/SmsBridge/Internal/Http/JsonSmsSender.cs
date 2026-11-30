@@ -37,10 +37,10 @@ internal static class JsonSmsSender
                 $"{displayName} returned HTTP {status}.", isTransient: ambiguous || status == 429,
                 mayHaveBeenAccepted: ambiguous);
         }
-        catch (HttpRequestException)
+        catch (HttpRequestException error)
         {
             return SmsSendResult.Failed(providerName, null, $"{displayName} HTTP request failed.",
-                isTransient: true, mayHaveBeenAccepted: true);
+                isTransient: true, mayHaveBeenAccepted: error.HttpRequestError != HttpRequestError.NameResolutionError);
         }
         catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
         {
