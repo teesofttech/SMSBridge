@@ -317,3 +317,24 @@ Basic authentication header. Use `SmsMessage.From` to override the configured
 sender. For Indian recipients, use the approved sender and configure
 `DltEntityId` and the applicable `DltTemplateId` according to your account's
 requirements. See the [Exotel Send SMS reference](https://developer.exotel.com/docs/sms-api/api-reference/send-sms).
+
+## XCall
+
+```csharp
+.UseXCall("xcall", o =>
+{
+    o.AuthToken = configuration["XCall:AuthToken"];
+    o.From = "MyApp";
+});
+```
+
+For configuration-based registration, set `Type` to `XCall` and supply
+`AuthToken` and `From`. Use the token generated under Settings → API Credentials
+in XCall, without the `Basic` prefix. Use an XCall sender ID of 3–11 characters
+if alphanumeric, or 3–14 digits if numeric. A message-level `From` can override
+the configured sender.
+
+Supply the recipient in international E.164 format. SMSBridge sends one
+recipient per request using the digits-only format shown in the XCall examples.
+XCall's `PENDING` status means the message has been queued. See the
+[XCall SMS API reference](https://xcall.com.ng/api_documentation.php).
