@@ -22,5 +22,6 @@ public enum SmsProviderType
     LinkMobility = 17,
     Exotel = 18,
     XCall = 19,
-    Jusibe = 20
+    Jusibe = 20,
+    Mesaj = 21
 }

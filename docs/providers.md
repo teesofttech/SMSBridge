@@ -359,3 +359,25 @@ SMSBridge converts a Nigerian E.164 number such as `+2348012345678` to the
 local format `08012345678`. It sends one SMS per request using URL-encoded
 form data, as used by the [PHP client linked in the Jusibe docs](https://github.com/unicodeveloper/jusibe-php-lib/blob/master/src/Jusibe.php#L96-L115).
 The send response provides the message ID. See the [Jusibe API reference](https://jusibe.com/docs).
+
+## Mesaj
+
+```csharp
+.UseMesaj("mesaj", o =>
+{
+    o.ApiKey = configuration["Mesaj:ApiKey"];
+    o.From = "MyApp";
+    o.MessageType = MesajMessageType.Transactional;
+});
+```
+
+For configuration-based registration, set `Type` to `Mesaj` and supply
+`ApiKey`, `From` and `MessageType`. Choose `Transactional` for service messages
+or `Promotional` for marketing. Use a sender ID approved on the target network.
+
+SMSBridge submits one recipient through Mesaj's bulk endpoint using the
+request schema published by the API host. It reads the per-recipient status
+or the accepted and rejected counts where returned. An accepted submission
+can still be awaiting delivery.
+[Live API reference](https://api.mesaj.cloud:25274/client-docs#/CLIENT) ·
+[Developer overview](https://www.mesaj.cloud/docs.html)
