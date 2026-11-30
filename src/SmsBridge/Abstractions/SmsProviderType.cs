@@ -23,5 +23,6 @@ public enum SmsProviderType
     Exotel = 18,
     XCall = 19,
     Jusibe = 20,
-    Mesaj = 21
+    Mesaj = 21,
+    Voicebip = 22
 }

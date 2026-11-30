@@ -229,6 +229,7 @@ policy, and treat that identifier as potentially personal data.
 | XCall | Supported |
 | Jusibe | Supported |
 | Mesaj | Supported |
+| Voicebip | Supported |
 
 ---
 

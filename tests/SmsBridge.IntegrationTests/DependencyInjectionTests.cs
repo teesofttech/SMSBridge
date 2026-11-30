@@ -50,6 +50,7 @@ public sealed class DependencyInjectionTests
     [InlineData(SmsProviderType.XCall, "AuthToken=dGVzdDp0b2tlbg==|From=SmsBridge")]
     [InlineData(SmsProviderType.Jusibe, "PublicKey=key|AccessToken=token|From=SmsBridge")]
     [InlineData(SmsProviderType.Mesaj, "ApiKey=key|From=SmsBridge|MessageType=Transactional")]
+    [InlineData(SmsProviderType.Voicebip, "ApiKey=pk_test_example|AgentId=agt_example|From=+2348000001000")]
     [InlineData(SmsProviderType.Unifonic, "AppSid=app-sid|From=SmsBridge")]
     [InlineData(SmsProviderType.Sinch, "ServicePlanId=plan-id|ApiToken=token|From=SmsBridge")]
     [InlineData(SmsProviderType.Plivo, "AuthId=auth-id|AuthToken=token|From=SmsBridge")]
