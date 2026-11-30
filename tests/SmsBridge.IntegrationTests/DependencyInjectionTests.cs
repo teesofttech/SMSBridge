@@ -52,7 +52,7 @@ public sealed class DependencyInjectionTests
     [InlineData(SmsProviderType.Mesaj, "ApiKey=key|From=SmsBridge|MessageType=Transactional")]
     [InlineData(SmsProviderType.Voicebip, "ApiKey=pk_test_example|AgentId=agt_example|From=+2348000001000")]
     [InlineData(SmsProviderType.KudiSms, "ApiKey=key|From=SmsBridge")]
-    [InlineData(SmsProviderType.Sendexa, "AuthToken=dGVzdDp0b2tlbg==|From=SmsBridge")]
+    [InlineData(SmsProviderType.Sendexa, "AuthToken=fixture|From=SmsBridge")]
     [InlineData(SmsProviderType.EsmsAfrica, "ApiKey=key")]
     [InlineData(SmsProviderType.CelcomAfrica, "ApiKey=key|PartnerId=123|From=SmsBridge")]
     [InlineData(SmsProviderType.NextSms, "ApiToken=key|From=SmsBridge")]

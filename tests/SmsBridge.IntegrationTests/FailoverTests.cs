@@ -149,6 +149,52 @@ public sealed class FailoverTests
         result.Provider.Should().Be("twilio");
     }
 
+    [Theory]
+    [InlineData(HttpRequestError.NameResolutionError, true)]
+    [InlineData(HttpRequestError.ResponseEnded, false)]
+    public async Task SmsClient_FailsOverOnlyWhenTransportErrorPrecedesSubmission(
+        HttpRequestError error, bool shouldFailOver)
+    {
+        using var primary = new FailingHttpMessageHandler(error);
+        using var fallback = new MockHttpMessageHandler();
+        var fallbackRequest = fallback.When(HttpMethod.Post, "https://sms.esmsafrica.io/api/messages/send")
+            .Respond("application/json", """{"id":"test_message","status":"queued"}""");
+
+        var services = BaseServices();
+        services.AddSmsBridge(options =>
+            {
+                options.DefaultProvider = "sendexa";
+                options.EnableFailover = true;
+                options.FailoverProvider = "esms";
+                options.Providers["sendexa"] = new SmsProviderOptions { Type = SmsProviderType.Sendexa };
+                options.Providers["esms"] = new SmsProviderOptions { Type = SmsProviderType.EsmsAfrica };
+            })
+            .UseSendexa("sendexa", options =>
+            {
+                options.AuthToken = "fixture";
+                options.From = "SmsBridge";
+            })
+            .UseEsmsAfrica("esms", options => options.ApiKey = "fixture");
+        services.AddHttpClient(HttpClientNames.Sendexa).ConfigurePrimaryHttpMessageHandler(() => primary);
+        services.AddHttpClient(HttpClientNames.EsmsAfrica).ConfigurePrimaryHttpMessageHandler(() => fallback);
+
+        using var serviceProvider = services.BuildServiceProvider();
+        var result = await serviceProvider.GetRequiredService<ISmsClient>()
+            .SendAsync(new SmsMessage { To = "+233555539152", Body = "Test" });
+
+        result.Success.Should().Be(shouldFailOver);
+        result.Provider.Should().Be(shouldFailOver ? "esms" : "sendexa");
+        result.MayHaveBeenAccepted.Should().Be(!shouldFailOver);
+        fallback.GetMatchCount(fallbackRequest).Should().Be(shouldFailOver ? 1 : 0);
+    }
+
+    private sealed class FailingHttpMessageHandler(HttpRequestError error) : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(
+            HttpRequestMessage request, CancellationToken cancellationToken) =>
+            Task.FromException<HttpResponseMessage>(new HttpRequestException(error));
+    }
+
     [Fact]
     public async Task SmsClient_DoesNotFailOver_WhenExplicitProviderRequested()
     {

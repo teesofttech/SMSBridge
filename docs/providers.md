@@ -434,12 +434,28 @@ recipient and provider message ID.
 
 ## Sendexa
 
+```csharp
+.UseSendexa("sendexa", o =>
+{
+    o.AuthToken = configuration["Sendexa:AuthToken"];
+    o.From = configuration["Sendexa:From"];
+});
+```
+
 Use `UseSendexa("sendexa", configure)` or set `Type` to `Sendexa` in
 configuration. Set `AuthToken` to the encoded token from the dashboard
 without the `Basic` prefix. Set `From` to an approved sender ID.
 [Sendexa send API](https://docs.sendexa.co/docs/sms/send)
 
 ## eSMS Africa
+
+```csharp
+.UseEsmsAfrica("esms", o =>
+{
+    o.ApiKey = configuration["EsmsAfrica:ApiKey"];
+    o.From = configuration["EsmsAfrica:From"];
+});
+```
 
 Use `UseEsmsAfrica("esms", configure)` or set `Type` to `EsmsAfrica`.
 Supply `ApiKey` and, where the destination requires it, an approved
@@ -450,12 +466,29 @@ with SMSBridge failover, configure the fallback for testing too.
 
 ## Celcom Africa
 
+```csharp
+.UseCelcomAfrica("celcom", o =>
+{
+    o.ApiKey = configuration["CelcomAfrica:ApiKey"];
+    o.PartnerId = configuration["CelcomAfrica:PartnerId"];
+    o.From = configuration["CelcomAfrica:From"];
+});
+```
+
 Use `UseCelcomAfrica("celcom", configure)` or set `Type` to
 `CelcomAfrica`. Supply the dashboard `ApiKey` and `PartnerId`, and
 set `From` to the registered sender ID or shortcode.
 [Celcom Africa developer reference](https://www.celcomafrica.com/developers)
 
 ## NextSMS
+
+```csharp
+.UseNextSms("nextsms", o =>
+{
+    o.ApiToken = configuration["NextSms:ApiToken"];
+    o.From = configuration["NextSms:From"];
+});
+```
 
 Use `UseNextSms("nextsms", configure)` or set `Type` to `NextSms`.
 Set `ApiToken` to your v2 API token and `From` to the approved,
@@ -464,6 +497,14 @@ for tracking delivery.
 [NextSMS v2 reference](https://www.nextsms.co.tz/api-docs)
 
 ## WinSMS
+
+```csharp
+.UseWinSms("winsms", o =>
+{
+    o.ApiKey = configuration["WinSms:ApiKey"];
+    o.MaxSegments = 2;
+});
+```
 
 Use `UseWinSms("winsms", configure)` or set `Type` to `WinSms`.
 Supply the account `ApiKey`. Set `MaxSegments` from 1 to 6 if you
