@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Sendexa, eSMS Africa, Celcom Africa, NextSMS v2 and WinSMS outbound SMS providers (#101, #115, #106, #112, #123).
+
 - KudiSMS corporate outbound SMS provider with fluent and configuration-based registration (#92).
 
 - Voicebip outbound SMS provider with fluent and configuration-based registration (#174).
