@@ -381,3 +381,31 @@ or the accepted and rejected counts where returned. An accepted submission
 can still be awaiting delivery.
 [Live API reference](https://api.mesaj.cloud:25274/client-docs#/CLIENT) ·
 [Developer overview](https://www.mesaj.cloud/docs.html)
+
+## Voicebip
+
+```csharp
+.UseVoicebip("voicebip", o =>
+{
+    o.ApiKey = configuration["Voicebip:ApiKey"];
+    o.AgentId = configuration["Voicebip:AgentId"];
+    o.From = configuration["Voicebip:From"];
+});
+```
+
+For configuration-based registration, set `Type` to `Voicebip` and supply
+`ApiKey`, `AgentId` and `From`. Provision a Voicebip mobile virtual number
+with the `sms` channel and assign it to the agent. Use that number as `From`
+in E.164 format. A message-level `From` can select another SMS-enabled
+number provisioned for the agent. Pass the recipient in E.164 format.
+[Sender provisioning](https://docs.voicebip.com/guides/phone-numbers)
+
+Use a `pk_test_` key, a sandbox agent and an SMS-enabled sandbox sender
+from the `+234800000xxxx` test pool to simulate SMS delivery. Sandbox
+sends use the same URL as production and incur no Voicebip charges. If
+testing with SMSBridge failover enabled, configure the fallback for testing too.
+[Sandbox mode](https://docs.voicebip.com/reference/sandbox-mode)
+
+Voicebip returns a `queued` status when it accepts an SMS for dispatch.
+The returned message ID identifies the submission.
+[Send a message](https://docs.voicebip.com/api/messages/send-message)
