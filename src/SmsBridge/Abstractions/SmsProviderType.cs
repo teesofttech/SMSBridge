@@ -20,5 +20,6 @@ public enum SmsProviderType
     Textmagic = 15,
     Esendex = 16,
     LinkMobility = 17,
-    Exotel = 18
+    Exotel = 18,
+    XCall = 19
 }

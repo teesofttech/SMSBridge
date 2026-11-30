@@ -20,4 +20,5 @@ internal static class HttpClientNames
     public const string Esendex = "SmsBridge.Esendex";
     public const string LinkMobility = "SmsBridge.LinkMobility";
     public const string Exotel = "SmsBridge.Exotel";
+    public const string XCall = "SmsBridge.XCall";
 }
