@@ -227,6 +227,7 @@ policy, and treat that identifier as potentially personal data.
 | LINK Mobility (Common Platform) | Supported |
 | Exotel | Supported |
 | XCall | Supported |
+| Jusibe | Supported |
 
 ---
 
