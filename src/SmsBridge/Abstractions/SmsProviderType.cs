@@ -25,5 +25,10 @@ public enum SmsProviderType
     Jusibe = 20,
     Mesaj = 21,
     Voicebip = 22,
-    KudiSms = 23
+    KudiSms = 23,
+    Sendexa = 24,
+    EsmsAfrica = 25,
+    CelcomAfrica = 26,
+    NextSms = 27,
+    WinSms = 28
 }

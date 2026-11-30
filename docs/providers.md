@@ -431,3 +431,42 @@ to the corporate endpoint. A successful acknowledgement includes the
 recipient and provider message ID.
 [Corporate SMS reference](https://www.kudisms.net/docs/sms/#send-corporate-sms) ·
 [Official Postman collection](https://documenter.getpostman.com/view/44181644/2sB2cd3HUd)
+
+## Sendexa
+
+Use `UseSendexa("sendexa", configure)` or set `Type` to `Sendexa` in
+configuration. Set `AuthToken` to the encoded token from the dashboard
+without the `Basic` prefix. Set `From` to an approved sender ID.
+[Sendexa send API](https://docs.sendexa.co/docs/sms/send)
+
+## eSMS Africa
+
+Use `UseEsmsAfrica("esms", configure)` or set `Type` to `EsmsAfrica`.
+Supply `ApiKey` and, where the destination requires it, an approved
+`From` sender ID. The recipient uses E.164 with its leading plus.
+eSMS Africa simulates delivery with an `esms_test_` key. If testing
+with SMSBridge failover, configure the fallback for testing too.
+[eSMS Africa send API](https://docs.esmsafrica.io/docs/api-reference/sms/send)
+
+## Celcom Africa
+
+Use `UseCelcomAfrica("celcom", configure)` or set `Type` to
+`CelcomAfrica`. Supply the dashboard `ApiKey` and `PartnerId`, and
+set `From` to the registered sender ID or shortcode.
+[Celcom Africa developer reference](https://www.celcomafrica.com/developers)
+
+## NextSMS
+
+Use `UseNextSms("nextsms", configure)` or set `Type` to `NextSms`.
+Set `ApiToken` to your v2 API token and `From` to the approved,
+case-sensitive sender ID. SMSBridge preserves the full send reference
+for tracking delivery.
+[NextSMS v2 reference](https://www.nextsms.co.tz/api-docs)
+
+## WinSMS
+
+Use `UseWinSms("winsms", configure)` or set `Type` to `WinSms`.
+Supply the account `ApiKey`. Set `MaxSegments` from 1 to 6 if you
+want to allow multipart messages. The default is 1. WinSMS uses the
+account's sender, so leave the message's `From` unset.
+[WinSMS REST reference](https://www.winsms.co.za/api/restdocs/)

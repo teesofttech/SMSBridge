@@ -45,7 +45,7 @@ layout: default
   <h2>Supported Providers</h2>
   <p>
     Twilio, Vonage, Sinch, Plivo, Telnyx, MessageBird, AWS SNS, Infobip,
-    SmartSMSSolutions, Termii, Unifonic, Africa's Talking, Arkesel, seven.io, Textmagic, Esendex, LINK Mobility, Exotel, XCall, Jusibe, Mesaj, Voicebip, and KudiSMS.
+    SmartSMSSolutions, Termii, Unifonic, Africa's Talking, Arkesel, seven.io, Textmagic, Esendex, LINK Mobility, Exotel, XCall, Jusibe, Mesaj, Voicebip, KudiSMS, Sendexa, eSMS Africa, Celcom Africa, NextSMS, and WinSMS.
   </p>
 </section>
 

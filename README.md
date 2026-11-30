@@ -231,6 +231,11 @@ policy, and treat that identifier as potentially personal data.
 | Mesaj | Supported |
 | Voicebip | Supported |
 | KudiSMS (Corporate SMS) | Supported |
+| Sendexa | Supported |
+| eSMS Africa | Supported |
+| Celcom Africa | Supported |
+| NextSMS | Supported |
+| WinSMS | Supported |
 
 ---
 

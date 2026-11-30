@@ -137,6 +137,21 @@ public static class SmsBridgeServiceCollectionExtensions
                 case SmsProviderType.KudiSms:
                     builder.UseKudiSms(name, config => BindProviderConfiguration(providerSection, config));
                     break;
+                case SmsProviderType.Sendexa:
+                    builder.UseSendexa(name, config => BindProviderConfiguration(providerSection, config));
+                    break;
+                case SmsProviderType.EsmsAfrica:
+                    builder.UseEsmsAfrica(name, config => BindProviderConfiguration(providerSection, config));
+                    break;
+                case SmsProviderType.CelcomAfrica:
+                    builder.UseCelcomAfrica(name, config => BindProviderConfiguration(providerSection, config));
+                    break;
+                case SmsProviderType.NextSms:
+                    builder.UseNextSms(name, config => BindProviderConfiguration(providerSection, config));
+                    break;
+                case SmsProviderType.WinSms:
+                    builder.UseWinSms(name, config => BindProviderConfiguration(providerSection, config));
+                    break;
                 case SmsProviderType.Termii:
                     builder.UseTermii(name, config => BindProviderConfiguration(providerSection, config));
                     break;
