@@ -25,6 +25,9 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\SmsBridge\SmsBridge.csproj" />
+    <ProjectReference Include="../../samples/SmsBridge.Playground/SmsBridge.Playground.csproj" />
+    <None Include="../../docs/assets/playground/scenarios.json" Link="PlaygroundScenarios.json"
+          CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

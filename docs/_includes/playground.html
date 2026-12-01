@@ -1,0 +1,54 @@
+<p class="playground-intro">Compare how eSMS Africa and Voicebip report an outbound SMS. Try a simulated send or <a href="playground-setup.html">run the playground locally with a provider sandbox</a>.</p>
+
+<div class="playground" id="playground">
+  <form class="playground-panel" id="send-form">
+    <h2>Message</h2>
+    <fieldset id="sandbox-controls" hidden>
+      <legend>Mode</legend>
+      <label><input type="radio" name="mode" value="simulation" checked> Simulated</label>
+      <label><input type="radio" name="mode" value="sandbox"> Provider sandbox</label>
+    </fieldset>
+    <p class="playground-note" id="mode-note">Simulated mode uses sample responses. No SMS is sent.</p>
+
+    <label for="gateway">Gateway</label>
+    <select id="gateway" name="gateway">
+      <option value="esms-africa">eSMS Africa</option>
+      <option value="voicebip">Voicebip</option>
+    </select>
+    <label for="recipient">Test recipient in E.164 format</label>
+    <input id="recipient" name="recipient" type="tel" pattern="\+[1-9][0-9]{6,14}" value="+447700900001" required>
+    <label for="message">Test message</label>
+    <textarea id="message" name="message" rows="3" maxlength="320" required>Your test code is 123456.</textarea>
+    <div id="scenario-controls">
+      <label for="scenario">Simulated response</label>
+      <select id="scenario" name="scenario">
+        <option value="accepted">Accepted for dispatch</option>
+        <option value="rejected">Rejected by gateway</option>
+        <option value="ambiguous">Acceptance uncertain</option>
+      </select>
+    </div>
+    <button type="submit" id="send-button" disabled>Simulate send</button>
+    <noscript><p>Enable JavaScript to use the interactive playground.</p></noscript>
+  </form>
+
+  <section class="playground-panel" id="result-panel" aria-labelledby="result-heading">
+    <h2 id="result-heading">Send result</h2>
+    <p id="result-summary" class="playground-note" role="status">Run a simulated send to see the mapped response.</p>
+    <dl id="result-fields" hidden>
+      <dt>Gateway</dt><dd id="result-gateway"></dd>
+      <dt>Status</dt><dd id="result-status"></dd>
+      <dt>Message ID</dt><dd id="result-id"></dd>
+      <dt>Error code</dt><dd id="result-error"></dd>
+    </dl>
+  </section>
+
+  <section class="playground-panel playground-example" aria-labelledby="example-heading">
+    <div class="playground-example-heading">
+      <h2 id="example-heading">.NET example</h2>
+      <button type="button" id="copy-example" disabled>Copy C#</button>
+    </div>
+    <p>Use the <a href="playground-setup.html#run-the-c-example">setup guide</a> to run this example with your own test key.</p>
+    <pre><code id="example"></code></pre>
+    <p id="copy-status" role="status"></p>
+  </section>
+</div>

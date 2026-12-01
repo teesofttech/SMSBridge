@@ -1,0 +1,147 @@
+.playground {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+.playground-panel {
+  min-width: 0;
+  padding: 1.25rem;
+  border: 1px solid var(--smsbridge-border, #d8e4f2);
+  border-radius: .65rem;
+  background: #fff;
+  color: #22334a;
+}
+
+.playground-panel h2 {
+  margin: 0 0 .85rem;
+}
+
+.playground label {
+  display: block;
+  font-weight: 700;
+  margin-top: .8rem;
+}
+
+.playground input:not([type="radio"]),
+.playground select,
+.playground textarea {
+  width: 100%;
+  min-height: 44px;
+  margin-top: .3rem;
+  padding: .55rem .7rem;
+  border: 1px solid #8296af;
+  border-radius: .35rem;
+  background: #fff;
+  color: #152840;
+  font: inherit;
+}
+
+.playground textarea {
+  resize: vertical;
+}
+
+.playground fieldset {
+  border: 1px solid #8296af;
+  border-radius: .35rem;
+  padding: .45rem .7rem .65rem;
+}
+
+.playground fieldset label {
+  display: inline-block;
+  margin: .15rem .75rem .15rem 0;
+}
+
+.playground button {
+  min-height: 44px;
+  padding: .55rem .9rem;
+  border: 1px solid #1758a7;
+  border-radius: .35rem;
+  background: #1758a7;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.playground button:disabled {
+  opacity: .65;
+  cursor: default;
+}
+
+.playground button:focus-visible,
+.playground :is(input, select, textarea):focus-visible {
+  outline: 2px solid #1758a7;
+  outline-offset: 2px;
+}
+
+#send-button {
+  margin-top: 1rem;
+}
+
+.playground-note {
+  padding: .7rem .8rem;
+  border-left: .25rem solid #1758a7;
+  background: #edf5ff;
+}
+
+#result-fields {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: .5rem 1rem;
+}
+
+#result-fields[hidden] {
+  display: none;
+}
+
+#result-fields dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.playground-example {
+  grid-column: 1 / -1;
+}
+
+.playground-example-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .5rem;
+}
+
+#copy-status:empty {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  .playground {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.playground-local {
+  margin: 0;
+  color: #22334a;
+  background: #f4f8fc;
+  font: 1rem/1.5 system-ui, sans-serif;
+}
+
+.playground-local main {
+  max-width: 62rem;
+  margin: auto;
+  padding: 1rem;
+}
+
+.playground-local * {
+  box-sizing: border-box;
+}
+
+.playground-local pre {
+  overflow: auto;
+  padding: 1rem;
+  background: #edf5ff;
+}
