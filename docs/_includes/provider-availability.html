@@ -1,0 +1,9 @@
+{%- assign provider = include.provider -%}
+{%- if include.id -%}
+  {%- assign provider = site.data['provider-directory'].providers | where: 'id', include.id | first -%}
+{%- endif -%}
+{%- if provider.availability == 'nuget' -%}
+  <span class="provider-badge">NuGet v{{ site.data['provider-directory'].nuget_version }}</span>
+{%- elsif provider.availability == 'unreleased' -%}
+  <span class="provider-badge provider-badge-unreleased">Unreleased</span>
+{%- endif -%}

@@ -3,17 +3,9 @@ title: SMSBridge Documentation
 layout: default
 ---
 
-<section class="intro-panel">
-  <p>
-    SMSBridge helps .NET applications send SMS through multiple providers,
-    switch providers without rewriting application code, and parse delivery
-    webhooks. .NET 10 is the minimum, and .NET 11 is supported.
-  </p>
-</section>
-
 <section class="doc-grid" aria-label="Documentation sections">
   <a class="doc-card" href="{{ '/getting-started.html' | relative_url }}">
-    <strong>Getting Started</strong>
+    <strong>Getting started</strong>
     <p>Install SMSBridge, register a provider, and send your first SMS.</p>
   </a>
   <a class="doc-card" href="{{ '/providers.html' | relative_url }}">
@@ -21,7 +13,7 @@ layout: default
     <p>Find settings, setup examples and official API references for every supported gateway.</p>
   </a>
   <a class="doc-card" href="{{ '/switching-providers.html' | relative_url }}">
-    <strong>Switching Providers</strong>
+    <strong>Switching providers</strong>
     <p>Change providers without coupling your application to vendor code.</p>
   </a>
   <a class="doc-card" href="{{ '/failover.html' | relative_url }}">

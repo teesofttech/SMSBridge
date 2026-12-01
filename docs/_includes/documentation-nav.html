@@ -1,0 +1,5 @@
+<nav class="docs-nav {{ include.class }}" aria-label="Documentation">
+  {% for item in site.data.navigation %}
+    <a href="{{ item.url | relative_url }}"{% if page.url == item.url %} aria-current="page"{% endif %}>{{ item.title }}</a>
+  {% endfor %}
+</nav>

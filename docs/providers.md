@@ -3,12 +3,15 @@ title: Providers
 layout: default
 ---
 
+## Find a provider
+
+{% include provider-directory.html %}
+
+## Configure a provider
+
 SMSBridge sends one outbound text message per call to `ISmsClient.SendAsync`. Use E.164 for
 `SmsMessage.To`, for example `+447700900001`. Each adapter formats the number for its gateway
 as shown in the setup sections below. Use a sender approved for your account and destination.
-
-This guide follows the repository's main branch. Check the [release notes](https://github.com/teesofttech/SMSBridge/releases) for your installed
-package version to see which providers it includes.
 
 For configuration-based registration, set the documented `Type` and put the settings shown
 under `SmsBridge:Providers:<name>`. For fluent registration, chain the matching
@@ -19,13 +22,9 @@ See [webhook support](webhooks.html#supported-webhook-providers) for the gateway
 have verified delivery callbacks in SMSBridge. Any callback options on a send are specific to
 the provider.
 
-## Find a provider
-{:.no_toc}
-
-* Provider list
-{:toc}
-
 ## Twilio
+
+{% include provider-availability.html id="twilio" %}
 
 ```csharp
 .UseTwilio("twilio", o =>
@@ -46,6 +45,8 @@ Choose an SMS-enabled Twilio sender number. The recipient keeps its leading plus
 
 ## Vonage
 
+{% include provider-availability.html id="vonage" %}
+
 ```csharp
 .UseVonage("vonage", o =>
 {
@@ -63,6 +64,8 @@ Use a permitted sender number or alphanumeric sender ID for the destination. The
 [Official API reference](https://developer.vonage.com/en/api/sms)
 
 ## Sinch
+
+{% include provider-availability.html id="sinch" %}
 
 ```csharp
 .UseSinch("sinch", o =>
@@ -84,6 +87,8 @@ Use a provisioned number, shortcode or approved sender ID. Set the regional SMS 
 
 ## Plivo
 
+{% include provider-availability.html id="plivo" %}
+
 ```csharp
 .UsePlivo("plivo", o =>
 {
@@ -102,6 +107,8 @@ Use a Plivo number or a sender approved for the destination. The recipient keeps
 [Official API reference](https://www.plivo.com/docs/messaging/api/messages)
 
 ## Telnyx
+
+{% include provider-availability.html id="telnyx" %}
 
 ```csharp
 .UseTelnyx("telnyx", o =>
@@ -122,6 +129,8 @@ Use an SMS-enabled sender associated with a Messaging Profile. The recipient kee
 
 ## MessageBird
 
+{% include provider-availability.html id="messagebird" %}
+
 ```csharp
 .UseMessageBird("messagebird", o =>
 {
@@ -139,6 +148,8 @@ Use a permitted originator, such as a sender ID or number. The SDK sends the rec
 [Official API reference](https://developers.messagebird.com/api/sms-messaging/)
 
 ## AWS SNS
+
+{% include provider-availability.html id="aws-sns" %}
 
 ```csharp
 .UseAwsSns("aws-sns", o =>
@@ -162,6 +173,8 @@ The recipient keeps its leading plus sign. Use an optional alphanumeric `SenderI
 
 ## Infobip
 
+{% include provider-availability.html id="infobip" %}
+
 ```csharp
 .UseInfobip("infobip", o =>
 {
@@ -180,6 +193,8 @@ Use a sender approved for your account and destination. The SDK sends the recipi
 [Official API reference](https://www.infobip.com/docs/api/sms-api)
 
 ## Termii
+
+{% include provider-availability.html id="termii" %}
 
 ```csharp
 .UseTermii("termii", o =>
@@ -203,6 +218,8 @@ Use a Termii-approved sender ID and the base URL from your account. The SDK pass
 
 ## SmartSMSSolutions
 
+{% include provider-availability.html id="smartsmssolutions" %}
+
 ```csharp
 .UseSmartSms("smart-sms", o =>
 {
@@ -223,6 +240,8 @@ Use an approved sender ID for the target route. The SDK passes the recipient thr
 [Official API reference](https://developer.smartsmssolutions.com/)
 
 ## Unifonic
+
+{% include provider-availability.html id="unifonic" %}
 
 ```csharp
 .UseUnifonic("unifonic", o =>
@@ -245,6 +264,8 @@ Use an approved sender ID.
 
 ## Africa's Talking
 
+{% include provider-availability.html id="africas-talking" %}
+
 ```csharp
 .UseAfricasTalking("africas-talking", o =>
 {
@@ -266,6 +287,8 @@ Use an approved sender ID or shortcode when the destination requires one. The re
 [Official Africa's Talking SMS source and reference](https://github.com/AfricasTalkingLtd/africastalking-php#sms)
 
 ## Arkesel (SMS V2)
+
+{% include provider-availability.html id="arkesel-sms-v2" %}
 
 ```csharp
 .UseArkesel("arkesel", o =>
@@ -291,6 +314,8 @@ The SDK sends the recipient as international digits without the plus sign.
 
 ## seven.io
 
+{% include provider-availability.html id="sevenio" %}
+
 ```csharp
 .UseSevenIo("seven", o =>
 {
@@ -311,6 +336,8 @@ See the [seven.io SMS API](https://docs.seven.io/en/rest-api/endpoints/sms).
 The SDK passes the recipient through unchanged.
 
 ## Textmagic
+
+{% include provider-availability.html id="textmagic" %}
 
 ```csharp
 .UseTextmagic("textmagic", o =>
@@ -335,6 +362,8 @@ The SDK passes the recipient through unchanged.
 
 ## Esendex
 
+{% include provider-availability.html id="esendex" %}
+
 ```csharp
 .UseEsendex("esendex", o =>
 {
@@ -358,6 +387,8 @@ See the [Esendex Message Dispatcher documentation](https://developers.esendex.co
 The SDK passes the recipient through unchanged.
 
 ## LINK Mobility (Common Platform)
+
+{% include provider-availability.html id="link-mobility-common-platform" %}
 
 ```csharp
 .UseLinkMobility("link", o =>
@@ -387,6 +418,8 @@ Required settings are `Username`, `Password`, `PlatformId`, `PlatformPartnerId`,
 
 ## Exotel
 
+{% include provider-availability.html id="exotel" %}
+
 ```csharp
 .UseExotel("exotel", o =>
 {
@@ -415,6 +448,8 @@ The SDK passes the recipient through unchanged.
 
 ## XCall
 
+{% include provider-availability.html id="xcall" %}
+
 ```csharp
 .UseXCall("xcall", o =>
 {
@@ -436,6 +471,8 @@ XCall's `PENDING` status means the message has been queued. See the
 
 ## Jusibe
 
+{% include provider-availability.html id="jusibe" %}
+
 ```csharp
 .UseJusibe("jusibe", o =>
 {
@@ -456,6 +493,8 @@ form data, as used by the [PHP client linked in the Jusibe docs](https://github.
 The send response provides the message ID. See the [Jusibe API reference](https://jusibe.com/docs).
 
 ## Mesaj
+
+{% include provider-availability.html id="mesaj" %}
 
 ```csharp
 .UseMesaj("mesaj", o =>
@@ -480,6 +519,8 @@ can still be awaiting delivery.
 The SDK sends the recipient as international digits without the plus sign.
 
 ## Voicebip
+
+{% include provider-availability.html id="voicebip" %}
 
 ```csharp
 .UseVoicebip("voicebip", o =>
@@ -509,6 +550,8 @@ The returned message ID identifies the submission.
 
 ## KudiSMS (Corporate SMS)
 
+{% include provider-availability.html id="kudisms-corporate-sms" %}
+
 ```csharp
 .UseKudiSms("kudisms", o =>
 {
@@ -531,6 +574,8 @@ recipient and provider message ID.
 
 ## Sendexa
 
+{% include provider-availability.html id="sendexa" %}
+
 ```csharp
 .UseSendexa("sendexa", o =>
 {
@@ -548,6 +593,8 @@ The recipient keeps its leading plus sign.
 
 ## eSMS Africa
 
+{% include provider-availability.html id="esms-africa" %}
+
 ```csharp
 .UseEsmsAfrica("esms", o =>
 {
@@ -564,6 +611,8 @@ with SMSBridge failover, configure the fallback for testing too.
 [eSMS Africa send API](https://docs.esmsafrica.io/docs/api-reference/sms/send)
 
 ## Celcom Africa
+
+{% include provider-availability.html id="celcom-africa" %}
 
 ```csharp
 .UseCelcomAfrica("celcom", o =>
@@ -583,6 +632,8 @@ The SDK sends the recipient as international digits without the plus sign.
 
 ## NextSMS
 
+{% include provider-availability.html id="nextsms" %}
+
 ```csharp
 .UseNextSms("nextsms", o =>
 {
@@ -600,6 +651,8 @@ for tracking delivery.
 The SDK sends the recipient as international digits without the plus sign.
 
 ## WinSMS
+
+{% include provider-availability.html id="winsms" %}
 
 ```csharp
 .UseWinSms("winsms", o =>
