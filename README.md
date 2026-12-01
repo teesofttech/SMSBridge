@@ -20,6 +20,8 @@ SMSBridge solves this. You install one package. You write to one interface. You 
 
 ## Installation
 
+SMSBridge requires .NET 10 or later and targets .NET 10 and .NET 11.
+
 ```bash
 dotnet add package SmsBridge
 ```
@@ -34,13 +36,99 @@ https://teesofttech.github.io/SMSBridge/
 
 ## Quick Start
 
-### 1. Register SMSBridge
+### 1. Create a local ASP.NET Core app
+
+Use the .NET 10 or .NET 11 SDK. The template targets the active SDK by default.
+
+```bash
+dotnet new web -n SmsBridgeExample
+cd SmsBridgeExample
+dotnet add package SmsBridge
+dotnet user-secrets init
+```
+
+### 2. Configure Twilio
+
+Add this section to `appsettings.json`.
+
+```json
+{
+  "SmsBridge": {
+    "DefaultProvider": "twilio",
+    "Providers": {
+      "twilio": {
+        "Type": "Twilio"
+      }
+    }
+  }
+}
+```
+
+Use .NET user secrets for local credentials and the Twilio sender number.
+Replace the placeholders with your own values.
+
+```bash
+dotnet user-secrets set "SmsBridge:Providers:twilio:AccountSid" "YOUR_ACCOUNT_SID"
+dotnet user-secrets set "SmsBridge:Providers:twilio:AuthToken" "YOUR_AUTH_TOKEN"
+dotnet user-secrets set "SmsBridge:Providers:twilio:From" "YOUR_TWILIO_NUMBER"
+```
+
+### 3. Send an SMS
+
+Replace `Program.cs` with the following. This endpoint is a local example.
+Use an authenticated endpoint and generate verification codes server-side
+in an application that handles real logins.
 
 ```csharp
 using SmsBridge.Abstractions;
 using SmsBridge.DependencyInjection;
-using SmsBridge.Options;
 
+var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddSmsBridge(builder.Configuration.GetSection("SmsBridge"));
+
+var app = builder.Build();
+
+app.MapPost("/send-otp", async (SendOtpRequest request, ISmsClient smsClient, CancellationToken cancellationToken) =>
+{
+    var result = await smsClient.SendAsync(new SmsMessage
+    {
+        To = request.PhoneNumber,
+        Body = $"Your verification code is {request.Code}"
+    }, cancellationToken);
+
+    return result.Success ? Results.Ok(result) : Results.BadRequest(result);
+});
+
+app.Run();
+
+public sealed record SendOtpRequest(string PhoneNumber, string Code);
+```
+
+Run the app locally. Replace the example destination with a number you can
+receive messages on. The call uses your Twilio account.
+
+```bash
+dotnet run --launch-profile http -- --urls http://localhost:5157
+```
+
+```bash
+curl --request POST http://localhost:5157/send-otp \
+  --header 'Content-Type: application/json' \
+  --data '{"phoneNumber":"+447700900001","code":"123456"}'
+```
+
+On success, use `providerMessageId` to correlate the send with delivery
+updates when the provider supplies an ID. On failure, inspect `errorCode`
+and `errorMessage`. A successful send result means the provider accepted
+the message at the reported status. Check delivery separately as needed.
+
+### Register in code
+
+For fluent registration, add `using SmsBridge.Options;` at the top of
+`Program.cs` and replace the `AddSmsBridge` line with this block. Keep the
+same user secret keys.
+
+```csharp
 builder.Services.AddSmsBridge(opts =>
     {
         opts.DefaultProvider = "twilio";
@@ -51,34 +139,14 @@ builder.Services.AddSmsBridge(opts =>
         o.AccountSid = builder.Configuration["SmsBridge:Providers:twilio:AccountSid"];
         o.AuthToken  = builder.Configuration["SmsBridge:Providers:twilio:AuthToken"];
         o.From       = builder.Configuration["SmsBridge:Providers:twilio:From"];
-        o.StatusCallbackUrl = "https://example.com/webhooks/twilio"; // optional
     });
 ```
 
-Or bind entirely from configuration:
+### Runnable samples
 
-```csharp
-builder.Services.AddSmsBridge(
-    builder.Configuration.GetSection("SmsBridge"));
-```
-
-### 2. Inject and send
-
-```csharp
-using SmsBridge.Abstractions;
-
-public sealed class NotificationService(ISmsClient smsClient)
-{
-    public async Task SendOtpAsync(string phoneNumber, string code, CancellationToken ct = default) =>
-        await smsClient.SendAsync(new SmsMessage
-        {
-            To   = phoneNumber,
-            Body = $"Your verification code is {code}"
-        }, ct);
-}
-```
-
-Your application code depends only on `ISmsClient`. It never imports a provider namespace.
+- [Basic send and optional verified Twilio callback](https://github.com/teesofttech/SMSBridge/tree/main/samples/SmsBridge.BasicSample)
+- [Switch providers by configuration](https://github.com/teesofttech/SMSBridge/tree/main/samples/SmsBridge.SwitchProviderSample)
+- [Use a fallback provider](https://github.com/teesofttech/SMSBridge/tree/main/samples/SmsBridge.FailoverSample)
 
 ---
 
