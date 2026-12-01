@@ -1,0 +1,86 @@
+nuget_version: "0.9.0"
+providers:
+  - name: "Africa's Talking"
+    id: africas-talking
+    availability: nuget
+  - name: "Arkesel (SMS V2)"
+    id: arkesel-sms-v2
+    availability: nuget
+  - name: "AWS SNS"
+    id: aws-sns
+    availability: nuget
+  - name: "Celcom Africa"
+    id: celcom-africa
+    availability: unreleased
+  - name: "Esendex"
+    id: esendex
+    availability: nuget
+  - name: "eSMS Africa"
+    id: esms-africa
+    availability: unreleased
+  - name: "Exotel"
+    id: exotel
+    availability: nuget
+  - name: "Infobip"
+    id: infobip
+    availability: nuget
+  - name: "Jusibe"
+    id: jusibe
+    availability: nuget
+  - name: "KudiSMS (Corporate SMS)"
+    id: kudisms-corporate-sms
+    availability: nuget
+  - name: "LINK Mobility (Common Platform)"
+    id: link-mobility-common-platform
+    availability: nuget
+  - name: "Mesaj"
+    id: mesaj
+    availability: nuget
+  - name: "MessageBird"
+    id: messagebird
+    availability: nuget
+  - name: "NextSMS"
+    id: nextsms
+    availability: unreleased
+  - name: "Plivo"
+    id: plivo
+    availability: nuget
+  - name: "Sendexa"
+    id: sendexa
+    availability: unreleased
+  - name: "seven.io"
+    id: sevenio
+    availability: nuget
+  - name: "Sinch"
+    id: sinch
+    availability: nuget
+  - name: "SmartSMSSolutions"
+    id: smartsmssolutions
+    availability: nuget
+  - name: "Telnyx"
+    id: telnyx
+    availability: nuget
+  - name: "Termii"
+    id: termii
+    availability: nuget
+  - name: "Textmagic"
+    id: textmagic
+    availability: nuget
+  - name: "Twilio"
+    id: twilio
+    availability: nuget
+  - name: "Unifonic"
+    id: unifonic
+    availability: nuget
+  - name: "Voicebip"
+    id: voicebip
+    availability: nuget
+  - name: "Vonage"
+    id: vonage
+    availability: nuget
+  - name: "WinSMS"
+    id: winsms
+    availability: unreleased
+  - name: "XCall"
+    id: xcall
+    availability: nuget

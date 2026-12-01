@@ -1,0 +1,30 @@
+{% assign directory = site.data.provider-directory %}
+<p>Find a gateway and jump to its setup example. <strong>Unreleased</strong> providers are on <code>main</code>.
+See the <a href="https://www.nuget.org/packages/SmsBridge/{{ directory.nuget_version }}">NuGet v{{ directory.nuget_version }} package</a>.</p>
+
+<div class="provider-controls" id="provider-controls" hidden>
+  <div>
+    <label for="provider-search">Search providers</label>
+    <input type="search" id="provider-search" placeholder="e.g. Twilio" aria-controls="provider-directory">
+  </div>
+  <div>
+    <label for="provider-filter">Availability</label>
+    <select id="provider-filter" aria-controls="provider-directory">
+      <option value="">All providers</option>
+      <option value="nuget">NuGet v{{ directory.nuget_version }}</option>
+      <option value="unreleased">Unreleased</option>
+    </select>
+  </div>
+</div>
+<p id="provider-count" role="status"></p>
+<ul class="provider-directory" id="provider-directory">
+  {% for entry in directory.providers %}
+    <li data-availability="{{ entry.availability }}">
+      <a class="provider-entry" href="#{{ entry.id }}">
+        <span class="provider-name">{{ entry.name | escape }}</span>
+        {% include provider-availability.html provider=entry %}
+      </a>
+    </li>
+  {% endfor %}
+</ul>
+<script type="module" src="{{ '/assets/js/provider-directory.js' | relative_url }}"></script>

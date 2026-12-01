@@ -1,0 +1,32 @@
+const controls = document.getElementById('provider-controls');
+const search = document.getElementById('provider-search');
+const filter = document.getElementById('provider-filter');
+const count = document.getElementById('provider-count');
+const entries = document.querySelectorAll('#provider-directory li');
+
+function normalise(value) {
+  return value.toLowerCase().replace(/[^a-z0-9]/g, '');
+}
+
+function updateDirectory() {
+  const query = normalise(search.value);
+  let visible = 0;
+
+  for (const entry of entries) {
+    const name = normalise(entry.querySelector('.provider-name').textContent);
+    const matchesAvailability = !filter.value || filter.value === entry.dataset.availability;
+    entry.hidden = !name.includes(query) || !matchesAvailability;
+    if (!entry.hidden) {
+      visible += 1;
+    }
+  }
+
+  count.textContent = visible === 0
+    ? 'No providers match. Try another name or availability filter.'
+    : 'Showing ' + visible + ' of ' + entries.length + ' providers.';
+}
+
+search.addEventListener('input', updateDirectory);
+filter.addEventListener('change', updateDirectory);
+controls.hidden = false;
+updateDirectory();
