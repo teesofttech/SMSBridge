@@ -2,6 +2,7 @@ using Microsoft.Extensions.FileProviders;
 using SmsBridge.Playground;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Configuration["AllowedHosts"] ??= "localhost;127.0.0.1;[::1]";
 builder.Logging.AddFilter("SmsBridge", LogLevel.None);
 builder.Logging.AddFilter("System.Net.Http.HttpClient", LogLevel.None);
 builder.WebHost.ConfigureKestrel(options => options.Limits.MaxRequestBodySize = 4096);

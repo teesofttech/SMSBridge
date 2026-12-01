@@ -14,8 +14,11 @@ const copyStatus = document.querySelector('#copy-status');
 const example = document.querySelector('#example');
 const names = { 'esms-africa': 'eSMS Africa', voicebip: 'Voicebip' };
 
-let sandboxGateways = [];
 let sending = false;
+
+function updateSendButton() {
+  sendButton.disabled = sending || (!inSandbox() && !fixtures);
+}
 
 async function loadJson(url, options) {
   const response = await fetch(url, options);
@@ -43,6 +46,13 @@ function updateMode() {
   modeNote.textContent = sandbox
     ? 'The test recipient and message are sent to the selected provider’s sandbox.'
     : 'Simulated mode uses sample responses. No SMS is sent.';
+  resultFields.hidden = true;
+  summary.textContent = sandbox
+    ? 'Run a sandbox send to see the mapped response.'
+    : fixtures
+      ? 'Run a simulated send to see the mapped response.'
+      : 'Could not load the sample responses. Reload the page to try again.';
+  updateSendButton();
   updateExample();
 }
 
@@ -63,6 +73,8 @@ function updateExample() {
       ]
     : ['    options.From = Environment.GetEnvironmentVariable("PLAYGROUND_FROM");'];
   example.textContent = [
+    'using System.Text.Json;',
+    'using System.Text.Json.Serialization;',
     'using Microsoft.Extensions.DependencyInjection;',
     'using SmsBridge.Abstractions;',
     'using SmsBridge.DependencyInjection;',
@@ -91,7 +103,11 @@ function updateExample() {
     '    Body = ' + csharpString(message.value),
     '});',
     '',
-    'Console.WriteLine(System.Text.Json.JsonSerializer.Serialize(result));',
+    'var json = new JsonSerializerOptions',
+    '{',
+    '    Converters = { new JsonStringEnumConverter<SmsDeliveryStatus>() }',
+    '};',
+    'Console.WriteLine(JsonSerializer.Serialize(result, json));',
   ].join('\n');
   copyStatus.textContent = '';
 }
@@ -116,16 +132,13 @@ function showResult(name, result, sandbox) {
   summary.textContent = mode + ' · ' + meaning;
 }
 
-const fixtures = await loadJson(new URL('./scenarios.json', import.meta.url)).catch(() => null);
-if (document.querySelector('meta[name="smsbridge-sandbox"]')) {
-  sandboxGateways = await loadJson('api/sandbox').catch(() => []);
-  sandboxControls.hidden = sandboxGateways.length === 0;
-}
-if (fixtures) {
-  sendButton.disabled = false;
-} else {
-  summary.textContent = 'Could not load the sample responses. Reload the page to try again.';
-}
+const [fixtures, sandboxGateways] = await Promise.all([
+  loadJson(new URL('./scenarios.json', import.meta.url)).catch(() => null),
+  document.querySelector('meta[name="smsbridge-sandbox"]')
+    ? loadJson('api/sandbox').catch(() => [])
+    : [],
+]);
+sandboxControls.hidden = sandboxGateways.length === 0;
 
 form.addEventListener('input', () => {
   if (message.value.trim()) {
@@ -140,7 +153,7 @@ form.addEventListener('change', event => {
 });
 form.addEventListener('submit', async event => {
   event.preventDefault();
-  if (!fixtures || sending) {
+  if (sending || (!inSandbox() && !fixtures)) {
     return;
   }
   if (message.value.trim() === '') {
@@ -153,7 +166,8 @@ form.addEventListener('submit', async event => {
   const sandbox = inSandbox();
   resultFields.hidden = true;
   sending = true;
-  sendButton.disabled = true;
+  sandboxControls.disabled = true;
+  updateSendButton();
   summary.textContent = sandbox ? 'Waiting for the provider sandbox…' : 'Loading simulated response…';
   try {
     const result = sandbox ? await loadJson('api/sandbox/send', {
@@ -168,7 +182,8 @@ form.addEventListener('submit', async event => {
       : 'The sample response could not be displayed. Reload the page to try again.';
   } finally {
     sending = false;
-    sendButton.disabled = false;
+    sandboxControls.disabled = false;
+    updateSendButton();
   }
 });
 
@@ -186,5 +201,5 @@ copyButton.addEventListener('click', async () => {
   }
 });
 
-updateExample();
+updateMode();
 copyButton.disabled = false;

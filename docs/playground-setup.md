@@ -50,8 +50,9 @@ the gateway acknowledged the submission. Any delivery status in sandbox mode is 
 
 For a private deployment, serve the playground behind HTTPS and an authenticated reverse proxy.
 Require authentication for the UI and every `/api/sandbox` route. The sample relies on the proxy
-for authentication. Keep the application listener private and supply credentials through the
-host's secret store using the `Sandbox__EsmsAfrica__ApiKey` or `Sandbox__Voicebip__ApiKey`,
+for authentication. The app accepts loopback host names by default. If the proxy forwards a
+different host name, set `AllowedHosts` to your playground's specific host name.
+Keep the application listener private and supply credentials through the host's secret store using the `Sandbox__EsmsAfrica__ApiKey` or `Sandbox__Voicebip__ApiKey`,
 `Sandbox__Voicebip__AgentId` and `Sandbox__Voicebip__From` environment variables. The app keeps
 credentials on the server and rejects live keys. Keep request body and header logging disabled.
 
