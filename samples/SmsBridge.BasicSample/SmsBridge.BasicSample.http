@@ -1,6 +1,11 @@
 @SmsBridge.BasicSample_HostAddress = http://localhost:5157
 
-GET {{SmsBridge.BasicSample_HostAddress}}/weatherforecast/
-Accept: application/json
+POST {{SmsBridge.BasicSample_HostAddress}}/send-otp
+Content-Type: application/json
+
+{
+  "phoneNumber": "+447700900001",
+  "code": "123456"
+}
 
 ###

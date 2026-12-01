@@ -16,6 +16,9 @@ dotnet add package SmsBridge
 
 ## Register
 
+For a complete ASP.NET Core app with configuration and a test request, see the
+[package quick start](https://github.com/teesofttech/SMSBridge#quick-start).
+
 ```csharp
 using SmsBridge.Abstractions;
 using SmsBridge.DependencyInjection;
