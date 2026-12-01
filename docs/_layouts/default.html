@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ site.lang | default: "en-US" }}">
+<html lang="{{ site.lang | default: "en-GB" }}">
   <head>
     <meta charset="UTF-8">
 
@@ -15,19 +15,27 @@
   <body>
     <a id="skip-to-content" href="#content">Skip to the content.</a>
 
-    <header class="page-header" role="banner">
-      {% if site.logo %}
+    <header class="page-header{% unless page.url == "/" %} page-header-compact{% endunless %}" role="banner">
+      {% if page.url == "/" and site.logo %}
         <img src="{{ site.logo | relative_url }}" alt="SMSBridge logo" class="project-logo">
       {% endif %}
       <h1 class="project-name">{{ page.title | default: site.title | default: site.github.repository_name }}</h1>
-      <h2 class="project-tagline">{{ page.description | default: site.description | default: site.github.project_tagline }}</h2>
-      <div class="hero-actions">
-        {% if site.github.is_project_page %}
-          <a href="{{ site.github.repository_url }}" class="btn btn-primary">View on GitHub</a>
-        {% endif %}
-        <a href="https://www.nuget.org/packages/SmsBridge" class="btn">NuGet Package</a>
-      </div>
+      {% if page.url == "/" %}
+        <h2 class="project-tagline">{{ page.description | default: site.description | default: site.github.project_tagline }}</h2>
+        <div class="hero-actions">
+          {% if site.github.is_project_page %}
+            <a href="{{ site.github.repository_url }}" class="btn btn-primary">View on GitHub</a>
+          {% endif %}
+          <a href="https://www.nuget.org/packages/SmsBridge" class="btn">NuGet Package</a>
+        </div>
+      {% endif %}
     </header>
+
+    <nav class="docs-nav" aria-label="Documentation">
+      {% for item in site.data.navigation %}
+        <a href="{{ item.url | relative_url }}"{% if page.url == item.url %} aria-current="page"{% endif %}>{{ item.title }}</a>
+      {% endfor %}
+    </nav>
 
     <main id="content" class="main-content" role="main">
       {{ content }}

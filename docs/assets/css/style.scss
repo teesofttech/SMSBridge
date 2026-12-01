@@ -117,21 +117,6 @@ body {
   margin-bottom: 2rem;
 }
 
-.eyebrow {
-  margin: 0 0 .75rem;
-  color: var(--smsbridge-blue-dark);
-  font-size: .78rem;
-  font-weight: 800;
-  letter-spacing: .08em;
-  text-transform: uppercase;
-}
-
-.intro-panel h2 {
-  margin: 0 0 1rem;
-  font-size: 2.25rem;
-  line-height: 1.12;
-}
-
 .intro-panel p {
   margin: 0;
   color: var(--smsbridge-muted);
@@ -166,20 +151,6 @@ body {
   transform: translateY(-2px);
 }
 
-.doc-card span {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.1rem;
-  height: 2.1rem;
-  margin-bottom: 1rem;
-  color: var(--smsbridge-blue-dark);
-  background: #eaf3ff;
-  border-radius: 8px;
-  font-size: .82rem;
-  font-weight: 800;
-}
-
 .doc-card strong {
   display: block;
   color: var(--smsbridge-blue-ink);
@@ -190,49 +161,6 @@ body {
   margin: .55rem 0 0;
   color: var(--smsbridge-muted);
   font-size: .94rem;
-}
-
-.provider-strip {
-  padding: 1.4rem 1.5rem;
-  margin: 2.25rem 0 1.25rem;
-  background: #eef6ff;
-  border: 1px solid var(--smsbridge-border);
-  border-radius: 8px;
-}
-
-.provider-strip h2 {
-  margin-top: 0;
-  font-size: 1.25rem;
-}
-
-.provider-strip p {
-  margin-bottom: 0;
-  color: var(--smsbridge-muted);
-}
-
-.source-actions {
-  display: flex;
-  gap: .75rem;
-  flex-wrap: wrap;
-  margin: 1.5rem 0 2rem;
-}
-
-.source-actions a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: .65rem 1rem;
-  color: var(--smsbridge-blue-ink);
-  text-decoration: none;
-  background: #fff;
-  border: 1px solid var(--smsbridge-border);
-  border-radius: 8px;
-  font-weight: 700;
-}
-
-.source-actions a:hover {
-  color: var(--smsbridge-blue-dark);
-  border-color: rgba(43, 125, 233, .45);
 }
 
 .site-footer {
@@ -251,11 +179,39 @@ body {
     border-radius: 20px;
   }
 
-  .intro-panel h2 {
-    font-size: 1.75rem;
-  }
-
   .doc-grid {
     grid-template-columns: 1fr;
   }
+}
+
+.page-header.page-header-compact {
+  padding: 1.6rem 1rem;
+}
+
+.page-header-compact .project-name {
+  font-size: clamp(1.7rem, 4vw, 2.5rem);
+}
+
+.docs-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .3rem .85rem;
+  padding: .45rem 1rem;
+  background: #fff;
+  border-bottom: 1px solid var(--smsbridge-border);
+}
+
+.docs-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 .35rem;
+  color: var(--smsbridge-blue-ink);
+}
+
+.docs-nav a[aria-current="page"] {
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: .25em;
 }

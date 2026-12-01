@@ -3,16 +3,13 @@ title: Webhooks
 layout: default
 ---
 
-# Webhooks
-
 SMSBridge authenticates provider callbacks and parses their payloads into a normalised
 `SmsWebhookEvent`. Always use `VerifyAndParse(...)` for an untrusted HTTP request. Calling a
 parser directly does not authenticate the payload.
 
 `SmsWebhookRequest` takes a snapshot of the exact public URL, HTTP method, raw body, headers,
-and decoded form or query parameters. Do not parse, reserialise, trim, or otherwise change a
-JSON body before constructing it. When an application is behind a proxy, pass the public URL
-configured with the provider rather than a rewritten internal URL.
+and decoded form or query parameters. Keep the JSON body byte-for-byte intact until verification.
+Behind a proxy, pass the public URL configured with the provider.
 
 ## ASP.NET Core form callback
 
@@ -20,7 +17,8 @@ The [Basic sample](https://github.com/teesofttech/SMSBridge/tree/main/samples/Sm
 includes a runnable Twilio callback endpoint and setup instructions.
 
 Twilio, Vonage, and Plivo use flat form or query values. This example verifies a Twilio status
-callback before parsing it:
+callback before parsing it. Both examples use `SmsBridge.Abstractions` and `SmsBridge.Webhooks`.
+Configure the URLs and verification credentials through configuration or a secret store.
 
 ```csharp
 app.MapPost("/webhooks/twilio", async (
@@ -46,8 +44,8 @@ app.MapPost("/webhooks/twilio", async (
         var parser = resolver.Resolve(SmsProviderType.Twilio);
         var evt = verifier.VerifyAndParse(webhook, parser);
 
-        // Process only the authenticated event.
-        return Results.Ok(evt);
+        // Persist or queue evt here.
+        return Results.Ok();
     }
     catch (SmsWebhookValidationException)
     {
@@ -63,7 +61,7 @@ auth token that generated `X-Plivo-Signature-V2`.
 ## ASP.NET Core JSON callback
 
 Sinch and Telnyx signatures cover the unmodified request body. Capture the body as bytes and
-let `VerifyAndParse(...)` decode it only after verification:
+let `VerifyAndParse(...)` decode it after verification.
 
 ```csharp
 app.MapPost("/webhooks/telnyx", async (
@@ -87,7 +85,8 @@ app.MapPost("/webhooks/telnyx", async (
     {
         var parser = resolver.Resolve(SmsProviderType.Telnyx);
         var evt = verifier.VerifyAndParse(webhook, parser);
-        return Results.Ok(evt);
+        // Persist or queue evt here.
+        return Results.Ok();
     }
     catch (SmsWebhookValidationException)
     {
@@ -126,27 +125,34 @@ key from the Telnyx portal, encoded as Base64. Do not use the private API creden
   main-account mode.
 - Use HTTPS for every callback endpoint and keep signing secrets outside source control.
 
-Provider specifications:
+See the provider specifications.
 [Twilio](https://www.twilio.com/docs/usage/webhooks/webhooks-security),
 [Vonage](https://developer.vonage.com/en/getting-started/concepts/signing-messages),
 [Plivo](https://docs.plivo.com/docs/messaging/concepts/signature-validation),
 [Sinch](https://developers.sinch.com/docs/sdks/node/sdk-reference-docs), and
-[Telnyx](https://developers.telnyx.com/docs/development/validate-webhooks).
+[Telnyx](https://developers.telnyx.com/docs/development/api-fundamentals/webhooks/receiving-webhooks).
 
 ## Supported webhook providers
 
-| Provider | Parser | Signature verifier |
-|---|---|---|
-| Twilio | Supported | Supported |
-| Vonage | Supported | Supported |
-| Plivo | Supported | Supported |
-| Sinch | Supported | Supported |
-| Telnyx | Supported | Supported |
-| MessageBird | Planned | Planned |
+| Provider | Verified delivery events | Payload | Where to configure the callback |
+|---|---|---|---|
+| Twilio | Yes | Form | Set `StatusCallbackUrl` on the SMSBridge provider |
+| Vonage | Yes | Query or form | Set the delivery receipt URL in the Vonage account |
+| Plivo | Yes | Form | Set `CallbackUrl` on the SMSBridge provider |
+| Sinch | Yes | JSON | Set `CallbackUrl` on the SMSBridge provider |
+| Telnyx | Yes | JSON | Set the URL on the Telnyx Messaging Profile |
 
-The Vonage parser accepts flat GET query or POST form fields. Set the SMS API **Webhook format**
-to `GET` or `POST`; `POST-JSON` is not supported by the built-in parser.
+Only these five providers have built-in verified delivery parsing. Configure Vonage SMS
+callbacks with the `GET` or `POST` webhook format. SMSBridge registers the parsers through
+`AddSmsBridge`. Create the matching verifier with the signing credentials for the provider
+account receiving the callback.
 
-## Planned
+SMSBridge currently has no built-in parser for inbound SMS content. If you need incoming SMS,
+follow your provider's integration guide. MessageBird delivery parsing is planned.
 
-- Automatic delivery receipt persistence
+Use the registered provider name and `SmsSendResult.ProviderMessageId` when recording an outbound
+send. Match the callback's `MessageId` to that record within the provider account that received
+the event. Store delivery events idempotently and keep raw webhook data out of application logs.
+
+See the [webhook API reference](api-reference.html#webhooks) and
+[callback troubleshooting](troubleshooting.html#delivery-callbacks).

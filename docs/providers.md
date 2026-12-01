@@ -3,7 +3,27 @@ title: Providers
 layout: default
 ---
 
-# Providers
+SMSBridge sends one outbound text message per call to `ISmsClient.SendAsync`. Use E.164 for
+`SmsMessage.To`, for example `+447700900001`. Each adapter formats the number for its gateway
+as shown in the setup sections below. Use a sender approved for your account and destination.
+
+This guide follows the repository's main branch. Check the [release notes](https://github.com/teesofttech/SMSBridge/releases) for your installed
+package version to see which providers it includes.
+
+For configuration-based registration, set the documented `Type` and put the settings shown
+under `SmsBridge:Providers:<name>`. For fluent registration, chain the matching
+`Use…` call from `AddSmsBridge`. In both cases `<name>` is the name your app uses for
+[routing](switching-providers.html). Store credentials in a [secret store](getting-started.html).
+
+See [webhook support](webhooks.html#supported-webhook-providers) for the gateways that
+have verified delivery callbacks in SMSBridge. Any callback options on a send are specific to
+the provider.
+
+## Find a provider
+{:.no_toc}
+
+* Provider list
+{:toc}
 
 ## Twilio
 
@@ -19,6 +39,11 @@ layout: default
 
 Uses the Twilio REST API directly. No official Twilio SDK dependency.
 
+Set `Type` to `Twilio`.
+Required settings are `AccountSid`, `AuthToken`, `From`.
+Choose an SMS-enabled Twilio sender number. The recipient keeps its leading plus sign.
+[Official API reference](https://www.twilio.com/docs/messaging/api/message-resource)
+
 ## Vonage
 
 ```csharp
@@ -31,6 +56,11 @@ Uses the Twilio REST API directly. No official Twilio SDK dependency.
 ```
 
 Uses the Vonage SMS API v1 directly. No official Vonage SDK dependency.
+
+Set `Type` to `Vonage`.
+Required settings are `ApiKey`, `ApiSecret`, `From`.
+Use a permitted sender number or alphanumeric sender ID for the destination. The SDK passes the recipient through unchanged.
+[Official API reference](https://developer.vonage.com/en/api/sms)
 
 ## Sinch
 
@@ -47,6 +77,11 @@ Uses the Vonage SMS API v1 directly. No official Vonage SDK dependency.
 
 Uses the Sinch SMS REST API directly. No official Sinch SDK dependency.
 
+Set `Type` to `Sinch`.
+Required settings are `ServicePlanId`, `ApiToken`, `From`.
+Use a provisioned number, shortcode or approved sender ID. Set the regional SMS API `BaseUrl` for your service plan if needed. The SDK passes the recipient through unchanged.
+[Official API reference](https://developers.sinch.com/docs/sms/api-reference)
+
 ## Plivo
 
 ```csharp
@@ -60,6 +95,11 @@ Uses the Sinch SMS REST API directly. No official Sinch SDK dependency.
 ```
 
 Uses the Plivo SMS REST API directly. No official Plivo SDK dependency.
+
+Set `Type` to `Plivo`.
+Required settings are `AuthId`, `AuthToken`, `From`.
+Use a Plivo number or a sender approved for the destination. The recipient keeps its leading plus sign.
+[Official API reference](https://www.plivo.com/docs/messaging/api/messages)
 
 ## Telnyx
 
@@ -75,6 +115,11 @@ Uses the Telnyx messaging REST API directly. No official Telnyx SDK dependency.
 Telnyx supports a per-message `webhook_url`, but SMSBridge does not send one, so
 configure delivery webhooks on the Telnyx Messaging Profile.
 
+Set `Type` to `Telnyx`.
+Required settings are `ApiKey`, `From`.
+Use an SMS-enabled sender associated with a Messaging Profile. The recipient keeps its leading plus sign.
+[Official API reference](https://developers.telnyx.com/api-reference/messages/send-a-message)
+
 ## MessageBird
 
 ```csharp
@@ -87,6 +132,11 @@ configure delivery webhooks on the Telnyx Messaging Profile.
 
 Uses the MessageBird SMS API directly with `AccessKey` authentication. SMSBridge
 submits URL-encoded message fields and requests automatic GSM/Unicode data coding.
+
+Set `Type` to `MessageBird`.
+Required settings are `AccessKey`, `From`.
+Use a permitted originator, such as a sender ID or number. The SDK sends the recipient as international digits without the plus sign.
+[Official API reference](https://developers.messagebird.com/api/sms-messaging/)
 
 ## AWS SNS
 
@@ -105,6 +155,11 @@ POST form data signed with AWS Signature Version 4. No AWS SDK dependency.
 `SenderId` is sent as the `AWS.SNS.SMS.SenderID` message attribute and can be
 overridden per message with `SmsMessage.From`.
 
+Set `Type` to `AwsSns`.
+Required settings are `AccessKeyId`, `SecretAccessKey`, `Region`.
+The recipient keeps its leading plus sign. Use an optional alphanumeric `SenderId` where the destination supports it.
+[Official API reference](https://docs.aws.amazon.com/sns/latest/api/API_Publish.html)
+
 ## Infobip
 
 ```csharp
@@ -118,6 +173,11 @@ overridden per message with `SmsMessage.From`.
 
 Uses Infobip's current SMS API v3 endpoint with `App` API-key authentication.
 The base URL is account-specific and must be an absolute HTTPS URL.
+
+Set `Type` to `Infobip`.
+Required settings are `ApiKey`, `BaseUrl`, `From`.
+Use a sender approved for your account and destination. The SDK sends the recipient as international digits without the plus sign.
+[Official API reference](https://www.infobip.com/docs/api/sms-api)
 
 ## Termii
 
@@ -136,6 +196,11 @@ documented `api_key`, `to`, `from`, `sms`, `type`, and `channel` fields.
 `type` defaults to `plain`; `channel` defaults to `generic` and can be
 overridden per message through metadata.
 
+Set `Type` to `Termii`.
+Required settings are `ApiKey`, `From`.
+Use a Termii-approved sender ID and the base URL from your account. The SDK passes the recipient through unchanged.
+[Official API reference](https://developer.termii.com/)
+
 ## SmartSMSSolutions
 
 ```csharp
@@ -151,6 +216,11 @@ submits the documented `token`, `sender`, `to`, `message`, `type`, `routing`,
 and `ref_id` fields. `type` defaults to `0`, `routing` defaults to `3`, and
 `ref_id`, `simserver_token`, `dlr_timeout`, and `schedule` can be supplied
 through message metadata.
+
+Set `Type` to `SmartSms`.
+Required settings are `Token`, `From`.
+Use an approved sender ID for the target route. The SDK passes the recipient through unchanged.
+[Official API reference](https://developer.smartsmssolutions.com/)
 
 ## Unifonic
 
@@ -168,6 +238,11 @@ POST and Basic authentication using the `AppSid`. SMSBridge sends `AppSid`,
 and strips a leading `+` or `00` from the recipient. `CorrelationID`,
 `baseEncode`, `statusCallback`, and `async` can be supplied through message metadata.
 
+Set `Type` to `Unifonic`.
+Required settings are `AppSid`, `From`.
+Use an approved sender ID.
+[Official API reference](https://docs.unifonic.com/articles/products-documentation/sms-03-sending-api/)
+
 ## Africa's Talking
 
 ```csharp
@@ -184,6 +259,11 @@ SMSBridge submits the documented `username`, `to`, `message`, and optional
 `from` fields, authenticates with the `apiKey` request header, and supports
 `bulkSMSMode`, `enqueue`, `keyword`, `linkId`, and `retryDurationInHours`
 through message metadata.
+
+Set `Type` to `AfricasTalking`.
+Required settings are `Username`, `ApiKey`.
+Use an approved sender ID or shortcode when the destination requires one. The recipient keeps its leading plus sign.
+[Official Africa's Talking SMS source and reference](https://github.com/AfricasTalkingLtd/africastalking-php#sms)
 
 ## Arkesel (SMS V2)
 
@@ -205,6 +285,10 @@ Configure `Sender` with an approved sender ID of up to 11 characters.
 `UseCase` to `transactional` or `promotional` as appropriate.
 See the [Arkesel API documentation](https://developers.arkesel.com/) for details.
 
+Set `Type` to `Arkesel`.
+Required settings are `ApiKey`, `Sender`.
+The SDK sends the recipient as international digits without the plus sign.
+
 ## seven.io
 
 ```csharp
@@ -223,6 +307,8 @@ SMSBridge sends a form-encoded POST to the SMS endpoint and authenticates
 with the `X-Api-Key` header. Response code `100` means the gateway accepted the
 message for sending. This plain-text response provides no message ID.
 See the [seven.io SMS API](https://docs.seven.io/en/rest-api/endpoints/sms).
+
+The SDK passes the recipient through unchanged.
 
 ## Textmagic
 
@@ -245,6 +331,8 @@ the `X-TM-Username` and `X-TM-Key` headers. A single-message response supplies
 the message ID in `SmsSendResult.ProviderMessageId`.
 See the [Textmagic API reference](https://docs.textmagic.com/) for details.
 
+The SDK passes the recipient through unchanged.
+
 ## Esendex
 
 ```csharp
@@ -266,6 +354,8 @@ SMSBridge sends XML to the Message Dispatcher with HTTP Basic authentication
 and asks Esendex to detect the character set. A single-message acknowledgement
 provides the message header ID in `SmsSendResult.ProviderMessageId`.
 See the [Esendex Message Dispatcher documentation](https://developers.esendex.com/api-reference/#messagedispatcher).
+
+The SDK passes the recipient through unchanged.
 
 ## LINK Mobility (Common Platform)
 
@@ -293,6 +383,8 @@ through `SmsMessage.From`. Use a leading plus sign for a mobile number sender.
 Code `1005` means the gateway queued the message and supplies a message ID.
 See the [Common Platform outbound SMS guide](https://docs.linkmobility.com/api/documents/file/SMS_REST_API_MT_DLR-2.8.pdf).
 
+Required settings are `Username`, `Password`, `PlatformId`, `PlatformPartnerId`, `From`.
+
 ## Exotel
 
 ```csharp
@@ -317,6 +409,9 @@ Basic authentication header. Use `SmsMessage.From` to override the configured
 sender. For Indian recipients, use the approved sender and configure
 `DltEntityId` and the applicable `DltTemplateId` according to your account's
 requirements. See the [Exotel Send SMS reference](https://developer.exotel.com/docs/sms-api/api-reference/send-sms).
+
+Required settings are `AccountSid`, `ApiKey`, `AuthToken`, `From`.
+The SDK passes the recipient through unchanged.
 
 ## XCall
 
@@ -381,6 +476,8 @@ or the accepted and rejected counts where returned. An accepted submission
 can still be awaiting delivery.
 [Live API reference](https://api.mesaj.cloud:25274/client-docs#/CLIENT) ·
 [Developer overview](https://www.mesaj.cloud/docs.html)
+
+The SDK sends the recipient as international digits without the plus sign.
 
 ## Voicebip
 
@@ -447,6 +544,8 @@ configuration. Set `AuthToken` to the encoded token from the dashboard
 without the `Basic` prefix. Set `From` to an approved sender ID.
 [Sendexa send API](https://docs.sendexa.co/docs/sms/send)
 
+The recipient keeps its leading plus sign.
+
 ## eSMS Africa
 
 ```csharp
@@ -480,6 +579,8 @@ Use `UseCelcomAfrica("celcom", configure)` or set `Type` to
 set `From` to the registered sender ID or shortcode.
 [Celcom Africa developer reference](https://www.celcomafrica.com/developers)
 
+The SDK sends the recipient as international digits without the plus sign.
+
 ## NextSMS
 
 ```csharp
@@ -496,6 +597,8 @@ case-sensitive sender ID. SMSBridge preserves the full send reference
 for tracking delivery.
 [NextSMS v2 reference](https://www.nextsms.co.tz/api-docs)
 
+The SDK sends the recipient as international digits without the plus sign.
+
 ## WinSMS
 
 ```csharp
@@ -511,3 +614,5 @@ Supply the account `ApiKey`. Set `MaxSegments` from 1 to 6 if you
 want to allow multipart messages. The default is 1. WinSMS uses the
 account's sender, so leave the message's `From` unset.
 [WinSMS REST reference](https://www.winsms.co.za/api/restdocs/)
+
+The SDK sends the recipient as international digits without the plus sign.
