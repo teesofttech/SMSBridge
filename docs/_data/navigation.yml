@@ -1,0 +1,16 @@
+- title: Home
+  url: /
+- title: Getting started
+  url: /getting-started.html
+- title: Providers
+  url: /providers.html
+- title: Routing
+  url: /switching-providers.html
+- title: Failover
+  url: /failover.html
+- title: Webhooks
+  url: /webhooks.html
+- title: Troubleshooting
+  url: /troubleshooting.html
+- title: API reference
+  url: /api-reference.html

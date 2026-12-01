@@ -3,35 +3,49 @@ title: Failover
 layout: default
 ---
 
-# Failover
+Failover lets SMSBridge make one additional send attempt through a fallback provider when the
+primary send fails before acceptance and reports a transient failure.
 
-Enable failover so that transient provider failures are retried automatically via a backup provider.
+Register both names and add the failover settings under `SmsBridge`. Supply each
+provider's [credentials and sender settings](providers.html) separately.
 
-```csharp
-builder.Services.AddSmsBridge(opts =>
-    {
-        opts.DefaultProvider  = "twilio";
-        opts.EnableFailover   = true;
-        opts.FailoverProvider = "vonage";
-        opts.Providers["twilio"] = new SmsProviderOptions { Type = SmsProviderType.Twilio };
-        opts.Providers["vonage"] = new SmsProviderOptions { Type = SmsProviderType.Vonage };
-    })
-    .UseTwilio("twilio", o => { ... })
-    .UseVonage("vonage", o => { ... });
+```json
+{
+  "SmsBridge": {
+    "DefaultProvider": "twilio",
+    "EnableFailover": true,
+    "FailoverProvider": "vonage",
+    "Providers": {
+      "twilio": { "Type": "Twilio" },
+      "vonage": { "Type": "Vonage" }
+    }
+  }
+}
 ```
 
-## Failover Rules
+For fluent registration, set `EnableFailover` and `FailoverProvider` in the
+`AddSmsBridge` options callback and register each provider with its `Use…` method.
+Use a different registered name for the fallback. Check that the destination,
+message and any sender override are valid for both providers.
 
-- Failover only triggers when a failure is transient and known not to have accepted the message.
-- Rate limiting and explicit pre-acceptance provider rejections may trigger failover.
-- Connection failures and provider `5xx` responses do not trigger automatic failover because
-  the primary provider may have accepted the message before the response was lost.
-- Failover does not trigger on permanent failures (invalid number, authentication error).
-- Failover does not trigger when the message has an explicit `Provider` override.
-- This conservative policy prevents SMSBridge from silently creating a duplicate through
-  automatic failover. Applications that manually retry ambiguous failures must provide their
-  own idempotency or reconciliation strategy.
+## When failover runs
 
-## Result
+- An explicit transient rejection, such as rate limiting, can trigger failover when the adapter
+  reports `IsTransientFailure = true` and `MayHaveBeenAccepted = false`.
+- Adapters that distinguish DNS resolution errors can fail over because the request never reached the gateway.
+- Timeouts, ambiguous connection failures and server errors can leave acceptance uncertain.
+  A result with `MayHaveBeenAccepted = true` suppresses automatic failover.
+- Permanent failures, explicit `SmsMessage.Provider` overrides and delivery failures received
+  after the send has returned all stay outside automatic failover.
 
-`SmsSendResult.Provider` always contains the name of the provider that actually sent the message.
+## After a send
+
+`SmsSendResult.Provider` identifies the provider for the returned attempt. If SMSBridge tries
+the fallback, the result describes that attempt, whether it succeeds or fails.
+
+When `MayHaveBeenAccepted` is true, reconcile the attempt against provider records before
+resending. A manual retry of an ambiguous attempt can create a duplicate. Use your application's
+send records and any provider message ID to track what happened.
+
+See the [failover sample](https://github.com/teesofttech/SMSBridge/tree/main/samples/SmsBridge.FailoverSample)
+and [send results and troubleshooting](troubleshooting.html).
