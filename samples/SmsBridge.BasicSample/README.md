@@ -1,7 +1,13 @@
 # Basic SMSBridge sample
 
 This sample uses configuration-based registration to send through Twilio.
-It targets .NET 10 and .NET 11. Run the commands below from this directory.
+Use the .NET 11 SDK to build it from source because restore evaluates both
+target frameworks. To run the sample on .NET 10, also install the ASP.NET
+Core 10 runtime. If you have only the .NET 10 SDK, use the
+[NuGet quick start](https://github.com/teesofttech/SMSBridge#quick-start)
+to build a standalone app.
+
+Run the commands below from this directory.
 
 ```bash
 dotnet user-secrets init
@@ -11,7 +17,7 @@ dotnet user-secrets set "SmsBridge:Providers:twilio:From" "YOUR_TWILIO_NUMBER"
 dotnet run --framework net10.0
 ```
 
-Use `--framework net11.0` with the .NET 11 SDK. Replace the placeholders
+Use `--framework net11.0` to run on .NET 11. Replace the placeholders
 with your own credentials and sender. The HTTP profile listens on
 `http://localhost:5157`. In the included `.http` request, replace the
 placeholder destination with a number you can receive SMS on before sending.

@@ -144,9 +144,13 @@ builder.Services.AddSmsBridge(opts =>
 
 ### Runnable samples
 
+Building the repository samples from source requires the .NET 11 SDK.
+The Basic sample can also run on .NET 10. With a .NET 10 SDK, use
+the NuGet quick start above to run a standalone app.
+
 - [Basic send and optional verified Twilio callback](https://github.com/teesofttech/SMSBridge/tree/main/samples/SmsBridge.BasicSample)
-- [Switch providers by configuration](https://github.com/teesofttech/SMSBridge/tree/main/samples/SmsBridge.SwitchProviderSample)
-- [Use a fallback provider](https://github.com/teesofttech/SMSBridge/tree/main/samples/SmsBridge.FailoverSample)
+- [Switch providers by configuration](https://github.com/teesofttech/SMSBridge/tree/main/samples/SmsBridge.SwitchProviderSample) (.NET 11)
+- [Use a fallback provider](https://github.com/teesofttech/SMSBridge/tree/main/samples/SmsBridge.FailoverSample) (.NET 11)
 
 ---
 

@@ -27,11 +27,10 @@ internal static class TwilioCallback
 
             try
             {
-var parser = resolver.Resolve(SmsProviderType.Twilio);
-var webhookEvent = verifier.VerifyAndParse(webhook, parser);
-// Process the verified event here, for example by updating a delivery record.
-_ = webhookEvent;
-return Results.NoContent();
+                var parser = resolver.Resolve(SmsProviderType.Twilio);
+                // An application can use the verified event to update a delivery record.
+                _ = verifier.VerifyAndParse(webhook, parser);
+                return Results.NoContent();
             }
             catch (SmsWebhookValidationException)
             {
