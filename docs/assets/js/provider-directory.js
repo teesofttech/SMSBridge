@@ -10,23 +10,27 @@ function normalise(value) {
 
 function updateDirectory() {
   const query = normalise(search.value);
+  const availability = filter?.value;
   let visible = 0;
 
   for (const entry of entries) {
     const name = normalise(entry.querySelector('.provider-name').textContent);
-    const matchesAvailability = !filter.value || filter.value === entry.dataset.availability;
+    const matchesAvailability = !availability || availability === entry.dataset.availability;
     entry.hidden = !name.includes(query) || !matchesAvailability;
     if (!entry.hidden) {
       visible += 1;
     }
   }
 
+  const noMatches = availability
+    ? 'No providers match. Try a different search or availability filter.'
+    : 'No providers match. Try a different search.';
   count.textContent = visible === 0
-    ? 'No providers match. Try another name or availability filter.'
+    ? noMatches
     : 'Showing ' + visible + ' of ' + entries.length + ' providers.';
 }
 
 search.addEventListener('input', updateDirectory);
-filter.addEventListener('change', updateDirectory);
+filter?.addEventListener('change', updateDirectory);
 controls.hidden = false;
 updateDirectory();

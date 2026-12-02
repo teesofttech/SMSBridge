@@ -1,4 +1,4 @@
-nuget_version: "0.9.0"
+nuget_version: "0.10.0"
 providers:
   - name: "Africa's Talking"
     id: africas-talking
@@ -11,13 +11,13 @@ providers:
     availability: nuget
   - name: "Celcom Africa"
     id: celcom-africa
-    availability: unreleased
+    availability: nuget
   - name: "Esendex"
     id: esendex
     availability: nuget
   - name: "eSMS Africa"
     id: esms-africa
-    availability: unreleased
+    availability: nuget
   - name: "Exotel"
     id: exotel
     availability: nuget
@@ -41,13 +41,13 @@ providers:
     availability: nuget
   - name: "NextSMS"
     id: nextsms
-    availability: unreleased
+    availability: nuget
   - name: "Plivo"
     id: plivo
     availability: nuget
   - name: "Sendexa"
     id: sendexa
-    availability: unreleased
+    availability: nuget
   - name: "seven.io"
     id: sevenio
     availability: nuget
@@ -80,7 +80,7 @@ providers:
     availability: nuget
   - name: "WinSMS"
     id: winsms
-    availability: unreleased
+    availability: nuget
   - name: "XCall"
     id: xcall
     availability: nuget

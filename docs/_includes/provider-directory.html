@@ -1,12 +1,15 @@
 {% assign directory = site.data['provider-directory'] %}
-<p>Find a gateway and jump to its setup example. <strong>Unreleased</strong> providers are on <code>main</code>.
+{% assign unreleased = directory.providers | where: 'availability', 'unreleased' %}
+<p>Find a gateway and jump to its setup example.
+{% if unreleased.size > 0 %}<strong>Unreleased</strong> providers are on <code>main</code>.{% endif %}
 See the <a href="https://www.nuget.org/packages/SmsBridge/{{ directory.nuget_version }}">NuGet v{{ directory.nuget_version }} package</a>.</p>
 
-<div class="provider-controls" id="provider-controls" hidden>
+<div class="provider-controls{% if unreleased.size > 0 %} provider-controls-with-filter{% endif %}" id="provider-controls" hidden>
   <div>
     <label for="provider-search">Search providers</label>
     <input type="search" id="provider-search" placeholder="e.g. Twilio" aria-controls="provider-directory">
   </div>
+  {% if unreleased.size > 0 %}
   <div>
     <label for="provider-filter">Availability</label>
     <select id="provider-filter" aria-controls="provider-directory">
@@ -15,6 +18,7 @@ See the <a href="https://www.nuget.org/packages/SmsBridge/{{ directory.nuget_ver
       <option value="unreleased">Unreleased</option>
     </select>
   </div>
+  {% endif %}
 </div>
 <p id="provider-count" role="status"></p>
 <ul class="provider-directory" id="provider-directory">
