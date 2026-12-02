@@ -32,4 +32,8 @@ layout: default
     <strong>API reference</strong>
     <p>Look up the SDK's public types, settings and extension points.</p>
   </a>
+  <a class="doc-card" href="{{ '/playground.html' | relative_url }}">
+    <strong>SMS gateway playground</strong>
+    <p>Try simulated sends, compare gateway responses and copy a C# example.</p>
+  </a>
 </section>

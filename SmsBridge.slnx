@@ -2,6 +2,7 @@
   <Folder Name="/samples/">
     <Project Path="samples/SmsBridge.BasicSample/SmsBridge.BasicSample.csproj" />
     <Project Path="samples/SmsBridge.FailoverSample/SmsBridge.FailoverSample.csproj" />
+    <Project Path="samples/SmsBridge.Playground/SmsBridge.Playground.csproj" />
     <Project Path="samples/SmsBridge.SwitchProviderSample/SmsBridge.SwitchProviderSample.csproj" />
   </Folder>
   <Folder Name="/src/">
