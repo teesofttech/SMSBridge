@@ -54,8 +54,14 @@ public sealed class BeemSmsProviderTests
     }
 
     [Theory]
-    [InlineData(200, """{"successful":true,"code":100,"request_id":"txn-123","valid":1,"invalid":0,"duplicates":0,"opted_out":0}""",
+    [InlineData(200, """{"successful":true,"code":100,"request_id":"txn-123","valid":1,"invalid":0,"duplicates":0,"opted_out":0,"total_validated":1}""",
         true, "txn-123", null, false, false)]
+    [InlineData(200, """{"successful":true,"code":100,"request_id":"txn-123","valid":1,"total_validated":0}""",
+        false, null, null, false, true)]
+    [InlineData(200, """{"successful":true,"code":100,"request_id":"txn-123","valid":1,"total_validated":2}""",
+        false, null, null, false, true)]
+    [InlineData(200, """{"successful":true,"code":100,"request_id":"txn-123","valid":1,"total_validated":"1"}""",
+        false, null, null, false, true)]
     [InlineData(200, """{"successful":true,"code":100,"request_id":"txn-123","valid":0,"invalid":1,"duplicates":0}""",
         false, null, "invalid_recipient", false, false)]
     [InlineData(200, """{"successful":false,"code":100,"valid":0,"invalid":0,"opted_out":1}""",

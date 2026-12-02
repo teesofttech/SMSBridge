@@ -40,8 +40,10 @@ internal static class BeemSmsResponseMapper
                 "Beem rejected the SMS recipient.");
 
         var id = body.Identifier("request_id");
+        var total = body.Field("total_validated");
         return code == 100 && successful == JsonValueKind.True && id is not null &&
-            valid == 1 && invalid == 0 && duplicates == 0 && optedOut == 0
+            valid == 1 && invalid == 0 && duplicates == 0 && optedOut == 0 &&
+            (total.ValueKind == JsonValueKind.Undefined || ReadNumber(total) == 1)
             ? SmsSendResult.Succeeded(provider, id)
             : null;
     }
