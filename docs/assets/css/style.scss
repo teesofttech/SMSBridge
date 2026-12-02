@@ -262,8 +262,12 @@ body {
 
 .provider-controls {
   display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   gap: .75rem;
+}
+
+.provider-controls-with-filter {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
 }
 
 .provider-controls[hidden] {
@@ -350,7 +354,7 @@ body {
 }
 
 @media screen and (max-width: 720px) {
-  .provider-controls {
+  .provider-controls-with-filter {
     grid-template-columns: minmax(0, 1fr);
   }
 

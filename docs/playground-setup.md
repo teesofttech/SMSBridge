@@ -58,13 +58,13 @@ credentials on the server and rejects live keys. Keep request body and header lo
 
 ## Run the C# example
 
-From a clone of the SDK repository, create a console app and reference the SDK source. The
-examples use the same adapters as the playground, including providers added since v0.9.0.
+With the .NET 10 or .NET 11 SDK, create a console app and install the SmsBridge NuGet package.
+Both playground gateways are available in the package.
 
 ```sh
 dotnet new console -o PlaygroundExample
 cd PlaygroundExample
-dotnet add reference ../src/SmsBridge/SmsBridge.csproj
+dotnet add package SmsBridge --version {{ site.data['provider-directory'].nuget_version }}
 ```
 
 Replace `Program.cs` with the C# example from the playground. Set `PLAYGROUND_API_KEY` in the
