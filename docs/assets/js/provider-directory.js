@@ -22,8 +22,11 @@ function updateDirectory() {
     }
   }
 
+  const noMatches = availability
+    ? 'No providers match. Try a different search or availability filter.'
+    : 'No providers match. Try a different search.';
   count.textContent = visible === 0
-    ? 'No providers match. Try a different search.'
+    ? noMatches
     : 'Showing ' + visible + ' of ' + entries.length + ' providers.';
 }
 
