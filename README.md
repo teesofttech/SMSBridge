@@ -38,10 +38,10 @@ https://teesofttech.github.io/SMSBridge/
 
 ### 1. Create a local ASP.NET Core app
 
-Use the .NET 10 or .NET 11 SDK. The template targets the active SDK by default.
+Use the .NET 10 or .NET 11 SDK. Select the target explicitly so the generated project matches a framework supported by the package.
 
 ```bash
-dotnet new web -n SmsBridgeExample
+dotnet new web -n SmsBridgeExample -f net10.0
 cd SmsBridgeExample
 dotnet add package SmsBridge
 dotnet user-secrets init
@@ -73,11 +73,13 @@ dotnet user-secrets set "SmsBridge:Providers:twilio:AuthToken" "YOUR_AUTH_TOKEN"
 dotnet user-secrets set "SmsBridge:Providers:twilio:From" "YOUR_TWILIO_NUMBER"
 ```
 
-### 3. Send an SMS
+### 3. Send a message
 
-Replace `Program.cs` with the following. This endpoint is a local example.
-Use an authenticated endpoint and generate verification codes server-side
-in an application that handles real logins.
+Replace `Program.cs` with this complete minimal ASP.NET Core example. It uses
+the configuration-based registration above, injects `ISmsClient`, and checks
+the provider's result rather than treating a successful HTTP call as delivery.
+The endpoint is for local testing only: protect any production sending
+endpoint with authentication, authorisation, rate limiting and abuse controls.
 
 ```csharp
 using SmsBridge.Abstractions;
@@ -88,65 +90,108 @@ builder.Services.AddSmsBridge(builder.Configuration.GetSection("SmsBridge"));
 
 var app = builder.Build();
 
-app.MapPost("/send-otp", async (SendOtpRequest request, ISmsClient smsClient, CancellationToken cancellationToken) =>
+app.MapPost("/send", async (
+    SendRequest request,
+    ISmsClient smsClient,
+    CancellationToken cancellationToken) =>
 {
+    if (string.IsNullOrWhiteSpace(request.PhoneNumber) ||
+        string.IsNullOrWhiteSpace(request.Message))
+    {
+        return Results.BadRequest(new { error = "PhoneNumber and Message are required." });
+    }
+
     var result = await smsClient.SendAsync(new SmsMessage
     {
         To = request.PhoneNumber,
-        Body = $"Your verification code is {request.Code}"
+        Body = request.Message
     }, cancellationToken);
 
-    return result.Success ? Results.Ok(result) : Results.BadRequest(result);
+    if (!result.Success)
+    {
+        // Record provider diagnostics securely on the server, not in the API response.
+        return Results.Problem(
+            title: "The SMS provider did not accept the message.",
+            statusCode: StatusCodes.Status502BadGateway);
+    }
+
+    return Results.Ok(new
+    {
+        provider = result.Provider,
+        messageId = result.ProviderMessageId,
+        status = result.Status.ToString()
+    });
 });
 
 app.Run();
 
-public sealed record SendOtpRequest(string PhoneNumber, string Code);
+public sealed record SendRequest(string PhoneNumber, string Message);
 ```
 
-Run the app locally. Replace the example destination with a number you can
-receive messages on. The call uses your Twilio account.
+Start the example locally:
 
 ```bash
-dotnet run --launch-profile http -- --urls http://localhost:5157
+dotnet run -- --urls http://localhost:5157
 ```
 
+Then send a request from another terminal. Replace the destination with a number
+you own and can receive messages on.
+
 ```bash
-curl --request POST http://localhost:5157/send-otp \
+curl --request POST http://localhost:5157/send \
   --header 'Content-Type: application/json' \
-  --data '{"phoneNumber":"+447700900001","code":"123456"}'
+  --data '{"phoneNumber":"+447700900001","message":"Hello from SMSBridge"}'
 ```
 
-On success, use `providerMessageId` to correlate the send with delivery
-updates when the provider supplies an ID. On failure, inspect `errorCode`
-and `errorMessage`. A successful send result means the provider accepted
-the message at the reported status. Check delivery separately as needed.
+A successful `SmsSendResult` means the provider has accepted the request
+at the reported `Status`; it does **not** guarantee that the recipient has
+received the message. `ProviderMessageId` can be null, and can be used for
+delivery correlation when supplied. On failure, inspect `ErrorCode`,
+`ErrorMessage`, `IsTransientFailure` and `MayHaveBeenAccepted`. If
+`MayHaveBeenAccepted` is true, a retry can send a duplicate.
 
-### Register in code
+For deployment, use your host's secret store or environment variables such as
+`SmsBridge__Providers__twilio__AuthToken`. Never commit credentials.
 
-For fluent registration, add `using SmsBridge.Options;` at the top of
-`Program.cs` and replace the `AddSmsBridge` line with this block. Keep the
-same user secret keys.
+
+### Alternative: fluent registration
+
+The quick-start app also supports fluent provider registration. Add
+`using SmsBridge.Options;` to the same `Program.cs` and replace its
+`AddSmsBridge` statement with the following. The endpoint and
+`ISmsClient.SendAsync` call remain unchanged. Credentials still come
+from user secrets or another configuration provider.
 
 ```csharp
-builder.Services.AddSmsBridge(opts =>
+builder.Services.AddSmsBridge(options =>
     {
-        opts.DefaultProvider = "twilio";
-        opts.Providers["twilio"] = new SmsProviderOptions { Type = SmsProviderType.Twilio };
+        options.DefaultProvider = "twilio";
+        options.Providers["twilio"] = new SmsProviderOptions
+        {
+            Type = SmsProviderType.Twilio
+        };
     })
-    .UseTwilio("twilio", o =>
+    .UseTwilio("twilio", options =>
     {
-        o.AccountSid = builder.Configuration["SmsBridge:Providers:twilio:AccountSid"];
-        o.AuthToken  = builder.Configuration["SmsBridge:Providers:twilio:AuthToken"];
-        o.From       = builder.Configuration["SmsBridge:Providers:twilio:From"];
+        options.AccountSid = builder.Configuration["SmsBridge:Providers:twilio:AccountSid"];
+        options.AuthToken = builder.Configuration["SmsBridge:Providers:twilio:AuthToken"];
+        options.From = builder.Configuration["SmsBridge:Providers:twilio:From"];
     });
 ```
 
+All the necessary using directives are `SmsBridge.Abstractions`,
+`SmsBridge.DependencyInjection`, and, for fluent registration,
+`SmsBridge.Options`. Missing credentials cause provider registration to
+fail. Configure those values before starting the app.
+
+
 ### Runnable samples
 
-Building the repository samples from source requires the .NET 11 SDK.
-The Basic sample can also run on .NET 10. With a .NET 10 SDK, use
-the NuGet quick start above to run a standalone app.
+The SDK and Basic sample target both .NET 10 and .NET 11. Run the Basic sample
+with `dotnet run --project samples/SmsBridge.BasicSample -f net10.0` or
+`-f net11.0`. The switch-provider and failover samples target .NET 11,
+so building those projects requires the .NET 11 SDK. Samples in this repository
+reference the SDK project; the standalone quick start above installs the NuGet package.
 
 - [Basic send and optional verified Twilio callback](https://github.com/teesofttech/SMSBridge/tree/main/samples/SmsBridge.BasicSample)
 - [Switch providers by configuration](https://github.com/teesofttech/SMSBridge/tree/main/samples/SmsBridge.SwitchProviderSample) (.NET 11)
@@ -156,39 +201,36 @@ the NuGet quick start above to run a standalone app.
 
 ## Configuration-Based Provider Switching
 
-Configure both providers, then switch by changing one value:
+Register multiple providers by adding them to `appsettings.json`. Keep credentials
+out of the file; use user secrets, environment variables or a managed secret store.
 
 ```json
 {
   "SmsBridge": {
     "DefaultProvider": "twilio",
     "Providers": {
-      "twilio": {
-        "Type": "Twilio",
-        "AccountSid": "...",
-        "AuthToken": "...",
-        "From": "+447700900000"
-      },
-      "vonage": {
-        "Type": "Vonage",
-        "ApiKey": "...",
-        "ApiSecret": "...",
-        "From": "MyApp"
-      }
+      "twilio": { "Type": "Twilio" },
+      "vonage": { "Type": "Vonage" }
     }
   }
 }
 ```
 
-To switch from Twilio to Vonage, change:
-
-```json
-"DefaultProvider": "vonage"
+```bash
+dotnet user-secrets set "SmsBridge:Providers:vonage:ApiKey" "YOUR_VONAGE_API_KEY"
+dotnet user-secrets set "SmsBridge:Providers:vonage:ApiSecret" "YOUR_VONAGE_API_SECRET"
+dotnet user-secrets set "SmsBridge:Providers:vonage:From" "YOUR_SENDER_ID"
 ```
 
-No application code changes.
+Keep the same `AddSmsBridge(builder.Configuration.GetSection("SmsBridge"))`
+registration from the quick start. To switch, change `DefaultProvider` to
+`"vonage"`, with no changes to your sending code. Both providers must be
+configured with valid credentials.
 
----
+For a multi-provider runnable project, see the
+[provider-switching sample](https://github.com/teesofttech/SMSBridge/tree/main/samples/SmsBridge.SwitchProviderSample)
+(.NET 11).
+
 
 ## Per-Message Provider Override
 
@@ -205,28 +247,44 @@ await smsClient.SendAsync(new SmsMessage
 
 ## Failover
 
-```csharp
-builder.Services.AddSmsBridge(opts =>
-    {
-        opts.DefaultProvider  = "twilio";
-        opts.EnableFailover   = true;
-        opts.FailoverProvider = "vonage";
-        opts.Providers["twilio"] = new SmsProviderOptions { Type = SmsProviderType.Twilio };
-        opts.Providers["vonage"] = new SmsProviderOptions { Type = SmsProviderType.Vonage };
-    })
-    .UseTwilio("twilio", o => { ... })
-    .UseVonage("vonage", o => { ... });
+For automatic failover, configure a primary and fallback provider and their
+credentials. This example uses **configuration-based registration** with
+the same `appsettings.json` and secret settings from the provider-switching
+section:
+
+```json
+{
+  "SmsBridge": {
+    "DefaultProvider": "twilio",
+    "EnableFailover": true,
+    "FailoverProvider": "vonage",
+    "Providers": {
+      "twilio": { "Type": "Twilio" },
+      "vonage": { "Type": "Vonage" }
+    }
+  }
+}
 ```
 
-SMSBridge fails over only when the primary failure is transient and known not to have
-accepted the message, such as rate limiting or an explicit provider rejection. It does
-not automatically fail over after a connection failure or `5xx` response because the
-primary may already have accepted the message and retrying through another provider
-could deliver a duplicate.
+```csharp
+using SmsBridge.Abstractions;
+using SmsBridge.DependencyInjection;
 
-See [Failover](https://teesofttech.github.io/SMSBridge/failover.html) for the complete safety rules.
+// Inside Program.cs, after creating the WebApplicationBuilder:
+builder.Services.AddSmsBridge(builder.Configuration.GetSection("SmsBridge"));
 
----
+// Use the same ISmsClient.SendAsync call from the quick start.
+```
+
+The primary provider's failure must be transient **and** known not to have
+accepted the message. SMSBridge suppresses failover for ambiguous connection
+failures or server errors if `MayHaveBeenAccepted` is true, avoiding
+potential duplicate deliveries. Explicit per-message provider overrides do
+not trigger automatic failover.
+
+See the runnable [failover sample](https://github.com/teesofttech/SMSBridge/tree/main/samples/SmsBridge.FailoverSample)
+(.NET 11) and the [failover rules](https://teesofttech.github.io/SMSBridge/failover.html).
+
 
 ## Delivery Status Callbacks
 
@@ -255,9 +313,9 @@ Twilio, Vonage, and Plivo callbacks use flat key/value payloads. Sinch and Telny
 use JSON payloads. Authenticate untrusted callbacks with the provider-specific verifier and
 `VerifyAndParse(...)`; calling `Parse(...)` or `ParseJson(...)` directly does not verify the
 sender. The verification request preserves the exact public URL, headers, raw body, and form
-or query values required by each provider's signing scheme. See
-[Webhooks](https://teesofttech.github.io/SMSBridge/webhooks.html) for safe ASP.NET Core examples
-and provider configuration details.
+or query values required by each provider's signing scheme. See the [verified Twilio callback implementation](https://github.com/teesofttech/SMSBridge/blob/main/samples/SmsBridge.BasicSample/TwilioCallback.cs) and
+[Webhooks](https://teesofttech.github.io/SMSBridge/webhooks.html) for complete ASP.NET Core examples,
+signature checks, exact public URL handling and provider configuration.
 
 ---
 
