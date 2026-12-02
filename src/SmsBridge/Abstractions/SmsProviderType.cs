@@ -31,5 +31,6 @@ public enum SmsProviderType
     CelcomAfrica = 26,
     NextSms = 27,
     WinSms = 28,
-    Beem = 29
+    Beem = 29,
+    Textbelt = 30
 }
