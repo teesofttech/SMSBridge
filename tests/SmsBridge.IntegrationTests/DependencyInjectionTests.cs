@@ -57,6 +57,7 @@ public sealed class DependencyInjectionTests
     [InlineData(SmsProviderType.CelcomAfrica, "ApiKey=key|PartnerId=123|From=SmsBridge")]
     [InlineData(SmsProviderType.NextSms, "ApiToken=key|From=SmsBridge")]
     [InlineData(SmsProviderType.WinSms, "ApiKey=key|MaxSegments=2")]
+    [InlineData(SmsProviderType.Beem, "ApiKey=key|SecretKey=secret|SenderId=MyApp")]
     [InlineData(SmsProviderType.Unifonic, "AppSid=app-sid|From=SmsBridge")]
     [InlineData(SmsProviderType.Sinch, "ServicePlanId=plan-id|ApiToken=token|From=SmsBridge")]
     [InlineData(SmsProviderType.Plivo, "AuthId=auth-id|AuthToken=token|From=SmsBridge")]

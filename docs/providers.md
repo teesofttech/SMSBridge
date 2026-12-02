@@ -669,3 +669,31 @@ account's sender, so leave the message's `From` unset.
 [WinSMS REST reference](https://www.winsms.co.za/api/restdocs/)
 
 The SDK sends the recipient as international digits without the plus sign.
+
+## Beem
+
+{% include provider-availability.html id="beem" %}
+
+```csharp
+.UseBeem("beem", o =>
+{
+    o.ApiKey = configuration["Beem:ApiKey"];
+    o.SecretKey = configuration["Beem:SecretKey"];
+    o.SenderId = "MyApp"; // Use your approved Beem sender ID
+})
+```
+
+For configuration-based registration, set `Type` to `Beem` and supply the same
+settings. Generate the API key and secret under **SMS → API Setup**. Use the exact
+active Sender ID shown in the Beem dashboard. Beem's former default sender `INFO`
+is deactivated. Set `SmsMessage.From` to use another active sender for a single send.
+
+SMSBridge sends one recipient through the SMS REST API with Basic authentication.
+Pass the recipient in E.164 format. The SDK removes the leading plus sign for Beem.
+A successful submission returns Beem's `request_id` as `ProviderMessageId`. To check
+delivery, use that ID and the destination with Beem's delivery report API. Beem
+recommends waiting at least five minutes before checking.
+
+[Send SMS](https://docs.beem.africa/api-reference/send-sms) ·
+[Sender ID registration](https://docs.beem.africa/guides/sms/sender-id) ·
+[Delivery reports](https://docs.beem.africa/guides/sms/delivery-reports)
