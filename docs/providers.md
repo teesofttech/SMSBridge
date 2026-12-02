@@ -697,3 +697,55 @@ recommends waiting at least five minutes before checking.
 [Send SMS](https://docs.beem.africa/api-reference/send-sms) ·
 [Sender ID registration](https://docs.beem.africa/guides/sms/sender-id) ·
 [Delivery reports](https://docs.beem.africa/guides/sms/delivery-reports)
+
+## Textbelt
+
+{% include provider-availability.html id="textbelt" %}
+
+```csharp
+.UseTextbelt("textbelt", o =>
+{
+    o.ApiKey = "your-api-key";
+    o.Sender = "MyApp"; // optional business identification
+})
+```
+
+Set `Type` to `Textbelt`. The only required provider setting is `ApiKey`.
+For configuration-based registration:
+
+```json
+{
+  "SmsBridge": {
+    "DefaultProvider": "textbelt",
+    "Providers": {
+      "textbelt": { "Type": "Textbelt", "Sender": "MyApp" }
+    }
+  }
+}
+```
+
+Supply the API key through user secrets or the
+`SmsBridge__Providers__textbelt__ApiKey` environment variable; do not commit credentials.
+Register using `AddSmsBridge(builder.Configuration.GetSection("SmsBridge"))`.
+Use an E.164 recipient and a message identifying your business. The optional
+`Sender` setting (or per-message `SmsMessage.From`) is regulatory business
+identification, not a guaranteed displayed originator number or name. If omitted,
+Textbelt uses the account-wide sender name.
+
+The adapter uses HTTPS JSON POST to `https://textbelt.com/text`, including
+`phone`, `message`, `key` and optional `sender`. A valid successful result
+with `textId` is mapped to `Accepted`, not handset delivery. Documented
+quota and incomplete-request rejections have safe SDK error descriptions;
+other raw provider errors are deliberately not exposed to diagnostics.
+The SDK preserves uncertain outcomes rather than automatically resending
+after a potentially accepted request.
+
+Textbelt documents a `_test` suffix for validating a key without deducting quota.
+Such a response is a test, not evidence of real delivery. The SDK sends the
+configured key unchanged. Status lookups, quota lookups, OTP endpoints and
+inbound reply webhooks are outside this outbound adapter's scope.
+Use [Textbelt's delivery status endpoint](https://docs.textbelt.com/other-api-endpoints)
+for delivery checks. Follow Textbelt's business identification and opt-out
+requirements.
+
+[Official API reference](https://docs.textbelt.com/)
