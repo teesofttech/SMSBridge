@@ -109,10 +109,9 @@ app.MapPost("/send", async (
 
     if (!result.Success)
     {
-        // In production, avoid exposing internal provider errors to untrusted callers.
+        // Record provider diagnostics securely on the server, not in the API response.
         return Results.Problem(
             title: "The SMS provider did not accept the message.",
-            detail: result.ErrorMessage,
             statusCode: StatusCodes.Status502BadGateway);
     }
 
