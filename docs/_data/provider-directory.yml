@@ -9,6 +9,9 @@ providers:
   - name: "AWS SNS"
     id: aws-sns
     availability: nuget
+  - name: "Beem"
+    id: beem
+    availability: unreleased
   - name: "Celcom Africa"
     id: celcom-africa
     availability: nuget

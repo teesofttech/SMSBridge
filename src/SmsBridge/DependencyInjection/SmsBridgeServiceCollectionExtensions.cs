@@ -152,6 +152,9 @@ public static class SmsBridgeServiceCollectionExtensions
                 case SmsProviderType.WinSms:
                     builder.UseWinSms(name, config => BindProviderConfiguration(providerSection, config));
                     break;
+                case SmsProviderType.Beem:
+                    builder.UseBeem(name, config => BindProviderConfiguration(providerSection, config));
+                    break;
                 case SmsProviderType.Termii:
                     builder.UseTermii(name, config => BindProviderConfiguration(providerSection, config));
                     break;
