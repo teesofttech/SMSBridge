@@ -36,5 +36,6 @@ public enum SmsProviderType
     WigalFrog = 31,
     MNotify = 32,
     Bandwidth = 33,
+    // 34/35 are reserved for ClickSend/CM.com in parallel PRs #218/#222. Keep numeric IDs stable.
     Kaleyra = 36
 }
