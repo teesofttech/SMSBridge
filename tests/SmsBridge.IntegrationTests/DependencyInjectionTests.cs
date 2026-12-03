@@ -58,6 +58,7 @@ public sealed class DependencyInjectionTests
     [InlineData(SmsProviderType.NextSms, "ApiToken=key|From=SmsBridge")]
     [InlineData(SmsProviderType.WinSms, "ApiKey=key|MaxSegments=2")]
     [InlineData(SmsProviderType.Beem, "ApiKey=key|SecretKey=secret|SenderId=MyApp")]
+    [InlineData(SmsProviderType.Bandwidth, "AccountId=9900000|Username=user|Password=password|ApplicationId=app|From=+15551113333")]
     [InlineData(SmsProviderType.MNotify, "ApiKey=key|Sender=MyApp")]
     [InlineData(SmsProviderType.WigalFrog, "ApiKey=key|Username=user|SenderId=MyApp")]
     [InlineData(SmsProviderType.Textbelt, "ApiKey=key")]
