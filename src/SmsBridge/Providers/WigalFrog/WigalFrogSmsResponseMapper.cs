@@ -10,7 +10,7 @@ internal static class WigalFrogSmsResponseMapper
     {
         var status = body.Text("status");
         // The documented server error is uncertain: do not automatically send again.
-        if (status == "ERROR" && httpStatus is >= 200 and < 300)
+        if (status == "ERROR" && (httpStatus == 500 || httpStatus is >= 200 and < 300))
             return SmsSendResult.Failed(provider, "ERROR", "FROG reported a server error.",
                 isTransient: true, mayHaveBeenAccepted: true);
 
