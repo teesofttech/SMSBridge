@@ -956,7 +956,7 @@ with Bandwidth before production use.
 
 ## D7 Networks
 
-{% include provider-availability.html id="d7networks" %}
+{% include provider-availability.html id="d7-networks" %}
 
 ```csharp
 .UseD7Networks("d7", o =>
