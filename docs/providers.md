@@ -952,3 +952,46 @@ with Bandwidth before production use.
 [Pinned Bandwidth SDK OpenAPI specification](https://github.com/Bandwidth/csharp-sdk/blob/e72dda62cdf57701b833b239c2ba5cd093237626/bandwidth.json) |
 [Current Messaging OpenAPI](https://dev.bandwidth.com/spec/messaging.yml) |
 [Credential management](https://dev.bandwidth.com/docs/account/credentials/management/)
+
+
+## D7 Networks
+
+{% include provider-availability.html id="d7networks" %}
+
+```csharp
+.UseD7Networks("d7", o =>
+{
+    o.ApiToken = "your-bearer-api-token";
+    o.From = "ApprovedSender";
+})
+```
+
+For configuration registration use `Type: D7Networks`, `ApiToken` and `From`.
+Keep the token in a secret store or `SmsBridge__Providers__d7__ApiToken`.
+The caller manages token provisioning and renewal. One E.164 recipient is
+submitted per call; `SmsMessage.From` can override the approved originator.
+The adapter posts `messages` and `message_globals` to
+`https://api.d7networks.com/messages/v1/send`, with channel `sms`, message type
+`text` and documented `data_coding: auto` for GSM/Unicode selection.
+
+HTTP 200 with `status: accepted` and a nonblank string `request_id`, without an
+error/detail envelope, means request acceptance, not handset delivery.
+The current reference does not document issue #20's `pending` as acceptance;
+that shape remains ambiguous. Explicit `rejected` is a provider rejection.
+Malformed/contradictory successes, 429, timeouts and server errors suppress
+failover to avoid duplicates. Error diagnostics use safe fixed descriptions.
+Registered HTTP headers are redacted and automatic redirects are disabled.
+
+Evidence reviewed December 3, 2026: [Send SMS](https://d7networks.com/docs/sms/send-sms/)
+(HTML snapshot SHA-256 `ff0eb81c96765d70dfbc0dcc6a068e675a4e05f16ef7c049ead675939fdf56d6`)
+and [API overview](https://d7networks.com/docs/) (SHA-256
+`1d69c4ed1c4cd0061b4b523cdc3b0ad8ea4ed7998d2e328f717a96b0507f3751`).
+The [official Go SDK](https://github.com/d7networks/direct7-go-sdk/tree/2333f77a5a6937d7287b22afd283fb6b583c48b3)
+revision `2333f77a5a6937d7287b22afd283fb6b583c48b3` corroborates the send
+route, bearer authentication and globals envelope. Its message model exposes a
+`unicode` field; this adapter follows the developer reference's explicit
+`data_coding: auto` contract instead.
+These hashes identify mutable published pages, not upstream commits. Optional
+batching, scheduling, media and delivery callbacks are outside this adapter.
+No live SMS or real credentials were used. Sender approval, account restrictions,
+provisioning and delivery must be verified with the provider before production use.

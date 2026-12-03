@@ -18,6 +18,9 @@ providers:
   - name: "Celcom Africa"
     id: celcom-africa
     availability: nuget
+  - name: "D7 Networks"
+    id: d7networks
+    availability: unreleased
   - name: "Esendex"
     id: esendex
     availability: nuget
