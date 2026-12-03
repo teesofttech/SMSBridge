@@ -336,6 +336,9 @@ policy, and treat that identifier as potentially personal data.
 
 ## Supported Providers
 
+All 42 providers below are available in [SmsBridge v0.11.0](https://www.nuget.org/packages/SmsBridge/0.11.0).
+See the [provider setup guide](https://teesofttech.github.io/SMSBridge/providers.html) for account requirements and provider-specific scope.
+
 | Provider | Status |
 |---|---|
 | Twilio | Supported |
@@ -366,20 +369,20 @@ policy, and treat that identifier as potentially personal data.
 | Celcom Africa | Supported |
 | NextSMS | Supported |
 | WinSMS | Supported |
-| ClickSend | Unreleased |
-| CM.com | Unreleased |
-| Kaleyra | Unreleased |
-| Beem | Unreleased |
-| Textbelt | Unreleased |
-| Wigal FROG | Unreleased |
-| mNotify | Unreleased |
-| BulkSMS.com | Unreleased |
-| CEQUENS | Unreleased |
-| Taqnyat | Unreleased |
-| D7 Networks | Unreleased |
-| MSG91 (template SMS) | Unreleased |
-| Route Mobile (SGN JSON) | Unreleased |
-| Bandwidth | Unreleased; OAuth client credentials |
+| ClickSend | Supported |
+| CM.com | Supported |
+| Kaleyra | Supported |
+| Beem | Supported |
+| Textbelt | Supported |
+| Wigal FROG | Supported |
+| mNotify | Supported |
+| BulkSMS.com | Supported |
+| CEQUENS | Supported |
+| Taqnyat | Supported |
+| D7 Networks | Supported |
+| MSG91 (template SMS) | Supported |
+| Route Mobile (SGN JSON) | Supported |
+| Bandwidth | Supported; OAuth client credentials |
 
 ---
 
