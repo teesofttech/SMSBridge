@@ -18,6 +18,6 @@ internal sealed class MNotifySmsProvider(string name, MNotifyOptions options, IH
 
         using var request = MNotifySmsRequestMapper.CreateRequest(message, options, sender);
         return await JsonSmsSender.SendAsync(factory, HttpClientNames.MNotify, request, Name, "mNotify",
-            (body, status) => MNotifySmsResponseMapper.Map(Name, body, status), cancellationToken);
+            (body, status) => MNotifySmsResponseMapper.Map(Name, body, status, message.To), cancellationToken);
     }
 }
