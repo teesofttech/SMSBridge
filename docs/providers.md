@@ -963,3 +963,109 @@ with Bandwidth before production use.
 [Pinned Bandwidth SDK OpenAPI specification](https://github.com/Bandwidth/csharp-sdk/blob/e72dda62cdf57701b833b239c2ba5cd093237626/bandwidth.json) |
 [Current Messaging OpenAPI](https://dev.bandwidth.com/spec/messaging.yml) |
 [Credential management](https://dev.bandwidth.com/docs/account/credentials/management/)
+
+
+## ClickSend
+
+{% include provider-availability.html id="clicksend" %}
+
+```csharp
+.UseClickSend("clicksend", o =>
+{
+    o.Username = "your-api-username";
+    o.ApiKey = "your-api-key";
+    o.From = "MyApp";
+})
+```
+
+For configuration registration, set provider `Type` to `ClickSend` and supply
+`Username`, `ApiKey`, and `From`. Load secrets from environment variables such as
+`SmsBridge__Providers__clicksend__ApiKey` or a secret store.
+
+The adapter sends one immediate SMS to an E.164 recipient through REST v3 with
+Basic authentication (username and API key). `SmsMessage.From` overrides the
+configured sender. Use an approved sender for the destination; account/global
+sending restrictions still apply. ClickSend performs message segmentation.
+Only HTTP 200 with top-level `SUCCESS`, exactly one matching recipient result,
+per-message `SUCCESS`, and a string message ID establishes acceptance, not delivery.
+Per-message rejection is checked even when HTTP succeeds. Unknown/malformed or
+contradictory results remain ambiguous. HTTP 429 and `THROTTLED` suppress automatic
+failover conservatively. Redirects are disabled and logged headers are redacted.
+No live send was performed. Scheduling, contact lists, MMS and delivery callbacks
+are outside this adapter's scope. See [verified contract]({% link clicksend-contract-verification.md %}).
+
+## BulkSMS
+
+{% include provider-availability.html id="bulksms" %}
+
+```csharp
+.UseBulkSms("bulksms", o =>
+{
+    o.TokenId = "your-api-token-id";
+    o.TokenSecret = "your-api-token-secret";
+    o.From = "MyApp"; // Optional; omit to use account sender settings.
+})
+```
+
+For configuration registration set `Type` to `BulkSms` and supply `TokenId`,
+`TokenSecret` and optional `From`. Store token secrets in a secret store or
+`SmsBridge__Providers__bulksms__TokenSecret`, not committed configuration.
+
+The adapter sends a single E.164 recipient to HTTPS JSON `POST /v1/messages`
+with API-token Basic authentication (`TokenId:TokenSecret`). Legacy account
+username/password authentication is not supported. `auto-unicode=true` preserves
+non-GSM content. `SmsMessage.From` overrides the optional configured sender.
+Only HTTP 201 with exactly one matching recipient, a message ID and
+`status.type = ACCEPTED` proves submission acceptance, not handset delivery.
+Malformed/contradictory success, timeouts, server errors and HTTP 429 retain an
+ambiguous outcome and suppress automatic failover. HTTP errors use safe fixed
+messages rather than raw provider descriptions. Automatic redirects are disabled
+and HTTP header values are redacted. No live SMS or credentials were used.
+
+Official [OpenAPI 1.1.0](https://www.bulksms.com/developer/json/v1/openapi.yaml),
+reviewed December 3, 2026; SHA-256
+`c5ca31faba532cd255c304e8bca64f32983357edf4fbaca12aa8b860864d780a`.
+The mutable URL is identified by this byte hash, not an invented revision.
+Reviewed `POST /messages`, `SubmissionEntry`, `Message` and `basicAuth`.
+Batch submission, scheduling, inbound SMS, callbacks and retry deduplication are
+outside this initial adapter. Account provisioning and live compatibility remain
+unverified.
+
+## CEQUENS
+
+{% include provider-availability.html id="cequens" %}
+
+```csharp
+.UseCequens("cequens", o =>
+{
+    o.ApiToken = "your-bearer-access-token";
+    o.From = "ApprovedSender";
+})
+```
+
+For configuration registration, set `Type` to `Cequens`, `ApiToken` and `From`.
+Use a secret store or `SmsBridge__Providers__cequens__ApiToken` instead of
+committing credentials. Supply an existing valid access token; token issuance
+and renewal are managed by the caller. Send one E.164 recipient per call;
+`SmsMessage.From` overrides the approved sender. Non-ASCII content uses the
+API's `unicode` message type. SmsBridge locally checks only that the body is
+nonblank; the CEQUENS API enforces its message-length and segment limits.
+
+This adapter uses `POST https://apis.cequens.com/sms/v1/messages` and the
+current Developer Hub's `replyCode` / `data.SentSMSIDs[].SMSId` response,
+not issue #19's unverified `messageId/status` example. Acceptance requires
+HTTP 200, numeric `replyCode: 0`, exactly one nonblank SMS ID, an empty
+`InvalidRecipients` string and no error envelope. Acceptance is not delivery.
+Contradictory or malformed success responses, 429, timeouts and server errors
+suppress automatic failover. Errors use fixed safe descriptions, not raw payloads.
+HTTP redirects are disabled and all logged HTTP headers are redacted.
+
+Official evidence reviewed December 3, 2026: [Sending SMS](https://developer.cequens.com/reference/sending-sms)
+(and its embedded OpenAPI 3.1 document, API version `2`). The `.md` snapshot
+SHA-256 is `f1f80fbaec0af5394fb2fa128b376ba5e94929c9f4abb8602e55fb9b1fe1cb2f`;
+it reports `updatedAt: 2025-06-12T22:40:58.000Z`. This is a mutable published
+reference, not a pinned source commit. Some support articles show another
+endpoint/body; this implementation follows the primary API reference instead.
+No live credentials or SMS were used. Account provisioning, sender approval,
+access-token lifetime and actual delivery remain unverified. Bulk sending,
+scheduling, token acquisition and callbacks are outside this adapter's scope.

@@ -9,15 +9,24 @@ providers:
   - name: "AWS SNS"
     id: aws-sns
     availability: nuget
+  - name: "BulkSMS.com"
+    id: bulksms
+    availability: unreleased
   - name: "Bandwidth"
     id: bandwidth
     availability: unreleased
   - name: "Beem"
     id: beem
     availability: unreleased
+  - name: "CEQUENS"
+    id: cequens
+    availability: unreleased
   - name: "Celcom Africa"
     id: celcom-africa
     availability: nuget
+  - name: "ClickSend"
+    id: clicksend
+    availability: unreleased
   - name: "Esendex"
     id: esendex
     availability: nuget

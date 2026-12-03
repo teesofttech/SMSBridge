@@ -11,6 +11,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- ClickSend REST v3 outbound SMS with per-message acceptance checks, Basic credential redaction, conservative ambiguous-send handling and fluent/configuration registration (#11).
+
+- BulkSMS.com JSON outbound SMS with API tokens, Unicode preservation, single-recipient acceptance validation and fluent/configuration registration (#16).
+
+- CEQUENS SMS API provider with bearer authentication, strict single-recipient acceptance and fluent/configuration registration (#19).
+
 - Bandwidth Messaging V2 outbound SMS with OAuth client credentials, single-recipient E.164 validation and fluent/configuration registration (#10). Tokens are cached per provider and renewed before expiry. Replace the unreleased Username/Password configuration with ClientId/ClientSecret; see the [pinned contract comparison](docs/bandwidth-contract-verification.md). Registered-client tests cover token acquisition, credential redaction, disabled redirects and conservative HTTP 429 failover suppression.
 
 - mNotify BMS v2 quick SMS with single-recipient result validation and fluent/configuration registration (#58).
