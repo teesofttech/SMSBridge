@@ -63,6 +63,9 @@ providers:
   - name: "MessageBird"
     id: messagebird
     availability: nuget
+  - name: "MSG91 (template SMS)"
+    id: msg91
+    availability: unreleased
   - name: "mNotify"
     id: mnotify
     availability: unreleased

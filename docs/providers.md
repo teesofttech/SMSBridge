@@ -1219,3 +1219,57 @@ The India pod and template-based messages are excluded until that behavior can
 be confirmed with Kaleyra. No template fields or template variables are submitted. Scheduling,
 flash, bulk messages and callback processing are out of scope. See
 [contract evidence]({% link kaleyra-contract-verification.md %}).
+
+## MSG91
+
+{% include provider-availability.html id="msg91" %}
+
+**Template SMS only:** this adapter does not send arbitrary final SMS text or
+invoke the OTP product. Configure an approved SMS template with exactly one
+variable (and any applicable DLT approval). The template controls fixed text
+and sender; `SmsMessage.Body` supplies the one variable value. For example,
+if the template is `Your reference is ##reference##`, set `BodyVariable` to
+`reference` and send the reference value in `Body`. Variable names are case-sensitive.
+
+```csharp
+.UseMsg91("msg91", o =>
+{
+    o.AuthKey = "your-authkey";
+    o.TemplateId = "your-sms-template-id";
+    o.BodyVariable = "reference";
+})
+```
+
+Configuration registration requires `Type: Msg91`, `AuthKey`, `TemplateId`
+and `BodyVariable`. Store the key outside committed configuration, e.g.
+`SmsBridge__Providers__msg91__AuthKey`. Variable names use ASCII letters,
+digits and underscores, begin with a letter/underscore, and cannot be `mobiles`.
+There is no guessed default variable. `SmsMessage.From` and nonempty `Metadata`
+are rejected locally because sender overrides and extra variables are outside
+this adapter's scope. Templates with additional required variables are unsupported.
+Do not use an OTP template ID here.
+
+The adapter posts JSON `template_id` and one `recipients` object to
+`https://control.msg91.com/api/v5/flow`, with the `authkey` header. The E.164
+recipient is converted to country-code digits in `mobiles`. HTTP 200 with
+`type: success` and nonblank string `message`, without conflicting error fields,
+is request acceptance; it does not establish delivery of the rendered template.
+The current reference documents only that successful envelope. Other HTTP 200
+bodies (including error-like shapes) remain ambiguous rather than assigning
+invented rejection guarantees. HTTP 429, server errors and timeouts suppress
+failover. Diagnostics never copy raw response messages. Headers are redacted
+and redirects disabled on the registered client.
+
+Official evidence reviewed December 3, 2026: [Send SMS](https://docs.msg91.com/sms/send-sms),
+[Markdown export](https://docs.msg91.com/sms/send-sms.md), and
+[OpenAPI export](https://docs.msg91.com/sms/send-sms.openapi.yml).
+The Markdown reports update time `2026-10-29T10:24:24.252Z`; SHA-256
+`fe89405df279ee6ee4f4dfcdb573a2d57b7b8a9c0385327220dba36588a76817`.
+OpenAPI 3.0.3/export version 1.0.0 SHA-256:
+`ea267955cfe7fec0ab84e44d259835c1d0b7f7dae74da9e5a0c2d5ab820397fc`.
+These are mutable published snapshots, not upstream commits. The export marks
+headers optional while the human reference requires authkey; the adapter always
+supplies authentication. This current `template_id`/`recipients` API supersedes
+the issue's older flat `flow_id`/sender sketch. No live SMS or real credentials
+were used. Template approval, DLT restrictions, account access and actual
+rendering/delivery remain unverified. Batch, scheduling, OTP and callbacks are out of scope.

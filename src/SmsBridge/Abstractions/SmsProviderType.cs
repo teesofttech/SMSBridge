@@ -44,5 +44,6 @@ public enum SmsProviderType
     BulkSms = 38,
     Taqnyat = 39,
     Cequens = 40,
-    D7Networks = 41
+    D7Networks = 41,
+    Msg91 = 42
 }
