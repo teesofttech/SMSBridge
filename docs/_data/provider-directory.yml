@@ -15,6 +15,9 @@ providers:
   - name: "Beem"
     id: beem
     availability: unreleased
+  - name: "CEQUENS"
+    id: cequens
+    availability: unreleased
   - name: "Celcom Africa"
     id: celcom-africa
     availability: nuget
