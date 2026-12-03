@@ -9,8 +9,8 @@ providers:
   - name: "AWS SNS"
     id: aws-sns
     availability: nuget
-  - name: "Route Mobile (SGN JSON)"
-    id: route-mobile
+  - name: "BulkSMS.com"
+    id: bulksms
     availability: unreleased
   - name: "Bandwidth"
     id: bandwidth
@@ -18,9 +18,21 @@ providers:
   - name: "Beem"
     id: beem
     availability: unreleased
+  - name: "CEQUENS"
+    id: cequens
+    availability: unreleased
   - name: "Celcom Africa"
     id: celcom-africa
     availability: nuget
+  - name: "ClickSend"
+    id: clicksend
+    availability: unreleased
+  - name: "CM.com"
+    id: cmcom
+    availability: unreleased
+  - name: "D7 Networks"
+    id: d7-networks
+    availability: unreleased
   - name: "Esendex"
     id: esendex
     availability: nuget
@@ -36,6 +48,9 @@ providers:
   - name: "Jusibe"
     id: jusibe
     availability: nuget
+  - name: "Kaleyra"
+    id: kaleyra
+    availability: unreleased
   - name: "KudiSMS (Corporate SMS)"
     id: kudisms-corporate-sms
     availability: nuget
@@ -48,6 +63,9 @@ providers:
   - name: "MessageBird"
     id: messagebird
     availability: nuget
+  - name: "MSG91 (template SMS)"
+    id: msg91
+    availability: unreleased
   - name: "mNotify"
     id: mnotify
     availability: unreleased
@@ -57,6 +75,9 @@ providers:
   - name: "Plivo"
     id: plivo
     availability: nuget
+  - name: "Route Mobile (SGN JSON)"
+    id: route-mobile
+    availability: unreleased
   - name: "Sendexa"
     id: sendexa
     availability: nuget
@@ -69,6 +90,9 @@ providers:
   - name: "SmartSMSSolutions"
     id: smartsmssolutions
     availability: nuget
+  - name: "Taqnyat"
+    id: taqnyat
+    availability: unreleased
   - name: "Telnyx"
     id: telnyx
     availability: nuget

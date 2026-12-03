@@ -36,5 +36,13 @@ public enum SmsProviderType
     WigalFrog = 31,
     MNotify = 32,
     Bandwidth = 33,
-    RouteMobile = 37
+    ClickSend = 34,
+    CmCom = 35,
+    Kaleyra = 36,
+    RouteMobile = 37,
+    BulkSms = 38,
+    Taqnyat = 39,
+    Cequens = 40,
+    D7Networks = 41,
+    Msg91 = 42
 }
