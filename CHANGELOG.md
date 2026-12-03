@@ -11,7 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Bandwidth Messaging V2 outbound SMS with Basic authentication, single-recipient E.164 validation and fluent/configuration registration (#10).
+- Bandwidth Messaging V2 outbound SMS with legacy Basic authentication, single-recipient E.164 validation and fluent/configuration registration (#10). Production use is blocked pending OAuth support; see the [pinned contract comparison](docs/bandwidth-contract-verification.md). Registered-client regression tests cover header redaction, disabled redirects and conservative HTTP 429 failover suppression.
 
 - mNotify BMS v2 quick SMS with single-recipient result validation and fluent/configuration registration (#58).
 

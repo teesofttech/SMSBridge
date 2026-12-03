@@ -881,6 +881,14 @@ before relying on delivery in production.
 
 {% include provider-availability.html id="bandwidth" %}
 
+**Production blocker (verified December 3, 2026):** this adapter implements
+legacy Basic authentication. Bandwidth's current credential guide says legacy
+API users were decommissioned on December 2, 2026, and the current portal OpenAPI
+requires OAuth 2.0. The pinned C# SDK OpenAPI still specifies Basic; it does not
+establish current production compatibility. OAuth support and credentialed
+verification remain outstanding. See the [contract verification evidence]({% link bandwidth-contract-verification.md %}).
+The examples below describe the existing adapter's legacy configuration.
+
 ```csharp
 .UseBandwidth("bandwidth", o =>
 {
@@ -908,6 +916,8 @@ For configuration-based registration:
       "bandwidth": {
         "Type": "Bandwidth",
         "AccountId": "your-account-id",
+        "Username": "your-username",
+        "Password": "your-password",
         "ApplicationId": "your-messaging-application-id",
         "From": "+15551113333"
       }
@@ -926,9 +936,11 @@ also be associated with the application. SMS text is limited to 2,048 characters
 
 A documented HTTP 202 response with a non-empty `id` is mapped to
 `SmsDeliveryStatus.Accepted`. Acceptance is not handset delivery. Unexpected
-successful responses are ambiguous. HTTP 429 is transient but potentially
-accepted because the reviewed specification does not guarantee non-acceptance;
-timeouts and server errors also preserve the shared ambiguous-send policy.
+successful responses are ambiguous. The adapter treats every HTTP 429 as
+transient and potentially accepted, suppressing automatic failover even for
+malformed or intermediary responses. This is a conservative adapter policy:
+Bandwidth's current error guide says its own HTTP 4xx/5xx errors do not send
+messages. Timeouts and server errors also preserve the shared ambiguous-send policy.
 Error descriptions are normalised from HTTP statuses, not copied from raw
 provider payloads that can contain telephone numbers or message content.
 
@@ -937,5 +949,6 @@ message history, priority and expiry settings are outside its initial scope.
 Account provisioning, number registration and live delivery must be verified
 with Bandwidth before production use.
 
-[Official Bandwidth SDK OpenAPI specification](https://github.com/Bandwidth/csharp-sdk/blob/main/bandwidth.json) |
-[Bandwidth developer documentation](https://dev.bandwidth.com/)
+[Pinned Bandwidth SDK OpenAPI specification](https://github.com/Bandwidth/csharp-sdk/blob/e72dda62cdf57701b833b239c2ba5cd093237626/bandwidth.json) |
+[Current Messaging OpenAPI](https://dev.bandwidth.com/spec/messaging.yml) |
+[Credential management](https://dev.bandwidth.com/docs/account/credentials/management/)

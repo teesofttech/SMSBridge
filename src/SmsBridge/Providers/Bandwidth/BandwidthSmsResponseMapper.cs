@@ -17,7 +17,9 @@ internal static class BandwidthSmsResponseMapper
             body.Field("description").ValueKind == JsonValueKind.Undefined)
             return SmsSendResult.Succeeded(provider, id, SmsDeliveryStatus.Accepted);
 
-        // The spec lists 429 but does not guarantee non-acceptance. Avoid duplicate sends.
+        // Bandwidth documents rejection for its own HTTP errors. Keep every 429
+        // conservative, including malformed/proxy responses whose origin is uncertain.
+        // See docs/bandwidth-contract-verification.md for the reviewed sources and policy.
         if (status == 429)
             return SmsSendResult.Failed(provider, "429", "Bandwidth rate limited the request.",
                 isTransient: true, mayHaveBeenAccepted: true);
