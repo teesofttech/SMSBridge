@@ -11,7 +11,12 @@ internal static class ClickSendSmsResponseMapper
         if (status == 429)
             return SmsSendResult.Failed(provider, "429", "ClickSend rate limited the request.", isTransient: true, mayHaveBeenAccepted: true);
         if (status != 200) return null;
+        var messages = body.Field("data").Field("messages");
+        if (messages.ValueKind is not (JsonValueKind.Undefined or JsonValueKind.Null or JsonValueKind.Array) ||
+            (messages.ValueKind == JsonValueKind.Array && messages.GetArrayLength() > 1)) return null;
         var item = body.Field("data").SingleItem("messages");
+        var idField = item.Field("message_id");
+        if (idField.ValueKind is not (JsonValueKind.Undefined or JsonValueKind.Null or JsonValueKind.String)) return null;
         var id = item.Text("message_id");
         var itemStatus = item.Text("status");
         var code = body.Text("response_code");
@@ -19,7 +24,7 @@ internal static class ClickSendSmsResponseMapper
             !string.IsNullOrWhiteSpace(id) && id.All(c => !char.IsControl(c)))
             return SmsSendResult.Succeeded(provider, id, SmsDeliveryStatus.Accepted);
         // Contradictory IDs or acceptance markers cannot establish safe resubmission.
-        if (!string.IsNullOrWhiteSpace(id) || itemStatus == "SUCCESS") return null;
+        if (idField.ValueKind == JsonValueKind.String || itemStatus == "SUCCESS") return null;
         var failure = code == "SUCCESS" && item.Text("to") == recipient ? itemStatus : code;
         return failure switch
         {
