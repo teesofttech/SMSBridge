@@ -10,7 +10,7 @@ public sealed class SmsSendResult
     /// <summary>The name of the provider that processed this message.</summary>
     public string Provider { get; init; } = string.Empty;
 
-    /// <summary>The provider-assigned message ID, if available.</summary>
+    /// <summary>The provider-assigned message ID or submitted provider correlation reference, if available.</summary>
     public string? ProviderMessageId { get; init; }
 
     public SmsDeliveryStatus Status { get; init; }
