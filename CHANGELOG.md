@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Wigal FROG V3 general SMS provider for Ghana with submitted message references and fluent/configuration registration (#176).
+
 - Textbelt outbound SMS with JSON POST, optional business identification and fluent/configuration registration (#153).
 
 - Beem outbound SMS with configuration and fluent registration (#56).

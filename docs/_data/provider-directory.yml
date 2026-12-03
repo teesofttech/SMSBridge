@@ -84,6 +84,9 @@ providers:
   - name: "Vonage"
     id: vonage
     availability: nuget
+  - name: "Wigal FROG"
+    id: wigal-frog
+    availability: unreleased
   - name: "WinSMS"
     id: winsms
     availability: nuget

@@ -749,3 +749,63 @@ for delivery checks. Follow Textbelt's business identification and opt-out
 requirements.
 
 [Official API reference](https://docs.textbelt.com/)
+
+## Wigal FROG
+
+{% include provider-availability.html id="wigal-frog" %}
+
+```csharp
+.UseWigalFrog("wigal-frog", o =>
+{
+    o.ApiKey = "your-api-key";
+    o.Username = "your-username";
+    o.SenderId = "MyApp"; // approved sender ID
+})
+```
+
+Set `Type` to `WigalFrog`. All three settings are required.
+For configuration-based registration:
+
+```json
+{
+  "SmsBridge": {
+    "DefaultProvider": "wigal-frog",
+    "Providers": {
+      "wigal-frog": { "Type": "WigalFrog", "SenderId": "MyApp" }
+    }
+  }
+}
+```
+
+Supply `SmsBridge__Providers__wigal-frog__ApiKey` and
+`SmsBridge__Providers__wigal-frog__Username` through a secret store or
+environment variables. Use the same `AddSmsBridge(builder.Configuration.GetSection("SmsBridge"))`
+registration as the quick start. The adapter sends one general text message
+to the V3 HTTPS endpoint using the documented `API-KEY` and `USERNAME` headers.
+An approved sender is required; `SmsMessage.From` can override the configured sender
+when that sender is also approved for the account.
+
+The general-send examples use Ghana national telephone numbers. This initial adapter
+supports ten-digit Ghana national numbers and Ghana international numbers
+(`+233` or `233` followed by nine digits), converting them to national format.
+Other destination formats are rejected locally rather than assuming undocumented
+international routing. Unicode transport is JSON; provider-specific Unicode, segmentation
+and length limits are not specified in the reviewed send reference.
+
+SMSBridge creates a unique opaque `msgid` for each attempted send, independent of
+recipient and message content. FROG's successful response indicates queuing, not
+handset delivery, and does not issue a new identifier. SMSBridge returns the submitted
+reference as `ProviderMessageId` on success and ambiguous outcomes, so callers can
+reconcile through FROG's history or callbacks. A reference on a failed ambiguous
+result is not proof of acceptance. Automatic failover is suppressed for uncertain
+outcomes to prevent duplicate delivery. Known rejections map to safe descriptions
+instead of exposing arbitrary vendor error text.
+
+The adapter uses `smstype: text`; personalised bulk sends, OTPs, history and
+callback processing are outside this adapter's scope. Consult the provider's
+account-specific limits and sandbox before production use.
+
+[Official send reference](https://frogdocs.wigal.com.gh/send_general.html) |
+[API credential setup](https://frogdocs.wigal.com.gh/requestapi.html) |
+[History](https://frogdocs.wigal.com.gh/history.html) |
+[Delivery callback reference](https://frogdocs.wigal.com.gh/callback.html)

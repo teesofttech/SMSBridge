@@ -32,5 +32,6 @@ public enum SmsProviderType
     NextSms = 27,
     WinSms = 28,
     Beem = 29,
-    Textbelt = 30
+    Textbelt = 30,
+    WigalFrog = 31
 }
