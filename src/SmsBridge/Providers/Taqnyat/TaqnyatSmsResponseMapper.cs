@@ -15,7 +15,7 @@ internal static class TaqnyatSmsResponseMapper
             var id = body.Identifier("messageId");
             var count = body.Field("totalCount");
             // The published accepted field is a bracketed string with an optional trailing comma.
-            if (id is { Length: > 0 } && id.All(char.IsAsciiDigit) && count.ValueKind == JsonValueKind.Number &&
+            if (id is { Length: > 0 } && !id.Any(char.IsControl) && count.ValueKind == JsonValueKind.Number &&
                 count.TryGetInt32(out var total) && total == 1 && Numbers(body.Text("accepted")) is { Length: 1 } accepted &&
                 accepted[0] == recipient && Numbers(body.Text("rejected")) is { Length: 0 })
                 return SmsSendResult.Succeeded(provider, id, SmsDeliveryStatus.Accepted);

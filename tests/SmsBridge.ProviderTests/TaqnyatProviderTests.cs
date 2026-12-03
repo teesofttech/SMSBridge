@@ -41,7 +41,9 @@ public sealed class TaqnyatProviderTests
     [Theory]
     [InlineData("\"5452899970\"", "[966500000000]")]
     [InlineData("9007199254740993", "[966500000000,]")]
-    public async Task SendAsync_PreservesStringAndLargeNumericIdentifiers(string id, string accepted)
+    [InlineData("\"message-id-123\"", "[966500000000,]")]
+    [InlineData("\"019cbeaa-45d6-7d12-b728-81d3fbbb2240\"", "[966500000000]")]
+    public async Task SendAsync_PreservesUnconstrainedStringAndLargeNumericIdentifiers(string id, string accepted)
     {
         using var http = new MockHttpMessageHandler();
         http.Expect(HttpMethod.Post, Endpoint).Respond(HttpStatusCode.Created, "application/json",
@@ -49,6 +51,19 @@ public sealed class TaqnyatProviderTests
         var result = await Create(http).SendAsync(new SmsMessage { To = "+966500000000", Body = "test" });
         result.Success.Should().BeTrue();
         result.ProviderMessageId.Should().Be(id.Trim('"'));
+    }
+
+    [Theory]
+    [InlineData("\" \\t \" ")]
+    [InlineData("\"token\\nvalue\"")]
+    public async Task SendAsync_RejectsBlankOrControlCharacterIdentifier(string id)
+    {
+        using var http = new MockHttpMessageHandler();
+        http.Expect(HttpMethod.Post, Endpoint).Respond(HttpStatusCode.Created, "application/json",
+            $$"""{"statusCode":201,"messageId":{{id}},"totalCount":1,"accepted":"[966500000000,]","rejected":"[]"}""");
+        var result = await Create(http).SendAsync(new SmsMessage { To = "+966500000000", Body = "test" });
+        result.Success.Should().BeFalse();
+        result.MayHaveBeenAccepted.Should().BeTrue();
     }
 
     [Theory]

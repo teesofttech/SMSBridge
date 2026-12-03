@@ -974,7 +974,7 @@ prefixes, separators and multiple destinations are rejected. JSON POST to
 `https://api.taqnyat.sa/v1/messages` sends `recipients`, `body` and `sender` with
 Bearer authentication. Tokens are never put in the URL.
 
-Only HTTP 201 plus numeric `statusCode = 201`, a numeric/string `messageId`,
+Only HTTP 201 plus numeric `statusCode = 201`, a nonblank string or integer `messageId`,
 `totalCount = 1`, one matching accepted recipient and an empty rejected list
 establish acceptance. The published string list syntax allows a trailing comma.
 This is acceptance, not handset delivery. Missing/contradictory success,
