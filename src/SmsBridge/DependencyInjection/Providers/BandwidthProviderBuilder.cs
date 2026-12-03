@@ -15,14 +15,13 @@ public static class BandwidthProviderBuilder
         var config = new BandwidthProviderConfig();
         configure(config);
 
-        if (string.IsNullOrWhiteSpace(config.AccountId) || config.AccountId is "." or ".." ||
-            config.AccountId.Any(c => char.IsControl(c) || c is '/' or '\\'))
-            throw new SmsBridgeException($"Bandwidth provider '{name}' requires a valid account ID.");
-        if (string.IsNullOrWhiteSpace(config.Username) || config.Username.Contains(':') ||
-            config.Username.Any(char.IsControl))
-            throw new SmsBridgeException($"Bandwidth provider '{name}' requires a valid Basic authentication username.");
-        if (string.IsNullOrWhiteSpace(config.Password) || config.Password.Any(char.IsControl))
-            throw new SmsBridgeException($"Bandwidth provider '{name}' requires a valid password.");
+        if (config.AccountId is not { Length: 7 } || !config.AccountId.All(char.IsAsciiDigit))
+            throw new SmsBridgeException($"Bandwidth provider '{name}' requires a 7-digit account ID for OAuth.");
+        if (string.IsNullOrWhiteSpace(config.ClientId) || config.ClientId.Contains(':') ||
+            config.ClientId.Any(char.IsControl))
+            throw new SmsBridgeException($"Bandwidth provider '{name}' requires a valid OAuth client ID.");
+        if (string.IsNullOrWhiteSpace(config.ClientSecret) || config.ClientSecret.Any(char.IsControl))
+            throw new SmsBridgeException($"Bandwidth provider '{name}' requires a valid OAuth client secret.");
         if (string.IsNullOrWhiteSpace(config.ApplicationId))
             throw new SmsBridgeException($"Bandwidth provider '{name}' requires an application ID.");
         if (!BandwidthSmsRequestMapper.IsE164(config.From))
@@ -30,10 +29,13 @@ public static class BandwidthProviderBuilder
 
         var options = new BandwidthOptions
         {
-            AccountId = config.AccountId, Username = config.Username, Password = config.Password,
+            AccountId = config.AccountId, ClientId = config.ClientId, ClientSecret = config.ClientSecret,
             ApplicationId = config.ApplicationId, From = config.From!
         };
         builder.Services.AddHttpClient(HttpClientNames.Bandwidth)
+            .RedactLoggedHeaders(_ => true)
+            .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
+        builder.Services.AddHttpClient(HttpClientNames.BandwidthOAuth)
             .RedactLoggedHeaders(_ => true)
             .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
         builder.AddProvider(name, services => new BandwidthSmsProvider(
@@ -45,8 +47,8 @@ public static class BandwidthProviderBuilder
 public sealed class BandwidthProviderConfig
 {
     public string? AccountId { get; set; }
-    public string? Username { get; set; }
-    public string? Password { get; set; }
+    public string? ClientId { get; set; }
+    public string? ClientSecret { get; set; }
     public string? ApplicationId { get; set; }
     public string? From { get; set; }
 }

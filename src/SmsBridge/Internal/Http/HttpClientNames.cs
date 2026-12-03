@@ -35,4 +35,5 @@ internal static class HttpClientNames
     public const string WigalFrog = "SmsBridge.WigalFrog";
     public const string MNotify = "SmsBridge.MNotify";
     public const string Bandwidth = "SmsBridge.Bandwidth";
+    public const string BandwidthOAuth = "SmsBridge.Bandwidth.OAuth";
 }

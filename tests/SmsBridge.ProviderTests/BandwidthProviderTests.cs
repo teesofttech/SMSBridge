@@ -1,5 +1,4 @@
 using System.Net;
-using System.Text;
 using System.Text.Json.Nodes;
 using Microsoft.Extensions.DependencyInjection;
 using NSubstitute;
@@ -22,15 +21,14 @@ public sealed class BandwidthProviderTests
     [InlineData(null, Sender)]
     [InlineData("+15554443333", "+15554443333")]
     [InlineData(" ", Sender)]
-    public async Task SendAsync_UsesDocumentedJsonAndBasicAuthentication(string? from, string expectedSender)
+    public async Task SendAsync_UsesDocumentedJsonAndBearerAuthentication(string? from, string expectedSender)
     {
         using var handler = new MockHttpMessageHandler();
         handler.Expect(HttpMethod.Post, Endpoint).Respond(async request =>
         {
             request.RequestUri!.Query.Should().BeEmpty();
-            request.Headers.Authorization!.Scheme.Should().Be("Basic");
-            Encoding.UTF8.GetString(Convert.FromBase64String(request.Headers.Authorization.Parameter!))
-                .Should().Be("fixture-user:fixture:password");
+            request.Headers.Authorization!.Scheme.Should().Be("Bearer");
+            request.Headers.Authorization.Parameter.Should().Be("token-fixture");
             request.Content!.Headers.ContentType!.MediaType.Should().Be("application/json");
             request.Headers.Accept.ToString().Should().Be("application/json");
             var payload = JsonNode.Parse(await request.Content.ReadAsStringAsync());
@@ -62,7 +60,7 @@ public sealed class BandwidthProviderTests
     [InlineData(202, "<html>unexpected</html>", null, false, true)]
     [InlineData(202, """{"id":null}""", null, false, true)]
     [InlineData(200, """{"id":"message-123"}""", null, false, true)]
-    [InlineData(400, """{"type":"error","description":"fixture:password +15552223333"}""", "400", false, false)]
+    [InlineData(400, """{"type":"error","description":"fixture:clientSecret +15552223333"}""", "400", false, false)]
     [InlineData(401, "{}", "401", false, false)]
     [InlineData(403, "{}", "403", false, false)]
     [InlineData(404, "{}", "404", false, false)]
@@ -82,7 +80,7 @@ public sealed class BandwidthProviderTests
         result.ErrorCode.Should().Be(errorCode);
         result.IsTransientFailure.Should().Be(transient);
         result.MayHaveBeenAccepted.Should().Be(ambiguous);
-        result.ErrorMessage.Should().NotContain("fixture:password").And.NotContain(Recipient).And.NotContain("private-message");
+        result.ErrorMessage.Should().NotContain("fixture:clientSecret").And.NotContain(Recipient).And.NotContain("private-message");
         handler.VerifyNoOutstandingExpectation();
     }
 
@@ -145,20 +143,24 @@ public sealed class BandwidthProviderTests
     }
 
     [Theory]
-    [InlineData(null, "user", "password", "app", Sender)]
-    [InlineData("..", "user", "password", "app", Sender)]
-    [InlineData("9900000", "user:name", "password", "app", Sender)]
+    [InlineData(null, "user", "clientSecret", "app", Sender)]
+    [InlineData("..", "user", "clientSecret", "app", Sender)]
+    [InlineData("990000", "user", "clientSecret", "app", Sender)]
+    [InlineData("99000000", "user", "clientSecret", "app", Sender)]
+    [InlineData("990000x", "user", "clientSecret", "app", Sender)]
+    [InlineData("9900000", null, "clientSecret", "app", Sender)]
+    [InlineData("9900000", "user:name", "clientSecret", "app", Sender)]
     [InlineData("9900000", "user", null, "app", Sender)]
-    [InlineData("9900000", "user", "password", null, Sender)]
-    [InlineData("9900000", "user", "password", "app", "MyApp")]
-    public void UseBandwidth_RejectsInvalidConfiguration(string? accountId, string? username,
-        string? password, string? applicationId, string? from)
+    [InlineData("9900000", "user", "clientSecret", null, Sender)]
+    [InlineData("9900000", "user", "clientSecret", "app", "MyApp")]
+    public void UseBandwidth_RejectsInvalidConfiguration(string? accountId, string? clientId,
+        string? clientSecret, string? applicationId, string? from)
     {
         var services = new ServiceCollection();
         var builder = services.AddSmsBridge(o => o.DefaultProvider = "bandwidth");
         var act = () => builder.UseBandwidth("bandwidth", o =>
         {
-            o.AccountId = accountId; o.Username = username; o.Password = password;
+            o.AccountId = accountId; o.ClientId = clientId; o.ClientSecret = clientSecret;
             o.ApplicationId = applicationId; o.From = from;
         });
         act.Should().Throw<SmsBridgeException>();
@@ -166,18 +168,25 @@ public sealed class BandwidthProviderTests
 
     private static void Configure(BandwidthProviderConfig o)
     {
-        o.AccountId = "9900000"; o.Username = "fixture-user"; o.Password = "fixture:password";
+        o.AccountId = "9900000"; o.ClientId = "fixture-user"; o.ClientSecret = "fixture:clientSecret";
         o.ApplicationId = Application; o.From = Sender;
     }
 
     private static BandwidthSmsProvider CreateProvider(MockHttpMessageHandler handler)
     {
         var factory = Substitute.For<IHttpClientFactory>();
-        factory.CreateClient("SmsBridge.Bandwidth").Returns(handler.ToHttpClient());
+        factory.CreateClient("SmsBridge.Bandwidth").Returns(_ => handler.ToHttpClient());
+        factory.CreateClient("SmsBridge.Bandwidth.OAuth").Returns(_ =>
+        {
+            var tokens = new MockHttpMessageHandler();
+            tokens.When(HttpMethod.Post, "https://api.bandwidth.com/api/v1/oauth2/token")
+                .Respond("application/json", """{"access_token":"token-fixture","token_type":"Bearer","expires_in":3600}""");
+            return tokens.ToHttpClient();
+        });
         return new BandwidthSmsProvider("bandwidth",
             new BandwidthOptions
             {
-                AccountId = "9900000", Username = "fixture-user", Password = "fixture:password",
+                AccountId = "9900000", ClientId = "fixture-user", ClientSecret = "fixture:clientSecret",
                 ApplicationId = Application, From = Sender
             }, factory);
     }
