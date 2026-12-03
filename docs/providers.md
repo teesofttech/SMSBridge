@@ -971,7 +971,8 @@ Use a secret store or `SmsBridge__Providers__cequens__ApiToken` instead of
 committing credentials. Supply an existing valid access token; token issuance
 and renewal are managed by the caller. Send one E.164 recipient per call;
 `SmsMessage.From` overrides the approved sender. Non-ASCII content uses the
-API's `unicode` message type. Provider validation determines length/segment limits.
+API's `unicode` message type. SmsBridge locally checks only that the body is
+nonblank; the CEQUENS API enforces its message-length and segment limits.
 
 This adapter uses `POST https://apis.cequens.com/sms/v1/messages` and the
 current Developer Hub's `replyCode` / `data.SentSMSIDs[].SMSId` response,
