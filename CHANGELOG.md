@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Textbelt outbound SMS with JSON POST, optional business identification and fluent/configuration registration (#153).
+
 - Beem outbound SMS with configuration and fluent registration (#56).
 
 - Sendexa, eSMS Africa, Celcom Africa, NextSMS v2 and WinSMS outbound SMS providers (#101, #115, #106, #112, #123).

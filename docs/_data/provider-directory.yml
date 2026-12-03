@@ -66,6 +66,9 @@ providers:
   - name: "Termii"
     id: termii
     availability: nuget
+  - name: "Textbelt"
+    id: textbelt
+    availability: unreleased
   - name: "Textmagic"
     id: textmagic
     availability: nuget

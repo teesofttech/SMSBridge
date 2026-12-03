@@ -367,6 +367,7 @@ policy, and treat that identifier as potentially personal data.
 | NextSMS | Supported |
 | WinSMS | Supported |
 | Beem | Unreleased |
+| Textbelt | Unreleased |
 
 ---
 
