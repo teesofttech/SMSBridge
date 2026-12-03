@@ -155,6 +155,9 @@ public static class SmsBridgeServiceCollectionExtensions
                 case SmsProviderType.ClickSend:
                     builder.UseClickSend(name, config => BindProviderConfiguration(providerSection, config));
                     break;
+                case SmsProviderType.BulkSms:
+                    builder.UseBulkSms(name, config => BindProviderConfiguration(providerSection, config));
+                    break;
                 case SmsProviderType.Bandwidth:
                     builder.UseBandwidth(name, config => BindProviderConfiguration(providerSection, config));
                     break;
