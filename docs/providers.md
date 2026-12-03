@@ -891,7 +891,7 @@ legacy credentials cannot be reused as OAuth credentials. See the
 ```csharp
 .UseBandwidth("bandwidth", o =>
 {
-    o.AccountId = "9900000";
+    o.AccountId = "your-7-digit-account-id";
     o.ClientId = "your-client-id";
     o.ClientSecret = "your-client-secret";
     o.ApplicationId = "your-messaging-application-id";
@@ -914,7 +914,7 @@ For configuration-based registration:
     "Providers": {
       "bandwidth": {
         "Type": "Bandwidth",
-        "AccountId": "9900000",
+        "AccountId": "your-7-digit-account-id",
         "ClientId": "your-client-id",
         "ClientSecret": "your-client-secret",
         "ApplicationId": "your-messaging-application-id",
