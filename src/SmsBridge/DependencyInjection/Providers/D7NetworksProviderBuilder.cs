@@ -15,9 +15,9 @@ public static class D7NetworksProviderBuilder
         var config = new D7NetworksProviderConfig();
         configure(config);
         if (string.IsNullOrWhiteSpace(config.ApiToken) || config.ApiToken.Any(c => char.IsWhiteSpace(c) || char.IsControl(c)))
-            throw new SmsBridgeException($"D7Networks provider '{name}' requires a valid bearer token.");
+            throw new SmsBridgeException($"D7 Networks provider '{name}' requires a valid bearer token.");
         if (string.IsNullOrWhiteSpace(config.From) || config.From.Any(char.IsControl))
-            throw new SmsBridgeException($"D7Networks provider '{name}' requires a valid sender.");
+            throw new SmsBridgeException($"D7 Networks provider '{name}' requires a valid sender.");
         var options = new D7NetworksOptions { ApiToken = config.ApiToken, From = config.From };
         builder.Services.AddHttpClient(HttpClientNames.D7Networks)
             .RedactLoggedHeaders(_ => true)
