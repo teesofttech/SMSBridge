@@ -9,6 +9,9 @@ providers:
   - name: "AWS SNS"
     id: aws-sns
     availability: nuget
+  - name: "Bandwidth"
+    id: bandwidth
+    availability: unreleased
   - name: "Beem"
     id: beem
     availability: unreleased
