@@ -33,6 +33,9 @@ providers:
   - name: "Jusibe"
     id: jusibe
     availability: nuget
+  - name: "Kaleyra"
+    id: kaleyra
+    availability: unreleased
   - name: "KudiSMS (Corporate SMS)"
     id: kudisms-corporate-sms
     availability: nuget

@@ -952,3 +952,46 @@ with Bandwidth before production use.
 [Pinned Bandwidth SDK OpenAPI specification](https://github.com/Bandwidth/csharp-sdk/blob/e72dda62cdf57701b833b239c2ba5cd093237626/bandwidth.json) |
 [Current Messaging OpenAPI](https://dev.bandwidth.com/spec/messaging.yml) |
 [Credential management](https://dev.bandwidth.com/docs/account/credentials/management/)
+
+
+## Kaleyra
+
+{% include provider-availability.html id="kaleyra" %}
+
+```csharp
+.UseKaleyra("kaleyra", o =>
+{
+    o.Sid = "your-account-sid";
+    o.ApiKey = "your-api-key";
+    o.Region = KaleyraRegion.Europe;
+    o.From = "MyApp";
+    o.MessageType = "DEFAULT";
+    o.CallbackProfileId = "your-configured-callback-profile";
+})
+```
+
+Set configuration provider `Type` to `Kaleyra` with the same settings; `Region`
+accepts `India`, `Singapore`, `Europe` or `NorthAmerica`. Load the API key from
+`SmsBridge__Providers__kaleyra__ApiKey` or a secret store.
+
+The adapter uses the selected account pod's `POST /v1/{sid}/sms`, API-key header
+and JSON `to`, `sender`, `body`, `type`, `unicode: AUTO` and `callback_profile_id`.
+This follows current documentation, which differs from issue #13's generic
+`/messages` and `type: SMS` example. Use `OTP` or `DEFAULT` outside India;
+India supports `OTP`, `MKT`, `TXN`, `TXND` and requires `TemplateId` (12–30 digits)
+in this adapter. Approved senders, regional registration and a configured
+callback profile are prerequisites. `SmsMessage.From` overrides the sender.
+
+Recipients must be E.164 and text must contain 1–4000 characters. HTTP 200/202 is
+accepted only with exactly one matching recipient, a string per-recipient
+`message_id`, count one, a batch ID and an empty error object. The returned
+per-recipient ID is the `ProviderMessageId`; acceptance is not delivery.
+Known documented error codes use safe descriptions. Unknown/malformed success,
+conflicting errors and all HTTP 429 retain conservative no-failover behavior.
+Redirects are disabled and logged headers redacted. No live SMS was sent.
+
+The portal contains conflicting wording about Indian template/body precedence.
+Indian template behavior and live account compatibility require confirmation
+with Kaleyra; this adapter does not render template variables. Scheduling,
+flash, bulk messages and callback processing are out of scope. See
+[contract evidence]({% link kaleyra-contract-verification.md %}).
