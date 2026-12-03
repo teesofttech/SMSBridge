@@ -75,6 +75,9 @@ providers:
   - name: "Plivo"
     id: plivo
     availability: nuget
+  - name: "Route Mobile (SGN JSON)"
+    id: route-mobile
+    availability: unreleased
   - name: "Sendexa"
     id: sendexa
     availability: nuget

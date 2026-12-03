@@ -1273,3 +1273,48 @@ supplies authentication. This current `template_id`/`recipients` API supersedes
 the issue's older flat `flow_id`/sender sketch. No live SMS or real credentials
 were used. Template approval, DLT restrictions, account access and actual
 rendering/delivery remain unverified. Batch, scheduling, OTP and callbacks are out of scope.
+
+## Route Mobile
+
+{% include provider-availability.html id="route-mobile" %}
+
+```csharp
+.UseRouteMobile("routemobile", o =>
+{
+    o.Username = "your-sgn-username";
+    o.Password = "your-sgn-password";
+    o.From = "MyApp";
+})
+```
+
+Configuration uses `Type = RouteMobile`, `Username`, `Password` and `From`.
+Use a secret store or `SmsBridge__Providers__routemobile__Password` for credentials.
+This adapter specifically targets the current **SGN JSON Bulk SMS** contract at
+`https://api.rmlconnect.net/bulksms/jsonbulksms`, sending one `request` array item
+with `username`, `password`, `source`, `destination`, `type`, `dlr` and `message`.
+It does not implement the stale issue's routemobile.com URL or the separate NGN
+JSON API (whose current authentication/response specification contains TODOs).
+Credentials remain in the HTTPS JSON body, never in query parameters.
+
+Recipients use international digits; a leading `+` is removed. Multiple/local/
+`00`-prefixed recipients are rejected. Numeric sender IDs are limited to 18
+characters, others to 11; `SmsMessage.From` can override the configured sender.
+Plain ASCII uses GSM-compatible type 0; other content uses type 2 with UTF-16BE
+hex encoding as described by the same SGN platform's secured-send documentation.
+Delivery-report requests are disabled (`dlr = 0`); callbacks are outside scope.
+
+Only HTTP 200 with one `response` item matching the destination, `status = 1701`
+and a nonblank `messageid` establishes acceptance, not delivery. Known validation
+errors use safe descriptions. The documented retry policy permits only 1709;
+1710/1715 and HTTP 429/timeouts/server errors remain ambiguous and suppress
+failover. Missing/malformed/contradictory success is ambiguous. Header values
+are redacted and automatic redirects disabled; raw responses are not logged.
+
+Reviewed December 3, 2026: [official SGN JSON specification](https://developer.rmlconnect.net/route-mobile-project/reference/sendjsonbulksms.md),
+updated August 12, 2026, embedded OpenAPI version 1.0.0; SHA-256 of the retrieved
+Markdown bytes `fd17ad63b18a16af34fa4c69d55726237484c034c6c458aac96413d44e00b99d`.
+[Secured-send encoding and platform retry policy](https://developer.rmlconnect.net/route-mobile-project/reference/sendsmssecured.md)
+were cross-checked; SHA-256 `8f94bec6ee2ff3fbef136afcb723d1acd34a8ecbc3f289357a53d6563b21e8a1`.
+These mutable sources are identified by hashes, not invented
+upstream revisions. No live SMS/credentials were used. SGN account provisioning,
+region-specific sender rules and live API compatibility remain unverified.

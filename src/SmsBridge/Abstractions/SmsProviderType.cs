@@ -39,8 +39,7 @@ public enum SmsProviderType
     ClickSend = 34,
     CmCom = 35,
     Kaleyra = 36,
-    // 37 is reserved for Route Mobile (#227).
-    // Preserve stable provider IDs across the independent PRs.
+    RouteMobile = 37,
     BulkSms = 38,
     Taqnyat = 39,
     Cequens = 40,

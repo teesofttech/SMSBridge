@@ -378,6 +378,7 @@ policy, and treat that identifier as potentially personal data.
 | Taqnyat | Unreleased |
 | D7 Networks | Unreleased |
 | MSG91 (template SMS) | Unreleased |
+| Route Mobile (SGN JSON) | Unreleased |
 | Bandwidth | Unreleased; OAuth client credentials |
 
 ---
