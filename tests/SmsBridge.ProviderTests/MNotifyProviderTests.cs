@@ -50,7 +50,7 @@ public sealed class MNotifyProviderTests
             };
             JsonNode.DeepEquals(payload, expected).Should().BeTrue();
 
-            return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(AcceptedResponse) };
+            return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(AcceptedResponse.Replace("0241234567", expectedRecipient, StringComparison.Ordinal)) };
         });
 
         var result = await CreateProvider(handler).SendAsync(new SmsMessage
@@ -70,6 +70,7 @@ public sealed class MNotifyProviderTests
     [InlineData(200, """{"status":"success","code":"2000","summary":{"_id":"campaign","contacts":1,"total_sent":1,"total_rejected":0,"international_dropped":1}}""", null, false, true)]
     [InlineData(200, """{"status":"success","code":"2000","summary":{"_id":"campaign","contacts":1,"total_sent":1,"total_rejected":0,"numbers_sent":[]}}""", null, false, true)]
     [InlineData(200, """{"status":"success","code":"2000","summary":{"contacts":1,"total_sent":1,"total_rejected":0}}""", null, false, true)]
+    [InlineData(200, """{"status":"success","code":"2000","summary":{"_id":"campaign","contacts":1,"total_sent":1,"total_rejected":0,"numbers_sent":["0200000000"]}}""", null, false, true)]
     [InlineData(200, """{"status":"success","code":"2000","summary":{"_id":"campaign"}}""", null, false, true)]
     [InlineData(200, """{"status":"success","code":"2000","summary":{"_id":"campaign","contacts":1,"total_sent":"1","total_rejected":0}}""", null, false, true)]
     [InlineData(200, """{"status":"error","message":"fixture+&= key +233241234567 private body"}""", null, false, true)]
