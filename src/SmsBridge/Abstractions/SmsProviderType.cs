@@ -36,5 +36,8 @@ public enum SmsProviderType
     WigalFrog = 31,
     MNotify = 32,
     Bandwidth = 33,
+    ClickSend = 34,
+    // 35-37 are reserved for CM.com (#222), Kaleyra (#225) and Route Mobile (#227).
+    // Preserve stable provider IDs across the independent PRs.
     BulkSms = 38
 }

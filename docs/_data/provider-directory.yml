@@ -21,6 +21,9 @@ providers:
   - name: "Celcom Africa"
     id: celcom-africa
     availability: nuget
+  - name: "ClickSend"
+    id: clicksend
+    availability: unreleased
   - name: "Esendex"
     id: esendex
     availability: nuget
