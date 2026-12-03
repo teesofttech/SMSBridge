@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- mNotify BMS v2 quick SMS with single-recipient result validation and fluent/configuration registration (#58).
+
 - Wigal FROG V3 general SMS provider for Ghana with submitted message references and fluent/configuration registration (#176).
 
 - Textbelt outbound SMS with JSON POST, optional business identification and fluent/configuration registration (#153).
