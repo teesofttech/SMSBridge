@@ -854,7 +854,13 @@ mNotify returns a campaign reference in `summary._id`; SMSBridge exposes that as
 `ProviderMessageId` for a one-recipient accepted send. The mapper checks the
 documented success code and recipient counts, rather than assuming the presence
 of an ID means success. A dropped or rejected recipient is a failed send.
-Unknown or contradictory success responses are treated as ambiguous.
+Unknown or contradictory responses are treated as ambiguous, and a valid campaign
+reference is preserved on those failures for reconciliation. A reference on a failed
+result is not evidence of acceptance. Explicit error envelopes without conflicting
+campaign or success evidence are treated as rejections. Unknown provider codes are
+not assumed retryable; short numeric error codes may be retained without assigning
+unverified meanings. HTTP 429, 408 and server errors are transient but treated as
+potentially accepted; automatic failover is suppressed to avoid duplicate delivery.
 The campaign reference can be used in mNotify's campaign delivery report;
 it does not establish handset delivery and is not the per-recipient report ID.
 
