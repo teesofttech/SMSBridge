@@ -5,7 +5,9 @@ title: Bandwidth contract verification
 
 # Bandwidth contract verification
 
-Reviewed December 3, 2026 for PR #217. **Production compatibility is blocked
+Reviewed December 3, 2026 for [PR #217](https://github.com/teesofttech/SMSBridge/pull/217),
+which implements [issue #10](https://github.com/teesofttech/SMSBridge/issues/10).
+**Production compatibility is blocked
 by authentication drift.** The adapter sends legacy Basic credentials; the
 current portal requires OAuth. Mocked tests verify adapter behavior, not live
 API compatibility. No live SMS or real credentials were used.
