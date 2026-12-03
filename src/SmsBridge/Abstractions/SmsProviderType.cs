@@ -34,5 +34,6 @@ public enum SmsProviderType
     Beem = 29,
     Textbelt = 30,
     WigalFrog = 31,
-    MNotify = 32
+    MNotify = 32,
+    Bandwidth = 33
 }
