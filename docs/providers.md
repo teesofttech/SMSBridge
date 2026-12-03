@@ -809,3 +809,64 @@ account-specific limits and sandbox before production use.
 [API credential setup](https://frogdocs.wigal.com.gh/requestapi.html) |
 [History](https://frogdocs.wigal.com.gh/history.html) |
 [Delivery callback reference](https://frogdocs.wigal.com.gh/callback.html)
+
+## mNotify
+
+{% include provider-availability.html id="mnotify" %}
+
+```csharp
+.UseMNotify("mnotify", o =>
+{
+    o.ApiKey = "your-api-key";
+    o.Sender = "MyApp"; // approved sender, at most 11 characters
+})
+```
+
+Set `Type` to `MNotify`. Both `ApiKey` and `Sender` are required.
+
+```json
+{
+  "SmsBridge": {
+    "DefaultProvider": "mnotify",
+    "Providers": {
+      "mnotify": { "Type": "MNotify", "Sender": "MyApp" }
+    }
+  }
+}
+```
+
+Supply `SmsBridge__Providers__mnotify__ApiKey` through a secret store or
+environment variables. Register using `AddSmsBridge(builder.Configuration.GetSection("SmsBridge"))`.
+An approved sender of at most 11 characters is required; `SmsMessage.From` can override it
+when that sender is also approved.
+
+The adapter uses BMS v2 Quick Bulk SMS with one recipient, HTTPS POST to
+`https://api.mnotify.com/api/sms/quick`, a URL-encoded `key` query parameter,
+and JSON `recipient`, `sender`, `message`, `is_schedule: false`, and empty
+`schedule_date`. Ghana international numbers are converted to the national
+format used in the official request examples. Other numbers are passed unchanged;
+their format and account-specific routing eligibility must be verified with mNotify.
+The current quick-send reference restricts destinations to Ghana, Senegal,
+Côte d'Ivoire and the account's own country. Other international destinations
+require approved templates and are not supported by this adapter.
+
+mNotify returns a campaign reference in `summary._id`; SMSBridge exposes that as
+`ProviderMessageId` for a one-recipient accepted send. The mapper checks the
+documented success code and recipient counts, rather than assuming the presence
+of an ID means success. A dropped or rejected recipient is a failed send.
+Unknown or contradictory success responses are treated as ambiguous.
+The campaign reference can be used in mNotify's campaign delivery report;
+it does not establish handset delivery and is not the per-recipient report ID.
+
+**Credential safety:** mNotify requires query-string authentication. The adapter
+disables redirects and removes HTTP client factory loggers for its named client.
+Do not disable .NET's default URI redaction or configure custom diagnostics,
+proxies or tracing exporters to record full URLs or request bodies.
+
+This integration covers immediate general SMS, not OTP, scheduled sends,
+contact groups, international templates or delivery report APIs. The published
+reference documents special requirements for OTP senders. Use mNotify's
+documentation for account-specific restrictions and confirm live behaviour
+before relying on delivery in production.
+
+[Official BMS v2 API reference](https://readthedocs.mnotify.com/)
