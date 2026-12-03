@@ -77,6 +77,7 @@ public sealed class ClickSendProviderTests
         var result = await Create(handler).SendAsync(new SmsMessage { To = to, Body = body });
         result.Success.Should().BeFalse();
         result.MayHaveBeenAccepted.Should().BeFalse();
+        handler.GetMatchCount(handler.Fallback).Should().Be(0);
     }
 
     [Theory]
