@@ -952,3 +952,41 @@ with Bandwidth before production use.
 [Pinned Bandwidth SDK OpenAPI specification](https://github.com/Bandwidth/csharp-sdk/blob/e72dda62cdf57701b833b239c2ba5cd093237626/bandwidth.json) |
 [Current Messaging OpenAPI](https://dev.bandwidth.com/spec/messaging.yml) |
 [Credential management](https://dev.bandwidth.com/docs/account/credentials/management/)
+
+
+## BulkSMS
+
+{% include provider-availability.html id="bulksms" %}
+
+```csharp
+.UseBulkSms("bulksms", o =>
+{
+    o.TokenId = "your-api-token-id";
+    o.TokenSecret = "your-api-token-secret";
+    o.From = "MyApp"; // Optional; omit to use account sender settings.
+})
+```
+
+For configuration registration set `Type` to `BulkSms` and supply `TokenId`,
+`TokenSecret` and optional `From`. Store token secrets in a secret store or
+`SmsBridge__Providers__bulksms__TokenSecret`, not committed configuration.
+
+The adapter sends a single E.164 recipient to HTTPS JSON `POST /v1/messages`
+with API-token Basic authentication (`TokenId:TokenSecret`). Legacy account
+username/password authentication is not supported. `auto-unicode=true` preserves
+non-GSM content. `SmsMessage.From` overrides the optional configured sender.
+Only HTTP 201 with exactly one matching recipient, a message ID and
+`status.type = ACCEPTED` proves submission acceptance, not handset delivery.
+Malformed/contradictory success, timeouts, server errors and HTTP 429 retain an
+ambiguous outcome and suppress automatic failover. HTTP errors use safe fixed
+messages rather than raw provider descriptions. Automatic redirects are disabled
+and HTTP header values are redacted. No live SMS or credentials were used.
+
+Official [OpenAPI 1.1.0](https://www.bulksms.com/developer/json/v1/openapi.yaml),
+reviewed December 3, 2026; SHA-256
+`c5ca31faba532cd255c304e8bca64f32983357edf4fbaca12aa8b860864d780a`.
+The mutable URL is identified by this byte hash, not an invented revision.
+Reviewed `POST /messages`, `SubmissionEntry`, `Message` and `basicAuth`.
+Batch submission, scheduling, inbound SMS, callbacks and retry deduplication are
+outside this initial adapter. Account provisioning and live compatibility remain
+unverified.
