@@ -5,8 +5,10 @@ using SmsBridge.Options;
 
 namespace SmsBridge.Providers.Bandwidth;
 
-internal sealed class BandwidthSmsProvider(string name, BandwidthOptions options, IHttpClientFactory factory) : ISmsProvider
+internal sealed class BandwidthSmsProvider(string name, BandwidthOptions options, IHttpClientFactory factory,
+    TimeProvider? timeProvider = null) : ISmsProvider, IDisposable
 {
+    private readonly BandwidthTokenProvider _tokens = new(name, options, factory, timeProvider ?? TimeProvider.System);
     public string Name { get; } = name;
     public SmsProviderType Type => SmsProviderType.Bandwidth;
 
@@ -21,8 +23,18 @@ internal sealed class BandwidthSmsProvider(string name, BandwidthOptions options
         if (string.IsNullOrWhiteSpace(message.Body) || message.Body.EnumerateRunes().Count() > 2048)
             return SmsSendResult.Failed(Name, "invalid_message", "Bandwidth SMS text must contain 1 to 2048 characters.");
 
-        using var request = BandwidthSmsRequestMapper.CreateRequest(message, options, sender);
-        return await JsonSmsSender.SendAsync(factory, HttpClientNames.Bandwidth, request, Name, "Bandwidth",
+        var authentication = await _tokens.GetAsync(cancellationToken);
+        if (authentication.Failure is not null)
+            return authentication.Failure;
+
+        using var request = BandwidthSmsRequestMapper.CreateRequest(message, options, sender, authentication.Token!);
+        var result = await JsonSmsSender.SendAsync(factory, HttpClientNames.Bandwidth, request, Name, "Bandwidth",
             (body, status) => BandwidthSmsResponseMapper.Map(Name, body, status), cancellationToken);
+        if (result.ErrorCode == "401")
+            _tokens.Invalidate(authentication.Token!);
+        // Never replay a message submission automatically, even when authentication fails.
+        return result;
     }
+
+    public void Dispose() => _tokens.Dispose();
 }

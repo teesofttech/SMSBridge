@@ -1,5 +1,4 @@
 using System.Net.Http.Headers;
-using System.Text;
 using SmsBridge.Abstractions;
 using SmsBridge.Internal.Http;
 using SmsBridge.Options;
@@ -12,7 +11,8 @@ internal static class BandwidthSmsRequestMapper
         value is { Length: >= 3 and <= 16 } && value[0] == '+' &&
         value[1] is >= '1' and <= '9' && value[2..].All(char.IsAsciiDigit);
 
-    internal static HttpRequestMessage CreateRequest(SmsMessage message, BandwidthOptions options, string sender)
+    internal static HttpRequestMessage CreateRequest(SmsMessage message, BandwidthOptions options, string sender,
+        string accessToken)
     {
         var url = $"https://messaging.bandwidth.com/api/v2/users/{Uri.EscapeDataString(options.AccountId)}/messages";
         var request = JsonSmsSender.CreateRequest(url, new
@@ -22,8 +22,7 @@ internal static class BandwidthSmsRequestMapper
             text = message.Body,
             applicationId = options.ApplicationId
         });
-        var credentials = Encoding.UTF8.GetBytes($"{options.Username}:{options.Password}");
-        request.Headers.Authorization = new AuthenticationHeaderValue("Basic", Convert.ToBase64String(credentials));
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
         return request;
     }
 }
