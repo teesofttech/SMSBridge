@@ -38,4 +38,5 @@ internal static class HttpClientNames
     public const string BulkSms = "SmsBridge.BulkSms";
     public const string Cequens = "SmsBridge.Cequens";
     public const string Bandwidth = "SmsBridge.Bandwidth";
+    public const string BandwidthOAuth = "SmsBridge.Bandwidth.OAuth";
 }

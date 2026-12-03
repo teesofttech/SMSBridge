@@ -881,20 +881,19 @@ before relying on delivery in production.
 
 {% include provider-availability.html id="bandwidth" %}
 
-**Production blocker (verified December 3, 2026):** this adapter implements
-legacy Basic authentication. Bandwidth's current credential guide says legacy
-API users were decommissioned on December 2, 2026, and the current portal OpenAPI
-requires OAuth 2.0. The pinned C# SDK OpenAPI still specifies Basic; it does not
-establish current production compatibility. OAuth support and credentialed
-verification remain outstanding. See the [contract verification evidence]({% link bandwidth-contract-verification.md %}).
-The examples below describe the existing adapter's legacy configuration.
+The adapter uses OAuth 2.0 client credentials. Create API credentials with
+Messaging access in the Bandwidth App and use your 7-digit account ID.
+Legacy API usernames/passwords were retired on December 2, 2026. Replace the
+unreleased adapter's `Username`/`Password` settings with `ClientId`/`ClientSecret`;
+legacy credentials cannot be reused as OAuth credentials. See the
+[contract verification evidence]({% link bandwidth-contract-verification.md %}).
 
 ```csharp
 .UseBandwidth("bandwidth", o =>
 {
-    o.AccountId = "your-account-id";
-    o.Username = "your-username";
-    o.Password = "your-password";
+    o.AccountId = "your-7-digit-account-id";
+    o.ClientId = "your-client-id";
+    o.ClientSecret = "your-client-secret";
     o.ApplicationId = "your-messaging-application-id";
     o.From = "+15551113333";
 })
@@ -903,8 +902,8 @@ The examples below describe the existing adapter's legacy configuration.
 Set `Type` to `Bandwidth`. All five settings are required.
 Use an SMS-enabled Bandwidth telephone number associated with the configured
 messaging application. Supply credentials through a secret store or
-`SmsBridge__Providers__bandwidth__Username` and
-`SmsBridge__Providers__bandwidth__Password` environment variables.
+`SmsBridge__Providers__bandwidth__ClientId` and
+`SmsBridge__Providers__bandwidth__ClientSecret` environment variables.
 
 For configuration-based registration:
 
@@ -915,9 +914,9 @@ For configuration-based registration:
     "Providers": {
       "bandwidth": {
         "Type": "Bandwidth",
-        "AccountId": "your-account-id",
-        "Username": "your-username",
-        "Password": "your-password",
+        "AccountId": "your-7-digit-account-id",
+        "ClientId": "your-client-id",
+        "ClientSecret": "your-client-secret",
         "ApplicationId": "your-messaging-application-id",
         "From": "+15551113333"
       }
@@ -928,11 +927,23 @@ For configuration-based registration:
 
 Register with `AddSmsBridge(builder.Configuration.GetSection("SmsBridge"))`.
 The adapter uses Messaging V2 HTTPS POST at
-`https://messaging.bandwidth.com/api/v2/users/{accountId}/messages`, HTTP Basic
+`https://messaging.bandwidth.com/api/v2/users/{accountId}/messages`, OAuth Bearer
 authentication and a JSON payload containing `from`, a one-element `to` array,
 `text` and `applicationId`. Both telephone numbers must use E.164 format.
 `SmsMessage.From` can override the configured sender; the replacement must
 also be associated with the application. SMS text is limited to 2,048 characters.
+
+Token acquisition uses `POST https://api.bandwidth.com/api/v1/oauth2/token`,
+Basic authentication with `ClientId:ClientSecret`, and form-encoded
+`grant_type=client_credentials`. Tokens are cached separately per registered
+provider and renewed 10 seconds before expiry; concurrent sends share token
+acquisition. Both HTTP clients disable redirects and redact logged headers.
+Tokens, client secrets and response bodies are excluded from diagnostics.
+
+Transient token acquisition failures occur before SMS submission and can safely
+fail over when configured. Invalid credentials fail without automatic failover.
+A messaging HTTP 401 invalidates the cached token for the next call; the current
+SMS submission is never automatically replayed.
 
 A documented HTTP 202 response with a non-empty `id` is mapped to
 `SmsDeliveryStatus.Accepted`. Acceptance is not handset delivery. Unexpected

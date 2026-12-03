@@ -373,7 +373,7 @@ policy, and treat that identifier as potentially personal data.
 | mNotify | Unreleased |
 | BulkSMS.com | Unreleased |
 | CEQUENS | Unreleased |
-| Bandwidth | Unreleased; [OAuth compatibility blocker](docs/bandwidth-contract-verification.md) |
+| Bandwidth | Unreleased; OAuth client credentials |
 
 ---
 
