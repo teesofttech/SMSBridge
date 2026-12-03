@@ -1019,3 +1019,42 @@ Reviewed `POST /messages`, `SubmissionEntry`, `Message` and `basicAuth`.
 Batch submission, scheduling, inbound SMS, callbacks and retry deduplication are
 outside this initial adapter. Account provisioning and live compatibility remain
 unverified.
+
+## CEQUENS
+
+{% include provider-availability.html id="cequens" %}
+
+```csharp
+.UseCequens("cequens", o =>
+{
+    o.ApiToken = "your-bearer-access-token";
+    o.From = "ApprovedSender";
+})
+```
+
+For configuration registration, set `Type` to `Cequens`, `ApiToken` and `From`.
+Use a secret store or `SmsBridge__Providers__cequens__ApiToken` instead of
+committing credentials. Supply an existing valid access token; token issuance
+and renewal are managed by the caller. Send one E.164 recipient per call;
+`SmsMessage.From` overrides the approved sender. Non-ASCII content uses the
+API's `unicode` message type. SmsBridge locally checks only that the body is
+nonblank; the CEQUENS API enforces its message-length and segment limits.
+
+This adapter uses `POST https://apis.cequens.com/sms/v1/messages` and the
+current Developer Hub's `replyCode` / `data.SentSMSIDs[].SMSId` response,
+not issue #19's unverified `messageId/status` example. Acceptance requires
+HTTP 200, numeric `replyCode: 0`, exactly one nonblank SMS ID, an empty
+`InvalidRecipients` string and no error envelope. Acceptance is not delivery.
+Contradictory or malformed success responses, 429, timeouts and server errors
+suppress automatic failover. Errors use fixed safe descriptions, not raw payloads.
+HTTP redirects are disabled and all logged HTTP headers are redacted.
+
+Official evidence reviewed December 3, 2026: [Sending SMS](https://developer.cequens.com/reference/sending-sms)
+(and its embedded OpenAPI 3.1 document, API version `2`). The `.md` snapshot
+SHA-256 is `f1f80fbaec0af5394fb2fa128b376ba5e94929c9f4abb8602e55fb9b1fe1cb2f`;
+it reports `updatedAt: 2025-06-12T22:40:58.000Z`. This is a mutable published
+reference, not a pinned source commit. Some support articles show another
+endpoint/body; this implementation follows the primary API reference instead.
+No live credentials or SMS were used. Account provisioning, sender approval,
+access-token lifetime and actual delivery remain unverified. Bulk sending,
+scheduling, token acquisition and callbacks are outside this adapter's scope.

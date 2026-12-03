@@ -60,6 +60,7 @@ public sealed class DependencyInjectionTests
     [InlineData(SmsProviderType.Beem, "ApiKey=key|SecretKey=secret|SenderId=MyApp")]
     [InlineData(SmsProviderType.ClickSend, "Username=user|ApiKey=key|From=MyApp")]
     [InlineData(SmsProviderType.BulkSms, "TokenId=token-id|TokenSecret=secret|From=MyApp")]
+    [InlineData(SmsProviderType.Cequens, "ApiToken=fixture|From=MyApp")]
     [InlineData(SmsProviderType.Bandwidth, "AccountId=9900000|Username=user|Password=password|ApplicationId=app|From=+15551113333")]
     [InlineData(SmsProviderType.MNotify, "ApiKey=key|Sender=MyApp")]
     [InlineData(SmsProviderType.WigalFrog, "ApiKey=key|Username=user|SenderId=MyApp")]
