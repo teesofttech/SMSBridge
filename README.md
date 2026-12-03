@@ -368,6 +368,7 @@ policy, and treat that identifier as potentially personal data.
 | WinSMS | Supported |
 | ClickSend | Unreleased |
 | CM.com | Unreleased |
+| Kaleyra | Unreleased |
 | Beem | Unreleased |
 | Textbelt | Unreleased |
 | Wigal FROG | Unreleased |

@@ -1179,3 +1179,43 @@ These hashes identify mutable published pages, not upstream commits. Optional
 batching, scheduling, media and delivery callbacks are outside this adapter.
 No live SMS or real credentials were used. Sender approval, account restrictions,
 provisioning and delivery must be verified with the provider before production use.
+
+## Kaleyra
+
+{% include provider-availability.html id="kaleyra" %}
+
+```csharp
+.UseKaleyra("kaleyra", o =>
+{
+    o.Sid = "your-account-sid";
+    o.ApiKey = "your-api-key";
+    o.Region = KaleyraRegion.Europe;
+    o.From = "MyApp";
+    o.MessageType = "DEFAULT";
+    o.CallbackProfileId = "your-configured-callback-profile";
+})
+```
+
+Set configuration provider `Type` to `Kaleyra` with the same settings; `Region`
+accepts `Singapore`, `Europe` or `NorthAmerica`. Load the API key from
+`SmsBridge__Providers__kaleyra__ApiKey` or a secret store.
+
+The adapter uses the selected account pod's `POST /v1/{sid}/sms`, API-key header
+and JSON `to`, `sender`, `body`, `type`, `unicode: AUTO` and `callback_profile_id`.
+This follows current documentation, which differs from issue #13's generic
+`/messages` and `type: SMS` example. Use `OTP` or `DEFAULT`. India is not supported in this initial adapter. Approved senders, regional registration and a configured
+callback profile are prerequisites. `SmsMessage.From` overrides the sender.
+
+Recipients must be E.164 and text must contain 1–4000 characters. HTTP 200/202 is
+accepted only with exactly one matching recipient, a string per-recipient
+`message_id`, count one, a batch ID and an empty error object. The returned
+per-recipient ID is the `ProviderMessageId`; acceptance is not delivery.
+Known documented error codes use safe descriptions. Unknown/malformed success,
+conflicting errors and all HTTP 429 retain conservative no-failover behavior.
+Redirects are disabled and logged headers redacted. No live SMS was sent.
+
+The portal contains conflicting wording about Indian template/body precedence.
+The India pod and template-based messages are excluded until that behavior can
+be confirmed with Kaleyra. No template fields or template variables are submitted. Scheduling,
+flash, bulk messages and callback processing are out of scope. See
+[contract evidence]({% link kaleyra-contract-verification.md %}).

@@ -64,6 +64,7 @@ public sealed class DependencyInjectionTests
     [InlineData(SmsProviderType.Taqnyat, "BearerToken=token|From=MyApp")]
     [InlineData(SmsProviderType.Cequens, "ApiToken=fixture|From=MyApp")]
     [InlineData(SmsProviderType.D7Networks, "ApiToken=fixture|From=MyApp")]
+    [InlineData(SmsProviderType.Kaleyra, "Sid=HXfixtureEU|ApiKey=key|From=MyApp|Region=Europe|MessageType=DEFAULT|CallbackProfileId=EU-fixture")]
     [InlineData(SmsProviderType.Bandwidth, "AccountId=9900000|ClientId=client|ClientSecret=secret|ApplicationId=app|From=+15551113333")]
     [InlineData(SmsProviderType.MNotify, "ApiKey=key|Sender=MyApp")]
     [InlineData(SmsProviderType.WigalFrog, "ApiKey=key|Username=user|SenderId=MyApp")]

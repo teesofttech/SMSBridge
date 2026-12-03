@@ -40,6 +40,7 @@ internal static class HttpClientNames
     public const string Taqnyat = "SmsBridge.Taqnyat";
     public const string Cequens = "SmsBridge.Cequens";
     public const string D7Networks = "SmsBridge.D7Networks";
+    public const string Kaleyra = "SmsBridge.Kaleyra";
     public const string Bandwidth = "SmsBridge.Bandwidth";
     public const string BandwidthOAuth = "SmsBridge.Bandwidth.OAuth";
 }

@@ -38,7 +38,8 @@ public enum SmsProviderType
     Bandwidth = 33,
     ClickSend = 34,
     CmCom = 35,
-    // 36-37 are reserved for Kaleyra (#225) and Route Mobile (#227).
+    Kaleyra = 36,
+    // 37 is reserved for Route Mobile (#227).
     // Preserve stable provider IDs across the independent PRs.
     BulkSms = 38,
     Taqnyat = 39,

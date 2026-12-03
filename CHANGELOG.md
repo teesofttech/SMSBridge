@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Kaleyra regional v1 outbound SMS with explicit pod/type/callback configuration, per-recipient acceptance, API-key redaction and fluent/configuration registration (#13).
+
 - D7 Networks outbound SMS with bearer authentication, automatic content encoding and fluent/configuration registration (#20).
 
 - Taqnyat immediate outbound SMS with bearer authentication, international recipient normalization and strict submission result validation (#18).
