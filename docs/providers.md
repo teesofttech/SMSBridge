@@ -876,3 +876,66 @@ documentation for account-specific restrictions and confirm live behaviour
 before relying on delivery in production.
 
 [Official BMS v2 API reference](https://readthedocs.mnotify.com/)
+
+## Bandwidth
+
+{% include provider-availability.html id="bandwidth" %}
+
+```csharp
+.UseBandwidth("bandwidth", o =>
+{
+    o.AccountId = "your-account-id";
+    o.Username = "your-username";
+    o.Password = "your-password";
+    o.ApplicationId = "your-messaging-application-id";
+    o.From = "+15551113333";
+})
+```
+
+Set `Type` to `Bandwidth`. All five settings are required.
+Use an SMS-enabled Bandwidth telephone number associated with the configured
+messaging application. Supply credentials through a secret store or
+`SmsBridge__Providers__bandwidth__Username` and
+`SmsBridge__Providers__bandwidth__Password` environment variables.
+
+For configuration-based registration:
+
+```json
+{
+  "SmsBridge": {
+    "DefaultProvider": "bandwidth",
+    "Providers": {
+      "bandwidth": {
+        "Type": "Bandwidth",
+        "AccountId": "your-account-id",
+        "ApplicationId": "your-messaging-application-id",
+        "From": "+15551113333"
+      }
+    }
+  }
+}
+```
+
+Register with `AddSmsBridge(builder.Configuration.GetSection("SmsBridge"))`.
+The adapter uses Messaging V2 HTTPS POST at
+`https://messaging.bandwidth.com/api/v2/users/{accountId}/messages`, HTTP Basic
+authentication and a JSON payload containing `from`, a one-element `to` array,
+`text` and `applicationId`. Both telephone numbers must use E.164 format.
+`SmsMessage.From` can override the configured sender; the replacement must
+also be associated with the application. SMS text is limited to 2,048 characters.
+
+A documented HTTP 202 response with a non-empty `id` is mapped to
+`SmsDeliveryStatus.Accepted`. Acceptance is not handset delivery. Unexpected
+successful responses are ambiguous. HTTP 429 is transient but potentially
+accepted because the reviewed specification does not guarantee non-acceptance;
+timeouts and server errors also preserve the shared ambiguous-send policy.
+Error descriptions are normalised from HTTP statuses, not copied from raw
+provider payloads that can contain telephone numbers or message content.
+
+This adapter covers immediate outbound SMS only. MMS, callback handling,
+message history, priority and expiry settings are outside its initial scope.
+Account provisioning, number registration and live delivery must be verified
+with Bandwidth before production use.
+
+[Official Bandwidth SDK OpenAPI specification](https://github.com/Bandwidth/csharp-sdk/blob/main/bandwidth.json) |
+[Bandwidth developer documentation](https://dev.bandwidth.com/)
