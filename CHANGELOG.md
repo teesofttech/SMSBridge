@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- CM.com Business Messaging SMS with current header authentication, SMS-only channel routing, per-message acceptance checks and fluent/configuration registration (#12).
+
 - ClickSend REST v3 outbound SMS with per-message acceptance checks, Basic credential redaction, conservative ambiguous-send handling and fluent/configuration registration (#11).
 
 - BulkSMS.com JSON outbound SMS with API tokens, Unicode preservation, single-recipient acceptance validation and fluent/configuration registration (#16).

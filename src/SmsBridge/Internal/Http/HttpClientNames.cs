@@ -35,6 +35,7 @@ internal static class HttpClientNames
     public const string WigalFrog = "SmsBridge.WigalFrog";
     public const string MNotify = "SmsBridge.MNotify";
     public const string ClickSend = "SmsBridge.ClickSend";
+    public const string CmCom = "SmsBridge.CmCom";
     public const string BulkSms = "SmsBridge.BulkSms";
     public const string Cequens = "SmsBridge.Cequens";
     public const string Bandwidth = "SmsBridge.Bandwidth";

@@ -27,6 +27,9 @@ providers:
   - name: "ClickSend"
     id: clicksend
     availability: unreleased
+  - name: "CM.com"
+    id: cmcom
+    availability: unreleased
   - name: "Esendex"
     id: esendex
     availability: nuget
