@@ -374,6 +374,7 @@ policy, and treat that identifier as potentially personal data.
 | mNotify | Unreleased |
 | BulkSMS.com | Unreleased |
 | CEQUENS | Unreleased |
+| Taqnyat | Unreleased |
 | Bandwidth | Unreleased; OAuth client credentials |
 
 ---

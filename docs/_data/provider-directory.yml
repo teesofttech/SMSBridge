@@ -78,6 +78,9 @@ providers:
   - name: "SmartSMSSolutions"
     id: smartsmssolutions
     availability: nuget
+  - name: "Taqnyat"
+    id: taqnyat
+    availability: unreleased
   - name: "Telnyx"
     id: telnyx
     availability: nuget

@@ -41,6 +41,6 @@ public enum SmsProviderType
     // 36-37 are reserved for Kaleyra (#225) and Route Mobile (#227).
     // Preserve stable provider IDs across the independent PRs.
     BulkSms = 38,
-    // 39 is reserved for Taqnyat in parallel PR #223; preserve stable provider IDs.
+    Taqnyat = 39,
     Cequens = 40
 }
