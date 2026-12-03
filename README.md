@@ -366,12 +366,17 @@ policy, and treat that identifier as potentially personal data.
 | Celcom Africa | Supported |
 | NextSMS | Supported |
 | WinSMS | Supported |
+| ClickSend | Unreleased |
+| CM.com | Unreleased |
 | Beem | Unreleased |
 | Textbelt | Unreleased |
 | Wigal FROG | Unreleased |
 | mNotify | Unreleased |
+| BulkSMS.com | Unreleased |
+| CEQUENS | Unreleased |
+| Taqnyat | Unreleased |
 | D7 Networks | Unreleased |
-| Bandwidth | Unreleased; [OAuth compatibility blocker](docs/bandwidth-contract-verification.md) |
+| Bandwidth | Unreleased; OAuth client credentials |
 
 ---
 

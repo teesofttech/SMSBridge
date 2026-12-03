@@ -881,20 +881,19 @@ before relying on delivery in production.
 
 {% include provider-availability.html id="bandwidth" %}
 
-**Production blocker (verified December 3, 2026):** this adapter implements
-legacy Basic authentication. Bandwidth's current credential guide says legacy
-API users were decommissioned on December 2, 2026, and the current portal OpenAPI
-requires OAuth 2.0. The pinned C# SDK OpenAPI still specifies Basic; it does not
-establish current production compatibility. OAuth support and credentialed
-verification remain outstanding. See the [contract verification evidence]({% link bandwidth-contract-verification.md %}).
-The examples below describe the existing adapter's legacy configuration.
+The adapter uses OAuth 2.0 client credentials. Create API credentials with
+Messaging access in the Bandwidth App and use your 7-digit account ID.
+Legacy API usernames/passwords were retired on December 2, 2026. Replace the
+unreleased adapter's `Username`/`Password` settings with `ClientId`/`ClientSecret`;
+legacy credentials cannot be reused as OAuth credentials. See the
+[contract verification evidence]({% link bandwidth-contract-verification.md %}).
 
 ```csharp
 .UseBandwidth("bandwidth", o =>
 {
-    o.AccountId = "your-account-id";
-    o.Username = "your-username";
-    o.Password = "your-password";
+    o.AccountId = "your-7-digit-account-id";
+    o.ClientId = "your-client-id";
+    o.ClientSecret = "your-client-secret";
     o.ApplicationId = "your-messaging-application-id";
     o.From = "+15551113333";
 })
@@ -903,8 +902,8 @@ The examples below describe the existing adapter's legacy configuration.
 Set `Type` to `Bandwidth`. All five settings are required.
 Use an SMS-enabled Bandwidth telephone number associated with the configured
 messaging application. Supply credentials through a secret store or
-`SmsBridge__Providers__bandwidth__Username` and
-`SmsBridge__Providers__bandwidth__Password` environment variables.
+`SmsBridge__Providers__bandwidth__ClientId` and
+`SmsBridge__Providers__bandwidth__ClientSecret` environment variables.
 
 For configuration-based registration:
 
@@ -915,9 +914,9 @@ For configuration-based registration:
     "Providers": {
       "bandwidth": {
         "Type": "Bandwidth",
-        "AccountId": "your-account-id",
-        "Username": "your-username",
-        "Password": "your-password",
+        "AccountId": "your-7-digit-account-id",
+        "ClientId": "your-client-id",
+        "ClientSecret": "your-client-secret",
         "ApplicationId": "your-messaging-application-id",
         "From": "+15551113333"
       }
@@ -928,11 +927,23 @@ For configuration-based registration:
 
 Register with `AddSmsBridge(builder.Configuration.GetSection("SmsBridge"))`.
 The adapter uses Messaging V2 HTTPS POST at
-`https://messaging.bandwidth.com/api/v2/users/{accountId}/messages`, HTTP Basic
+`https://messaging.bandwidth.com/api/v2/users/{accountId}/messages`, OAuth Bearer
 authentication and a JSON payload containing `from`, a one-element `to` array,
 `text` and `applicationId`. Both telephone numbers must use E.164 format.
 `SmsMessage.From` can override the configured sender; the replacement must
 also be associated with the application. SMS text is limited to 2,048 characters.
+
+Token acquisition uses `POST https://api.bandwidth.com/api/v1/oauth2/token`,
+Basic authentication with `ClientId:ClientSecret`, and form-encoded
+`grant_type=client_credentials`. Tokens are cached separately per registered
+provider and renewed 10 seconds before expiry; concurrent sends share token
+acquisition. Both HTTP clients disable redirects and redact logged headers.
+Tokens, client secrets and response bodies are excluded from diagnostics.
+
+Transient token acquisition failures occur before SMS submission and can safely
+fail over when configured. Invalid credentials fail without automatic failover.
+A messaging HTTP 401 invalidates the cached token for the next call; the current
+SMS submission is never automatically replayed.
 
 A documented HTTP 202 response with a non-empty `id` is mapped to
 `SmsDeliveryStatus.Accepted`. Acceptance is not handset delivery. Unexpected
@@ -953,6 +964,179 @@ with Bandwidth before production use.
 [Current Messaging OpenAPI](https://dev.bandwidth.com/spec/messaging.yml) |
 [Credential management](https://dev.bandwidth.com/docs/account/credentials/management/)
 
+
+## ClickSend
+
+{% include provider-availability.html id="clicksend" %}
+
+```csharp
+.UseClickSend("clicksend", o =>
+{
+    o.Username = "your-api-username";
+    o.ApiKey = "your-api-key";
+    o.From = "MyApp";
+})
+```
+
+For configuration registration, set provider `Type` to `ClickSend` and supply
+`Username`, `ApiKey`, and `From`. Load secrets from environment variables such as
+`SmsBridge__Providers__clicksend__ApiKey` or a secret store.
+
+The adapter sends one immediate SMS to an E.164 recipient through REST v3 with
+Basic authentication (username and API key). `SmsMessage.From` overrides the
+configured sender. Use an approved sender for the destination; account/global
+sending restrictions still apply. ClickSend performs message segmentation.
+Only HTTP 200 with top-level `SUCCESS`, exactly one matching recipient result,
+per-message `SUCCESS`, and a string message ID establishes acceptance, not delivery.
+Per-message rejection is checked even when HTTP succeeds. Unknown/malformed or
+contradictory results remain ambiguous. HTTP 429 and `THROTTLED` suppress automatic
+failover conservatively. Redirects are disabled and logged headers are redacted.
+No live send was performed. Scheduling, contact lists, MMS and delivery callbacks
+are outside this adapter's scope. See [verified contract]({% link clicksend-contract-verification.md %}).
+
+## BulkSMS
+
+{% include provider-availability.html id="bulksms" %}
+
+```csharp
+.UseBulkSms("bulksms", o =>
+{
+    o.TokenId = "your-api-token-id";
+    o.TokenSecret = "your-api-token-secret";
+    o.From = "MyApp"; // Optional; omit to use account sender settings.
+})
+```
+
+For configuration registration set `Type` to `BulkSms` and supply `TokenId`,
+`TokenSecret` and optional `From`. Store token secrets in a secret store or
+`SmsBridge__Providers__bulksms__TokenSecret`, not committed configuration.
+
+The adapter sends a single E.164 recipient to HTTPS JSON `POST /v1/messages`
+with API-token Basic authentication (`TokenId:TokenSecret`). Legacy account
+username/password authentication is not supported. `auto-unicode=true` preserves
+non-GSM content. `SmsMessage.From` overrides the optional configured sender.
+Only HTTP 201 with exactly one matching recipient, a message ID and
+`status.type = ACCEPTED` proves submission acceptance, not handset delivery.
+Malformed/contradictory success, timeouts, server errors and HTTP 429 retain an
+ambiguous outcome and suppress automatic failover. HTTP errors use safe fixed
+messages rather than raw provider descriptions. Automatic redirects are disabled
+and HTTP header values are redacted. No live SMS or credentials were used.
+
+Official [OpenAPI 1.1.0](https://www.bulksms.com/developer/json/v1/openapi.yaml),
+reviewed December 3, 2026; SHA-256
+`c5ca31faba532cd255c304e8bca64f32983357edf4fbaca12aa8b860864d780a`.
+The mutable URL is identified by this byte hash, not an invented revision.
+Reviewed `POST /messages`, `SubmissionEntry`, `Message` and `basicAuth`.
+Batch submission, scheduling, inbound SMS, callbacks and retry deduplication are
+outside this initial adapter. Account provisioning and live compatibility remain
+unverified.
+
+## CEQUENS
+
+{% include provider-availability.html id="cequens" %}
+
+```csharp
+.UseCequens("cequens", o =>
+{
+    o.ApiToken = "your-bearer-access-token";
+    o.From = "ApprovedSender";
+})
+```
+
+For configuration registration, set `Type` to `Cequens`, `ApiToken` and `From`.
+Use a secret store or `SmsBridge__Providers__cequens__ApiToken` instead of
+committing credentials. Supply an existing valid access token; token issuance
+and renewal are managed by the caller. Send one E.164 recipient per call;
+`SmsMessage.From` overrides the approved sender. Non-ASCII content uses the
+API's `unicode` message type. SmsBridge locally checks only that the body is
+nonblank; the CEQUENS API enforces its message-length and segment limits.
+
+This adapter uses `POST https://apis.cequens.com/sms/v1/messages` and the
+current Developer Hub's `replyCode` / `data.SentSMSIDs[].SMSId` response,
+not issue #19's unverified `messageId/status` example. Acceptance requires
+HTTP 200, numeric `replyCode: 0`, exactly one nonblank SMS ID, an empty
+`InvalidRecipients` string and no error envelope. Acceptance is not delivery.
+Contradictory or malformed success responses, 429, timeouts and server errors
+suppress automatic failover. Errors use fixed safe descriptions, not raw payloads.
+HTTP redirects are disabled and all logged HTTP headers are redacted.
+
+Official evidence reviewed December 3, 2026: [Sending SMS](https://developer.cequens.com/reference/sending-sms)
+(and its embedded OpenAPI 3.1 document, API version `2`). The `.md` snapshot
+SHA-256 is `f1f80fbaec0af5394fb2fa128b376ba5e94929c9f4abb8602e55fb9b1fe1cb2f`;
+it reports `updatedAt: 2025-06-12T22:40:58.000Z`. This is a mutable published
+reference, not a pinned source commit. Some support articles show another
+endpoint/body; this implementation follows the primary API reference instead.
+No live credentials or SMS were used. Account provisioning, sender approval,
+access-token lifetime and actual delivery remain unverified. Bulk sending,
+scheduling, token acquisition and callbacks are outside this adapter's scope.
+
+## CM.com
+
+{% include provider-availability.html id="cmcom" %}
+
+```csharp
+.UseCmCom("cmcom", o =>
+{
+    o.ProductToken = "11111111-2222-3333-4444-555555555555";
+    o.From = "MyApp";
+})
+```
+
+Set configuration provider `Type` to `CmCom` and supply `ProductToken` and `From`.
+Use a real hyphenated product token from a secret store or
+`SmsBridge__Providers__cmcom__ProductToken`, not the fixture shown above.
+
+This adapter uses the current recommended global endpoint
+`https://gw.messaging.cm.com/v1.0/message` and `X-CM-PRODUCTTOKEN` header.
+The issue's legacy body authentication is deprecated by current documentation.
+One `msg` and one `to` are sent, with `allowedChannels: ["SMS"]` so account
+channel routing cannot silently choose another channel. Supply an E.164 recipient;
+the adapter converts its `+` prefix to CM.com's documented `00` format.
+`SmsMessage.From` can override the sender. Use an account-approved sender.
+
+Only matching per-message `Accepted` with zero operation/message error codes
+establishes acceptance, not delivery. Each send generates a 32-character
+correlation reference; `ProviderMessageId` contains this submitted reference,
+**not a provider-assigned message ID**. Demo accounts may ignore references.
+Known rejection results use safe descriptions; uncertain successes and all HTTP
+429 suppress automatic failover. Redirects are disabled and logged headers redacted.
+No live SMS was sent. Rich channels, bulk sends and webhooks are out of scope.
+See [contract evidence]({% link cmcom-contract-verification.md %}).
+
+## Taqnyat
+
+{% include provider-availability.html id="taqnyat" %}
+
+```csharp
+.UseTaqnyat("taqnyat", o =>
+{
+    o.BearerToken = "your-api-bearer-token";
+    o.From = "YourApprovedSender";
+})
+```
+
+Configuration uses `Type = Taqnyat`, `BearerToken` and `From`. Store the token in
+a secret store or `SmsBridge__Providers__taqnyat__BearerToken` environment variable.
+The sender must be active in the Taqnyat account; `SmsMessage.From` can override it.
+A leading `+` is removed from an international recipient; local numbers, `00`
+prefixes, separators and multiple destinations are rejected. JSON POST to
+`https://api.taqnyat.sa/v1/messages` sends `recipients`, `body` and `sender` with
+Bearer authentication. Tokens are never put in the URL.
+
+Only HTTP 201 plus numeric `statusCode = 201`, a nonblank string or integer `messageId`,
+`totalCount = 1`, one matching accepted recipient and an empty rejected list
+establish acceptance. The published string list syntax allows a trailing comma.
+This is acceptance, not handset delivery. Missing/contradictory success,
+timeouts, server errors and HTTP 429 stay ambiguous and suppress failover.
+Provider descriptions are not copied to diagnostics. HTTP header values are
+redacted and redirects disabled. No live SMS or real credentials were used.
+
+Verified December 3, 2026 against the [official SMS guide](https://dev.taqnyat.sa/en/doc/sms/)
+and [official OpenAPI 1.0.6 at revision 01ecb9eb1fc9eba20f6f6c5ec507a295a711558c](https://github.com/taqnyat/OpenAPI/blob/01ecb9eb1fc9eba20f6f6c5ec507a295a711558c/sms/v1/openapi.yaml).
+OpenAPI SHA-256: `de6239445046d38277dcdcd621a99b53d70e5a7ea2fa42e30782eddcfb803773`.
+The issue's `msgId` example is superseded by the official `messageId` contract.
+Templates, scheduling, sender management and callbacks are outside this adapter;
+account provisioning and live compatibility remain unverified.
 
 ## D7 Networks
 
