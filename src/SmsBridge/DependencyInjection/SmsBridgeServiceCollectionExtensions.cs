@@ -152,6 +152,24 @@ public static class SmsBridgeServiceCollectionExtensions
                 case SmsProviderType.WinSms:
                     builder.UseWinSms(name, config => BindProviderConfiguration(providerSection, config));
                     break;
+                case SmsProviderType.ClickSend:
+                    builder.UseClickSend(name, config => BindProviderConfiguration(providerSection, config));
+                    break;
+                case SmsProviderType.CmCom:
+                    builder.UseCmCom(name, config => BindProviderConfiguration(providerSection, config));
+                    break;
+                case SmsProviderType.BulkSms:
+                    builder.UseBulkSms(name, config => BindProviderConfiguration(providerSection, config));
+                    break;
+                case SmsProviderType.Taqnyat:
+                    builder.UseTaqnyat(name, config => BindProviderConfiguration(providerSection, config));
+                    break;
+                case SmsProviderType.Cequens:
+                    builder.UseCequens(name, config => BindProviderConfiguration(providerSection, config));
+                    break;
+                case SmsProviderType.D7Networks:
+                    builder.UseD7Networks(name, config => BindProviderConfiguration(providerSection, config));
+                    break;
                 case SmsProviderType.Kaleyra:
                     builder.UseKaleyra(name, config => BindProviderConfiguration(providerSection, config));
                     break;
