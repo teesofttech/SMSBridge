@@ -370,6 +370,7 @@ policy, and treat that identifier as potentially personal data.
 | Textbelt | Unreleased |
 | Wigal FROG | Unreleased |
 | mNotify | Unreleased |
+| Bandwidth | Unreleased |
 
 ---
 
