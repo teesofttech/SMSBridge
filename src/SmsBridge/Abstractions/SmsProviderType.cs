@@ -36,11 +36,11 @@ public enum SmsProviderType
     WigalFrog = 31,
     MNotify = 32,
     Bandwidth = 33,
-    // IDs 34-38 are reserved by parallel provider PRs; do not renumber this stable ID.
-    // ClickSend (34): https://github.com/teesofttech/SMSBridge/pull/218
-    // CM.com (35): https://github.com/teesofttech/SMSBridge/pull/222
-    // Kaleyra (36): https://github.com/teesofttech/SMSBridge/pull/225
-    // Route Mobile (37): https://github.com/teesofttech/SMSBridge/pull/227
-    // BulkSMS (38): https://github.com/teesofttech/SMSBridge/pull/219
-    Taqnyat = 39
+    ClickSend = 34,
+    CmCom = 35,
+    // 36-37 are reserved for Kaleyra (#225) and Route Mobile (#227).
+    // Preserve stable provider IDs across the independent PRs.
+    BulkSms = 38,
+    Taqnyat = 39,
+    Cequens = 40
 }
