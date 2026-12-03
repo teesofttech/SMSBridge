@@ -42,5 +42,6 @@ public enum SmsProviderType
     // Preserve stable provider IDs across the independent PRs.
     BulkSms = 38,
     Taqnyat = 39,
-    Cequens = 40
+    Cequens = 40,
+    D7Networks = 41
 }

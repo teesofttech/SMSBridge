@@ -30,6 +30,9 @@ providers:
   - name: "CM.com"
     id: cmcom
     availability: unreleased
+  - name: "D7 Networks"
+    id: d7-networks
+    availability: unreleased
   - name: "Esendex"
     id: esendex
     availability: nuget

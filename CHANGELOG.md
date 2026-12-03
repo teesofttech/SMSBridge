@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- D7 Networks outbound SMS with bearer authentication, automatic content encoding and fluent/configuration registration (#20).
+
 - Taqnyat immediate outbound SMS with bearer authentication, international recipient normalization and strict submission result validation (#18).
 
 - CM.com Business Messaging SMS with current header authentication, SMS-only channel routing, per-message acceptance checks and fluent/configuration registration (#12).

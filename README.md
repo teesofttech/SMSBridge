@@ -375,6 +375,7 @@ policy, and treat that identifier as potentially personal data.
 | BulkSMS.com | Unreleased |
 | CEQUENS | Unreleased |
 | Taqnyat | Unreleased |
+| D7 Networks | Unreleased |
 | Bandwidth | Unreleased; OAuth client credentials |
 
 ---

@@ -167,6 +167,9 @@ public static class SmsBridgeServiceCollectionExtensions
                 case SmsProviderType.Cequens:
                     builder.UseCequens(name, config => BindProviderConfiguration(providerSection, config));
                     break;
+                case SmsProviderType.D7Networks:
+                    builder.UseD7Networks(name, config => BindProviderConfiguration(providerSection, config));
+                    break;
                 case SmsProviderType.Bandwidth:
                     builder.UseBandwidth(name, config => BindProviderConfiguration(providerSection, config));
                     break;
