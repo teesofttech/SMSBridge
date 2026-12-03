@@ -34,5 +34,6 @@ internal static class HttpClientNames
     public const string Textbelt = "SmsBridge.Textbelt";
     public const string WigalFrog = "SmsBridge.WigalFrog";
     public const string MNotify = "SmsBridge.MNotify";
+    public const string RouteMobile = "SmsBridge.RouteMobile";
     public const string Bandwidth = "SmsBridge.Bandwidth";
 }

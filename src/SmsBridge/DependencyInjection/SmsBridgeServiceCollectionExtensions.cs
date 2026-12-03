@@ -152,6 +152,9 @@ public static class SmsBridgeServiceCollectionExtensions
                 case SmsProviderType.WinSms:
                     builder.UseWinSms(name, config => BindProviderConfiguration(providerSection, config));
                     break;
+                case SmsProviderType.RouteMobile:
+                    builder.UseRouteMobile(name, config => BindProviderConfiguration(providerSection, config));
+                    break;
                 case SmsProviderType.Bandwidth:
                     builder.UseBandwidth(name, config => BindProviderConfiguration(providerSection, config));
                     break;
