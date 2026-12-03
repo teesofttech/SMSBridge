@@ -952,3 +952,33 @@ with Bandwidth before production use.
 [Pinned Bandwidth SDK OpenAPI specification](https://github.com/Bandwidth/csharp-sdk/blob/e72dda62cdf57701b833b239c2ba5cd093237626/bandwidth.json) |
 [Current Messaging OpenAPI](https://dev.bandwidth.com/spec/messaging.yml) |
 [Credential management](https://dev.bandwidth.com/docs/account/credentials/management/)
+
+
+## ClickSend
+
+{% include provider-availability.html id="clicksend" %}
+
+```csharp
+.UseClickSend("clicksend", o =>
+{
+    o.Username = "your-api-username";
+    o.ApiKey = "your-api-key";
+    o.From = "MyApp";
+})
+```
+
+For configuration registration, set provider `Type` to `ClickSend` and supply
+`Username`, `ApiKey`, and `From`. Load secrets from environment variables such as
+`SmsBridge__Providers__clicksend__ApiKey` or a secret store.
+
+The adapter sends one immediate SMS to an E.164 recipient through REST v3 with
+Basic authentication (username and API key). `SmsMessage.From` overrides the
+configured sender. Use an approved sender for the destination; account/global
+sending restrictions still apply. ClickSend performs message segmentation.
+Only HTTP 200 with top-level `SUCCESS`, exactly one matching recipient result,
+per-message `SUCCESS`, and a string message ID establishes acceptance, not delivery.
+Per-message rejection is checked even when HTTP succeeds. Unknown/malformed or
+contradictory results remain ambiguous. HTTP 429 and `THROTTLED` suppress automatic
+failover conservatively. Redirects are disabled and logged headers are redacted.
+No live send was performed. Scheduling, contact lists, MMS and delivery callbacks
+are outside this adapter's scope. See [verified contract]({% link clicksend-contract-verification.md %}).
