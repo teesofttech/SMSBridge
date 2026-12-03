@@ -152,6 +152,9 @@ public static class SmsBridgeServiceCollectionExtensions
                 case SmsProviderType.WinSms:
                     builder.UseWinSms(name, config => BindProviderConfiguration(providerSection, config));
                     break;
+                case SmsProviderType.MNotify:
+                    builder.UseMNotify(name, config => BindProviderConfiguration(providerSection, config));
+                    break;
                 case SmsProviderType.WigalFrog:
                     builder.UseWigalFrog(name, config => BindProviderConfiguration(providerSection, config));
                     break;

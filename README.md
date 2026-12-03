@@ -369,6 +369,7 @@ policy, and treat that identifier as potentially personal data.
 | Beem | Unreleased |
 | Textbelt | Unreleased |
 | Wigal FROG | Unreleased |
+| mNotify | Unreleased |
 
 ---
 

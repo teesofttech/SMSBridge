@@ -42,6 +42,9 @@ providers:
   - name: "MessageBird"
     id: messagebird
     availability: nuget
+  - name: "mNotify"
+    id: mnotify
+    availability: unreleased
   - name: "NextSMS"
     id: nextsms
     availability: nuget
