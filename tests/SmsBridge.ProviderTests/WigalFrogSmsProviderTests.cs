@@ -124,12 +124,14 @@ public sealed class WigalFrogSmsProviderTests
     [Fact]
     public async Task SendAsync_GeneratesDistinctReferences()
     {
-        using var handler = new MockHttpMessageHandler();
-        handler.When(HttpMethod.Post, SendUrl).Respond(HttpStatusCode.OK, "application/json",
-            """{"status":"ACCEPTD","message":"Message Accepted For Processing"}""");
+        using var firstHandler = new MockHttpMessageHandler();
+        using var secondHandler = new MockHttpMessageHandler();
+        foreach (var handler in new[] { firstHandler, secondHandler })
+            handler.Expect(HttpMethod.Post, SendUrl).Respond(HttpStatusCode.OK, "application/json",
+                """{"status":"ACCEPTD","message":"Message Accepted For Processing"}""");
 
-        var first = await CreateProvider(handler).SendAsync(new SmsMessage { To = Recipient, Body = MessageBody });
-        var second = await CreateProvider(handler).SendAsync(new SmsMessage { To = Recipient, Body = MessageBody });
+        var first = await CreateProvider(firstHandler).SendAsync(new SmsMessage { To = Recipient, Body = MessageBody });
+        var second = await CreateProvider(secondHandler).SendAsync(new SmsMessage { To = Recipient, Body = MessageBody });
         first.ProviderMessageId.Should().NotBeNull();
         second.ProviderMessageId.Should().NotBe(first.ProviderMessageId);
     }
