@@ -18,6 +18,9 @@ providers:
   - name: "Celcom Africa"
     id: celcom-africa
     availability: nuget
+  - name: "CM.com"
+    id: cmcom
+    availability: unreleased
   - name: "Esendex"
     id: esendex
     availability: nuget

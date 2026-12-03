@@ -366,6 +366,7 @@ policy, and treat that identifier as potentially personal data.
 | Celcom Africa | Supported |
 | NextSMS | Supported |
 | WinSMS | Supported |
+| CM.com | Unreleased |
 | Beem | Unreleased |
 | Textbelt | Unreleased |
 | Wigal FROG | Unreleased |

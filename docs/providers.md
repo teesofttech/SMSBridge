@@ -952,3 +952,37 @@ with Bandwidth before production use.
 [Pinned Bandwidth SDK OpenAPI specification](https://github.com/Bandwidth/csharp-sdk/blob/e72dda62cdf57701b833b239c2ba5cd093237626/bandwidth.json) |
 [Current Messaging OpenAPI](https://dev.bandwidth.com/spec/messaging.yml) |
 [Credential management](https://dev.bandwidth.com/docs/account/credentials/management/)
+
+
+## CM.com
+
+{% include provider-availability.html id="cmcom" %}
+
+```csharp
+.UseCmCom("cmcom", o =>
+{
+    o.ProductToken = "11111111-2222-3333-4444-555555555555";
+    o.From = "MyApp";
+})
+```
+
+Set configuration provider `Type` to `CmCom` and supply `ProductToken` and `From`.
+Use a real hyphenated product token from a secret store or
+`SmsBridge__Providers__cmcom__ProductToken`, not the fixture shown above.
+
+This adapter uses the current recommended global endpoint
+`https://gw.messaging.cm.com/v1.0/message` and `X-CM-PRODUCTTOKEN` header.
+The issue's legacy body authentication is deprecated by current documentation.
+One `msg` and one `to` are sent, with `allowedChannels: ["SMS"]` so account
+channel routing cannot silently choose another channel. Supply an E.164 recipient;
+the adapter converts its `+` prefix to CM.com's documented `00` format.
+`SmsMessage.From` can override the sender. Use an account-approved sender.
+
+Only matching per-message `Accepted` with zero operation/message error codes
+establishes acceptance, not delivery. Each send generates a 32-character
+correlation reference; `ProviderMessageId` contains this submitted reference,
+**not a provider-assigned message ID**. Demo accounts may ignore references.
+Known rejection results use safe descriptions; uncertain successes and all HTTP
+429 suppress automatic failover. Redirects are disabled and logged headers redacted.
+No live SMS was sent. Rich channels, bulk sends and webhooks are out of scope.
+See [contract evidence]({% link cmcom-contract-verification.md %}).
