@@ -6,7 +6,7 @@ namespace SmsBridge.Providers.MNotify;
 
 internal static class MNotifySmsResponseMapper
 {
-    internal static SmsSendResult? Map(string provider, JsonElement body, int httpStatus)
+    internal static SmsSendResult? Map(string provider, JsonElement body, int httpStatus, string recipient)
     {
         // Preserve shared HTTP classifications, especially uncertain 408/5xx responses.
         if (httpStatus is < 200 or >= 300)
@@ -36,11 +36,31 @@ internal static class MNotifySmsResponseMapper
         if (sent == 1 && contacts == 1 && rejected == 0 && dropped == 0 && id is not null &&
             (numbers.ValueKind == JsonValueKind.Undefined ||
              numbers.ValueKind == JsonValueKind.Array && numbers.GetArrayLength() == 1 &&
-             numbers[0].ValueKind is JsonValueKind.String or JsonValueKind.Number))
+             MatchesRecipient(numbers[0], recipient)))
             return SmsSendResult.Succeeded(provider, id, SmsDeliveryStatus.Accepted);
 
         // Missing or contradictory counters leave submission uncertain.
         return null;
+    }
+
+    private static bool MatchesRecipient(JsonElement value, string recipient)
+    {
+        var number = value.ValueKind switch
+        {
+            JsonValueKind.String => value.GetString(),
+            JsonValueKind.Number => value.GetRawText(),
+            _ => null
+        };
+        if (string.IsNullOrWhiteSpace(number))
+            return false;
+
+        var expected = MNotifySmsRequestMapper.FormatRecipient(recipient);
+        var actual = MNotifySmsRequestMapper.FormatRecipient(number);
+        if (actual.TrimStart('+') == expected.TrimStart('+'))
+            return true;
+        // A JSON number can omit the leading zero of a Ghana national number.
+        return value.ValueKind == JsonValueKind.Number &&
+            expected.Length == 10 && expected[0] == '0' && actual == expected[1..];
     }
 
     private static int? Count(JsonElement field) =>
