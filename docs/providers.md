@@ -952,3 +952,39 @@ with Bandwidth before production use.
 [Pinned Bandwidth SDK OpenAPI specification](https://github.com/Bandwidth/csharp-sdk/blob/e72dda62cdf57701b833b239c2ba5cd093237626/bandwidth.json) |
 [Current Messaging OpenAPI](https://dev.bandwidth.com/spec/messaging.yml) |
 [Credential management](https://dev.bandwidth.com/docs/account/credentials/management/)
+
+
+## Taqnyat
+
+{% include provider-availability.html id="taqnyat" %}
+
+```csharp
+.UseTaqnyat("taqnyat", o =>
+{
+    o.BearerToken = "your-api-bearer-token";
+    o.From = "YourApprovedSender";
+})
+```
+
+Configuration uses `Type = Taqnyat`, `BearerToken` and `From`. Store the token in
+a secret store or `SmsBridge__Providers__taqnyat__BearerToken` environment variable.
+The sender must be active in the Taqnyat account; `SmsMessage.From` can override it.
+A leading `+` is removed from an international recipient; local numbers, `00`
+prefixes, separators and multiple destinations are rejected. JSON POST to
+`https://api.taqnyat.sa/v1/messages` sends `recipients`, `body` and `sender` with
+Bearer authentication. Tokens are never put in the URL.
+
+Only HTTP 201 plus numeric `statusCode = 201`, a numeric/string `messageId`,
+`totalCount = 1`, one matching accepted recipient and an empty rejected list
+establish acceptance. The published string list syntax allows a trailing comma.
+This is acceptance, not handset delivery. Missing/contradictory success,
+timeouts, server errors and HTTP 429 stay ambiguous and suppress failover.
+Provider descriptions are not copied to diagnostics. HTTP header values are
+redacted and redirects disabled. No live SMS or real credentials were used.
+
+Verified December 3, 2026 against the [official SMS guide](https://dev.taqnyat.sa/en/doc/sms/)
+and [official OpenAPI 1.0.6 at revision 01ecb9eb1fc9eba20f6f6c5ec507a295a711558c](https://github.com/taqnyat/OpenAPI/blob/01ecb9eb1fc9eba20f6f6c5ec507a295a711558c/sms/v1/openapi.yaml).
+OpenAPI SHA-256: `de6239445046d38277dcdcd621a99b53d70e5a7ea2fa42e30782eddcfb803773`.
+The issue's `msgId` example is superseded by the official `messageId` contract.
+Templates, scheduling, sender management and callbacks are outside this adapter;
+account provisioning and live compatibility remain unverified.
