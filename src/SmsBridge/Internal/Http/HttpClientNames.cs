@@ -33,4 +33,5 @@ internal static class HttpClientNames
     public const string Beem = "SmsBridge.Beem";
     public const string Textbelt = "SmsBridge.Textbelt";
     public const string WigalFrog = "SmsBridge.WigalFrog";
+    public const string MNotify = "SmsBridge.MNotify";
 }
