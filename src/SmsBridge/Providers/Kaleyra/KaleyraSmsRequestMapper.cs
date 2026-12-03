@@ -12,7 +12,6 @@ internal static class KaleyraSmsRequestMapper
     {
         var host = options.Region switch
         {
-            KaleyraRegion.India => "api.in.kaleyra.io",
             KaleyraRegion.Singapore => "api.ap.kaleyra.io",
             KaleyraRegion.Europe => "api.eu.kaleyra.io",
             KaleyraRegion.NorthAmerica => "api.na.kaleyra.io",
@@ -23,7 +22,6 @@ internal static class KaleyraSmsRequestMapper
             ["to"] = message.To, ["sender"] = sender, ["body"] = message.Body,
             ["type"] = options.MessageType, ["unicode"] = "AUTO", ["callback_profile_id"] = options.CallbackProfileId
         };
-        if (options.TemplateId is not null) payload["template_id"] = options.TemplateId;
         var request = JsonSmsSender.CreateRequest($"https://{host}/v1/{Uri.EscapeDataString(options.Sid)}/sms", payload);
         request.Headers.Add("api-key", options.ApiKey);
         return request;

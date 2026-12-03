@@ -19,7 +19,6 @@ public sealed class KaleyraProviderTests
     private const string Accepted = """{"id":"batch-id","totalCount":1,"data":[{"message_id":"batch-id:1","recipient":"+447911123456"}],"error":{}}""";
 
     [Theory]
-    [InlineData(KaleyraRegion.India, "api.in.kaleyra.io", "MKT")]
     [InlineData(KaleyraRegion.Singapore, "api.ap.kaleyra.io", "DEFAULT")]
     [InlineData(KaleyraRegion.Europe, "api.eu.kaleyra.io", "DEFAULT")]
     [InlineData(KaleyraRegion.NorthAmerica, "api.na.kaleyra.io", "OTP")]
@@ -37,8 +36,7 @@ public sealed class KaleyraProviderTests
             json["type"]!.GetValue<string>().Should().Be(type);
             json["unicode"]!.GetValue<string>().Should().Be("AUTO");
             json["callback_profile_id"]!.GetValue<string>().Should().Be("profile-fixture");
-            if (region == KaleyraRegion.India) json["template_id"]!.GetValue<string>().Should().Be("123456789012");
-            else json["template_id"].Should().BeNull();
+            json["template_id"].Should().BeNull();
             json["time"].Should().BeNull(); json["flash"].Should().BeNull();
             return new HttpResponseMessage(HttpStatusCode.Accepted) { Content = new StringContent(Accepted) };
         });
@@ -80,16 +78,16 @@ public sealed class KaleyraProviderTests
     }
 
     [Theory]
-    [InlineData(null, "DEFAULT", null)]
-    [InlineData(KaleyraRegion.Europe, "SMS", null)]
-    [InlineData(KaleyraRegion.India, "DEFAULT", "123456789012")]
-    [InlineData(KaleyraRegion.India, "TXN", null)]
-    [InlineData((KaleyraRegion)99, "OTP", null)]
-    public void UseKaleyra_RejectsUnsupportedConfiguration(KaleyraRegion? region, string type, string? template)
+    [InlineData(null, "DEFAULT")]
+    [InlineData(KaleyraRegion.Europe, "SMS")]
+    [InlineData(KaleyraRegion.Europe, "TXN")]
+    [InlineData((KaleyraRegion)0, "DEFAULT")]
+    [InlineData((KaleyraRegion)99, "OTP")]
+    public void UseKaleyra_RejectsUnsupportedConfiguration(KaleyraRegion? region, string type)
     {
         var services = new ServiceCollection();
         var act = () => services.AddSmsBridge(o => o.DefaultProvider = "kaleyra").UseKaleyra("kaleyra", o =>
-        { Configure(o); o.Region = region; o.MessageType = type; o.TemplateId = template; });
+        { Configure(o); o.Region = region; o.MessageType = type; });
         act.Should().Throw<SmsBridgeException>();
     }
 
@@ -133,7 +131,7 @@ public sealed class KaleyraProviderTests
     {
         var factory = Substitute.For<IHttpClientFactory>(); factory.CreateClient("SmsBridge.Kaleyra").Returns(handler.ToHttpClient());
         return new("kaleyra", new KaleyraOptions { Sid = "HXfixture", ApiKey = Key, From = "MyApp", Region = region, MessageType = type,
-            CallbackProfileId = "profile-fixture", TemplateId = region == KaleyraRegion.India ? "123456789012" : null }, factory);
+            CallbackProfileId = "profile-fixture" }, factory);
     }
     private sealed class Capture : ILoggerProvider
     {

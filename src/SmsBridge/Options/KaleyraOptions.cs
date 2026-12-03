@@ -1,7 +1,7 @@
 namespace SmsBridge.Options;
 
 /// <summary>Kaleyra account pod.</summary>
-public enum KaleyraRegion { India, Singapore, Europe, NorthAmerica }
+public enum KaleyraRegion { Singapore = 1, Europe = 2, NorthAmerica = 3 }
 
 /// <summary>Settings for Kaleyra's regional v1 SMS endpoint.</summary>
 public sealed class KaleyraOptions
@@ -12,5 +12,4 @@ public sealed class KaleyraOptions
     public required KaleyraRegion Region { get; init; }
     public required string MessageType { get; init; }
     public required string CallbackProfileId { get; init; }
-    public string? TemplateId { get; init; }
 }

@@ -20,18 +20,12 @@ public static class KaleyraProviderBuilder
             throw new SmsBridgeException($"Kaleyra provider '{name}' requires a sender.");
         if (config.Region is null || !Enum.IsDefined(config.Region.Value))
             throw new SmsBridgeException($"Kaleyra provider '{name}' requires an explicit account region.");
-        var validType = config.Region == KaleyraRegion.India
-            ? config.MessageType is "OTP" or "TXN" or "TXND" or "MKT"
-            : config.MessageType is "OTP" or "DEFAULT";
+        var validType = config.MessageType is "OTP" or "DEFAULT";
         if (!validType) throw new SmsBridgeException($"Kaleyra provider '{name}' requires a message type supported by its region.");
         if (string.IsNullOrWhiteSpace(config.CallbackProfileId) || config.CallbackProfileId.Any(char.IsControl))
             throw new SmsBridgeException($"Kaleyra provider '{name}' requires a callback profile ID.");
-        if ((config.Region == KaleyraRegion.India || config.TemplateId is not null) &&
-            (config.TemplateId is not { Length: >= 12 and <= 30 } || !config.TemplateId.All(char.IsAsciiDigit)))
-            throw new SmsBridgeException($"Kaleyra provider '{name}' requires a valid registered template ID for India.");
         var options = new KaleyraOptions { Sid = config.Sid, ApiKey = config.ApiKey, From = config.From,
-            Region = config.Region.Value, MessageType = config.MessageType!, CallbackProfileId = config.CallbackProfileId,
-            TemplateId = config.TemplateId };
+            Region = config.Region.Value, MessageType = config.MessageType!, CallbackProfileId = config.CallbackProfileId };
         builder.Services.AddHttpClient(HttpClientNames.Kaleyra).RedactLoggedHeaders(_ => true)
             .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
         builder.AddProvider(name, services => new KaleyraSmsProvider(name, options, services.GetRequiredService<IHttpClientFactory>()));
@@ -47,5 +41,4 @@ public sealed class KaleyraProviderConfig
     public KaleyraRegion? Region { get; set; }
     public string? MessageType { get; set; }
     public string? CallbackProfileId { get; set; }
-    public string? TemplateId { get; set; }
 }
