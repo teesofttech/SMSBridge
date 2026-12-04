@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using SmsBridge.Abstractions;
 using SmsBridge.DependencyInjection;
+using SmsBridge.Internal.Http;
 using SmsBridge.Options;
 using SmsBridge.Routing;
 using SmsBridge.Webhooks;
@@ -67,6 +68,7 @@ public sealed class DependencyInjectionTests
     [InlineData(SmsProviderType.Kaleyra, "Sid=HXfixtureEU|ApiKey=key|From=MyApp|Region=Europe|MessageType=DEFAULT|CallbackProfileId=EU-fixture")]
     [InlineData(SmsProviderType.Msg91, "AuthKey=fixture|TemplateId=template|BodyVariable=VAR1")]
     [InlineData(SmsProviderType.RouteMobile, "Username=user|Password=secret|From=MyApp")]
+    [InlineData(SmsProviderType.Didww, "Username=user|Password=secret|From=12025550100")]
     [InlineData(SmsProviderType.Bandwidth, "AccountId=9900000|ClientId=client|ClientSecret=secret|ApplicationId=app|From=+15551113333")]
     [InlineData(SmsProviderType.MNotify, "ApiKey=key|Sender=MyApp")]
     [InlineData(SmsProviderType.WigalFrog, "ApiKey=key|Username=user|SenderId=MyApp")]
@@ -483,6 +485,83 @@ public sealed class DependencyInjectionTests
 
         var client = provider.GetService<ISmsClient>();
         client.Should().NotBeNull();
+    }
+
+    [Fact]
+    public void ISmsClient_CanBeResolvedFromDI_WithDidww()
+    {
+        var services = new ServiceCollection();
+        services.AddLogging();
+
+        services.AddSmsBridge(opts =>
+            {
+                opts.DefaultProvider = "didww";
+                opts.Providers["didww"] = new SmsProviderOptions { Type = SmsProviderType.Didww };
+            })
+            .UseDidww("didww", o =>
+            {
+                o.Username = "user";
+                o.Password = "secret";
+                o.From = "12025550100";
+            });
+
+        var provider = services.BuildServiceProvider();
+
+        provider.GetService<ISmsClient>().Should().NotBeNull();
+        provider.GetServices<ISmsProvider>().Should().ContainSingle()
+            .Which.Type.Should().Be(SmsProviderType.Didww);
+    }
+
+    [Theory]
+    [InlineData(null, "secret", "12025550100", "a username without a colon.")]
+    [InlineData("user:name", "secret", "12025550100", "a username without a colon.")]
+    [InlineData("  ", "secret", "12025550100", "a username without a colon.")]
+    [InlineData("user", "", "12025550100", "a password.")]
+    [InlineData("user", null, "12025550100", "a password.")]
+    [InlineData("user", "secret", " ", "a sender number.")]
+    public void UseDidww_WithInvalidSettings_ThrowsDescriptiveSmsBridgeException(
+        string? username, string? password, string? from, string expected)
+    {
+        var builder = new ServiceCollection().AddSmsBridge(opts =>
+        {
+            opts.DefaultProvider = "didww";
+            opts.Providers["didww"] = new SmsProviderOptions { Type = SmsProviderType.Didww };
+        });
+
+        var act = () => builder.UseDidww("didww", o =>
+        {
+            o.Username = username;
+            o.Password = password;
+            o.From = from;
+        });
+
+        act.Should().Throw<SmsBridgeException>()
+            .WithMessage($"DIDWW provider 'didww' requires {expected}");
+    }
+
+    [Fact]
+    public void UseDidww_ConfiguresHttpClientWithoutAutomaticRedirects()
+    {
+        var services = new ServiceCollection();
+        services.AddLogging();
+        services.AddSmsBridge(opts =>
+            {
+                opts.DefaultProvider = "didww";
+                opts.Providers["didww"] = new SmsProviderOptions { Type = SmsProviderType.Didww };
+            })
+            .UseDidww("didww", o =>
+            {
+                o.Username = "user";
+                o.Password = "secret";
+                o.From = "12025550100";
+            });
+        using var provider = services.BuildServiceProvider();
+
+        var handler = provider.GetRequiredService<IHttpMessageHandlerFactory>().CreateHandler(HttpClientNames.Didww);
+        while (handler is DelegatingHandler delegating)
+            handler = delegating.InnerHandler!;
+
+        handler.Should().BeOfType<HttpClientHandler>().Which.AllowAutoRedirect.Should().BeFalse();
     }
 
     [Fact]

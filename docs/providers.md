@@ -1318,3 +1318,46 @@ were cross-checked; SHA-256 `8f94bec6ee2ff3fbef136afcb723d1acd34a8ecbc3f289357a5
 These mutable sources are identified by hashes, not invented
 upstream revisions. No live SMS/credentials were used. SGN account provisioning,
 region-specific sender rules and live API compatibility remain unverified.
+
+## DIDWW
+
+{% include provider-availability.html id="didww" %}
+
+```csharp
+.UseDidww("didww", o =>
+{
+    o.Username = "your-trunk-username";
+    o.Password = "your-trunk-password";
+    o.From = "+12025550100";
+})
+```
+
+Configuration uses `Type = Didww`, `Username`, `Password` and `From`. Use the
+credentials of a DIDWW HTTP OUT SMS trunk, not your DIDWW account login, and
+load the password from a secret store or `SmsBridge__Providers__didww__Password`.
+Set `From` to an SMS-enabled DID number that the trunk allows as a source
+address; `SmsMessage.From` overrides the configured sender. If the trunk
+restricts allowed IP addresses, include your server's outbound IPs.
+
+The adapter posts one JSON:API `outbound_messages` object with `destination`,
+`source` and `content` to `https://sms-out.didww.com/outbound_messages`, using
+HTTP Basic authentication and `Content-Type: application/vnd.api+json` without
+a charset (DIDWW rejects other media types with 415). Supply E.164 numbers; the
+leading `+` is removed because DIDWW expects digits only.
+
+A 2xx response with a nonblank string `data.id` is acceptance with that message
+ID, not delivery. DIDWW checks the sender, destination rate and balance after
+accepting the request and reports problems in status callbacks to the trunk's
+Callback URL, which SMSBridge does not parse. Other 2xx bodies, HTTP 408, server
+errors, timeouts and transport failures may have been accepted and suppress
+failover; HTTP 429 is transient; other 4xx responses are non-transient. Error
+messages never include the provider's response text. Logged header values are
+redacted and automatic redirects are disabled on the registered client.
+
+Reviewed November 30, 2026: the [DIDWW Outbound SMS API reference](https://doc.didww.com/sms/outbound-sms-api/outbound-sms-api-reference.html)
+and [errors and status codes](https://doc.didww.com/sms/outbound-sms-api/outbound-sms-errors-and-status-codes.html).
+On December 3, 2026 the adapter was checked against a real DIDWW HTTP OUT trunk:
+sends to three countries were accepted with a message ID and arrived on the
+test phones, and a wrong password returned a non-transient HTTP 401 failure.
+Campaign IDs, bulk sending, regional endpoints and delivery callbacks are out
+of scope.

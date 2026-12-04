@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- DIDWW outbound SMS provider with fluent and configuration-based registration (#150).
+
 - Route Mobile SGN JSON outbound SMS with single-recipient result validation, Unicode encoding and fluent/configuration registration (#14).
 
 - MSG91 template SMS adapter with explicit body-variable mapping, authkey header and fluent/configuration registration (#21).

@@ -33,6 +33,9 @@ providers:
   - name: "D7 Networks"
     id: d7-networks
     availability: nuget
+  - name: "DIDWW"
+    id: didww
+    availability: unreleased
   - name: "Esendex"
     id: esendex
     availability: nuget

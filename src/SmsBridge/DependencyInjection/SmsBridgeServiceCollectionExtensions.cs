@@ -179,6 +179,9 @@ public static class SmsBridgeServiceCollectionExtensions
                 case SmsProviderType.RouteMobile:
                     builder.UseRouteMobile(name, config => BindProviderConfiguration(providerSection, config));
                     break;
+                case SmsProviderType.Didww:
+                    builder.UseDidww(name, config => BindProviderConfiguration(providerSection, config));
+                    break;
                 case SmsProviderType.Bandwidth:
                     builder.UseBandwidth(name, config => BindProviderConfiguration(providerSection, config));
                     break;
