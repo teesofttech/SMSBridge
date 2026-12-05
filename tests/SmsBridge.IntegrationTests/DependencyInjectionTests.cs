@@ -71,6 +71,7 @@ public sealed class DependencyInjectionTests
     [InlineData(SmsProviderType.Didww, "Username=user|Password=secret|From=12025550100")]
     [InlineData(SmsProviderType.Semaphore, "ApiKey=key")]
     [InlineData(SmsProviderType.Semaphore, "ApiKey=key|SenderName=MyApp")]
+    [InlineData(SmsProviderType.Gupshup, "UserId=2000123456|Password=secret|From=MYAPP")]
     [InlineData(SmsProviderType.Bandwidth, "AccountId=9900000|ClientId=client|ClientSecret=secret|ApplicationId=app|From=+15551113333")]
     [InlineData(SmsProviderType.MNotify, "ApiKey=key|Sender=MyApp")]
     [InlineData(SmsProviderType.WigalFrog, "ApiKey=key|Username=user|SenderId=MyApp")]
@@ -629,6 +630,84 @@ public sealed class DependencyInjectionTests
 
         var handler = provider.GetRequiredService<IHttpMessageHandlerFactory>()
             .CreateHandler(HttpClientNames.Semaphore);
+        while (handler is DelegatingHandler delegating)
+            handler = delegating.InnerHandler!;
+
+        handler.Should().BeOfType<HttpClientHandler>().Which.AllowAutoRedirect.Should().BeFalse();
+    }
+
+    [Fact]
+    public void ISmsClient_CanBeResolvedFromDI_WithGupshup()
+    {
+        var services = new ServiceCollection();
+        services.AddLogging();
+
+        services.AddSmsBridge(opts =>
+            {
+                opts.DefaultProvider = "gupshup";
+                opts.Providers["gupshup"] = new SmsProviderOptions { Type = SmsProviderType.Gupshup };
+            })
+            .UseGupshup("gupshup", o =>
+            {
+                o.UserId = "2000123456";
+                o.Password = "secret";
+                o.From = "MYAPP";
+            });
+
+        var provider = services.BuildServiceProvider();
+
+        provider.GetService<ISmsClient>().Should().NotBeNull();
+        provider.GetServices<ISmsProvider>().Should().ContainSingle()
+            .Which.Type.Should().Be(SmsProviderType.Gupshup);
+    }
+
+    [Theory]
+    [InlineData(null, "secret", "MYAPP", "a user ID.")]
+    [InlineData(" ", "secret", "MYAPP", "a user ID.")]
+    [InlineData("2000123456", null, "MYAPP", "a password.")]
+    [InlineData("2000123456", "", "MYAPP", "a password.")]
+    [InlineData("2000123456", "secret", null, "a sender ID.")]
+    [InlineData("2000123456", "secret", "  ", "a sender ID.")]
+    public void UseGupshup_WithInvalidSettings_ThrowsDescriptiveSmsBridgeException(
+        string? userId, string? password, string? from, string expected)
+    {
+        var builder = new ServiceCollection().AddSmsBridge(opts =>
+        {
+            opts.DefaultProvider = "gupshup";
+            opts.Providers["gupshup"] = new SmsProviderOptions { Type = SmsProviderType.Gupshup };
+        });
+
+        var act = () => builder.UseGupshup("gupshup", o =>
+        {
+            o.UserId = userId;
+            o.Password = password;
+            o.From = from;
+        });
+
+        act.Should().Throw<SmsBridgeException>()
+            .WithMessage($"Gupshup provider 'gupshup' requires {expected}");
+    }
+
+    [Fact]
+    public void UseGupshup_ConfiguresHttpClientWithoutAutomaticRedirects()
+    {
+        var services = new ServiceCollection();
+        services.AddLogging();
+        services.AddSmsBridge(opts =>
+            {
+                opts.DefaultProvider = "gupshup";
+                opts.Providers["gupshup"] = new SmsProviderOptions { Type = SmsProviderType.Gupshup };
+            })
+            .UseGupshup("gupshup", o =>
+            {
+                o.UserId = "2000123456";
+                o.Password = "secret";
+                o.From = "MYAPP";
+            });
+        using var provider = services.BuildServiceProvider();
+
+        var handler = provider.GetRequiredService<IHttpMessageHandlerFactory>()
+            .CreateHandler(HttpClientNames.Gupshup);
         while (handler is DelegatingHandler delegating)
             handler = delegating.InnerHandler!;
 

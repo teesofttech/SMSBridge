@@ -1413,3 +1413,49 @@ keys acceptance off any 2xx with a usable `message_id` and maps failures by HTTP
 status without parsing error bodies. No live SMS or credentials were used:
 Philippine account provisioning, sender-name approval, the exact error payloads
 and the response shape for a segmented message remain unverified.
+
+## Gupshup
+
+{% include provider-availability.html id="gupshup" %}
+
+```csharp
+.UseGupshup("gupshup", o =>
+{
+    o.UserId = "your-gupshup-user-id";
+    o.Password = "your-gupshup-password";
+    o.From = "YOURID";
+})
+```
+
+Configuration uses `Type = Gupshup`, `UserId`, `Password` and `From`. Load the
+password from a secret store or `SmsBridge__Providers__gupshup__Password`.
+`From` is the approved sender ID (mask) for the account; `SmsMessage.From`
+overrides it.
+
+The adapter posts `method=sendMessage`, `send_to`, `msg`, `msg_type`, `mask`,
+`userid`, `password`, `auth_scheme=PLAIN`, `v=1.1` and `format=JSON` as
+`application/x-www-form-urlencoded` to
+`https://enterprise.smsgupshup.com/GatewayAPI/rest`. The credentials travel in
+the request body rather than headers or the query string so they cannot reach
+request-line logs, and automatic redirects are disabled so a redirect cannot
+repost them elsewhere. The leading `+` is removed from the recipient, because
+Gupshup expects the country code without it. A body containing characters
+outside Latin-1, such as Devanagari or emoji, is sent with
+`msg_type=Unicode_Text`; any other body is sent as `TEXT`.
+
+Gupshup reads a comma in `send_to` as a recipient list, so SMSBridge rejects a
+recipient containing a comma before sending. Bulk sending, scheduled messages
+and delivery reports are out of scope.
+
+A 2xx response of the form `{"response":{"status":"success","id":"..."}}`
+(status compared case-insensitively) is acceptance with that message ID, not
+delivery. `status` `error` is a non-transient rejection whose error code is the
+numeric `id` Gupshup returns. Other 2xx bodies, HTTP 408, server errors,
+timeouts and transport failures may have been accepted and suppress failover;
+HTTP 429 is transient; other 4xx responses are non-transient. Error messages
+never include the provider's response text.
+
+No live SMS or credentials were used. The request parameters and the success
+shape follow the issue specification. The error response shape and the
+`Unicode_Text` message type have not been checked against Gupshup's official
+documentation or a live account.

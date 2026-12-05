@@ -385,6 +385,7 @@ See the [provider setup guide](https://teesofttech.github.io/SMSBridge/providers
 | Bandwidth | Supported; OAuth client credentials |
 | DIDWW | Unreleased |
 | Semaphore | Unreleased |
+| Gupshup (Enterprise SMS) | Unreleased |
 
 ---
 
