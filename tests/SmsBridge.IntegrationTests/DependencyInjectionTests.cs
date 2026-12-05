@@ -69,6 +69,8 @@ public sealed class DependencyInjectionTests
     [InlineData(SmsProviderType.Msg91, "AuthKey=fixture|TemplateId=template|BodyVariable=VAR1")]
     [InlineData(SmsProviderType.RouteMobile, "Username=user|Password=secret|From=MyApp")]
     [InlineData(SmsProviderType.Didww, "Username=user|Password=secret|From=12025550100")]
+    [InlineData(SmsProviderType.Semaphore, "ApiKey=key")]
+    [InlineData(SmsProviderType.Semaphore, "ApiKey=key|SenderName=MyApp")]
     [InlineData(SmsProviderType.Bandwidth, "AccountId=9900000|ClientId=client|ClientSecret=secret|ApplicationId=app|From=+15551113333")]
     [InlineData(SmsProviderType.MNotify, "ApiKey=key|Sender=MyApp")]
     [InlineData(SmsProviderType.WigalFrog, "ApiKey=key|Username=user|SenderId=MyApp")]
@@ -558,6 +560,75 @@ public sealed class DependencyInjectionTests
         using var provider = services.BuildServiceProvider();
 
         var handler = provider.GetRequiredService<IHttpMessageHandlerFactory>().CreateHandler(HttpClientNames.Didww);
+        while (handler is DelegatingHandler delegating)
+            handler = delegating.InnerHandler!;
+
+        handler.Should().BeOfType<HttpClientHandler>().Which.AllowAutoRedirect.Should().BeFalse();
+    }
+
+    [Fact]
+    public void ISmsClient_CanBeResolvedFromDI_WithSemaphore()
+    {
+        var services = new ServiceCollection();
+        services.AddLogging();
+
+        services.AddSmsBridge(opts =>
+            {
+                opts.DefaultProvider = "semaphore";
+                opts.Providers["semaphore"] = new SmsProviderOptions { Type = SmsProviderType.Semaphore };
+            })
+            .UseSemaphore("semaphore", o =>
+            {
+                o.ApiKey = "key";
+                o.SenderName = "MyApp";
+            });
+
+        var provider = services.BuildServiceProvider();
+
+        provider.GetService<ISmsClient>().Should().NotBeNull();
+        provider.GetServices<ISmsProvider>().Should().ContainSingle()
+            .Which.Type.Should().Be(SmsProviderType.Semaphore);
+    }
+
+    [Theory]
+    [InlineData(null, "MyApp", "an API key.")]
+    [InlineData("", "MyApp", "an API key.")]
+    [InlineData("  ", "MyApp", "an API key.")]
+    [InlineData("key", " ", "a non-blank sender name when one is set.")]
+    public void UseSemaphore_WithInvalidSettings_ThrowsDescriptiveSmsBridgeException(
+        string? apiKey, string? senderName, string expected)
+    {
+        var builder = new ServiceCollection().AddSmsBridge(opts =>
+        {
+            opts.DefaultProvider = "semaphore";
+            opts.Providers["semaphore"] = new SmsProviderOptions { Type = SmsProviderType.Semaphore };
+        });
+
+        var act = () => builder.UseSemaphore("semaphore", o =>
+        {
+            o.ApiKey = apiKey;
+            o.SenderName = senderName;
+        });
+
+        act.Should().Throw<SmsBridgeException>()
+            .WithMessage($"Semaphore provider 'semaphore' requires {expected}");
+    }
+
+    [Fact]
+    public void UseSemaphore_ConfiguresHttpClientWithoutAutomaticRedirects()
+    {
+        var services = new ServiceCollection();
+        services.AddLogging();
+        services.AddSmsBridge(opts =>
+            {
+                opts.DefaultProvider = "semaphore";
+                opts.Providers["semaphore"] = new SmsProviderOptions { Type = SmsProviderType.Semaphore };
+            })
+            .UseSemaphore("semaphore", o => o.ApiKey = "key");
+        using var provider = services.BuildServiceProvider();
+
+        var handler = provider.GetRequiredService<IHttpMessageHandlerFactory>()
+            .CreateHandler(HttpClientNames.Semaphore);
         while (handler is DelegatingHandler delegating)
             handler = delegating.InnerHandler!;
 

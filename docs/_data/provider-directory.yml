@@ -81,6 +81,9 @@ providers:
   - name: "Route Mobile (SGN JSON)"
     id: route-mobile
     availability: nuget
+  - name: "Semaphore"
+    id: semaphore
+    availability: unreleased
   - name: "Sendexa"
     id: sendexa
     availability: nuget

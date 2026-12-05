@@ -1361,3 +1361,55 @@ sends to three countries were accepted with a message ID and arrived on the
 test phones, and a wrong password returned a non-transient HTTP 401 failure.
 Campaign IDs, bulk sending, regional endpoints and delivery callbacks are out
 of scope.
+
+## Semaphore
+
+{% include provider-availability.html id="semaphore" %}
+
+```csharp
+.UseSemaphore("semaphore", o =>
+{
+    o.ApiKey = "your-semaphore-api-key";
+    o.SenderName = "YourSender";
+})
+```
+
+Configuration uses `Type = Semaphore`, `ApiKey` and the optional `SenderName`.
+Load the key from a secret store or `SmsBridge__Providers__semaphore__ApiKey`.
+`SenderName` must be a sender name that is registered and active on the account;
+omit it to let Semaphore apply the account's default sender name, and note that
+the send is rejected when the account has no registered sender name at all.
+`SmsMessage.From` overrides the configured sender name.
+
+The adapter posts `apikey`, `number`, `message` and, when a sender is known,
+`sendername` as `application/x-www-form-urlencoded` to
+`https://api.semaphore.co/api/v4/messages`. The key travels in the request body
+rather than the query string so it cannot reach request-line logs, and automatic
+redirects are disabled so a redirect cannot repost it elsewhere.
+
+Semaphore reads a comma in `number` as a recipient list, so SMSBridge rejects a
+recipient containing a comma before sending rather than fanning one message out
+to several phones. Bulk sending, the priority and OTP endpoints, message lookup
+and the account endpoints are out of scope.
+
+A 2xx response whose first record carries a usable `message_id` is acceptance
+with that message ID, not delivery; `queued` and `sent` are mapped to those
+statuses and `pending` to accepted. A first record with status `failed` or
+`refunded` is a non-transient rejection and its message ID is discarded.
+Semaphore splits a body over 160 characters into several segments, so a longer
+message can return more than one record; SMSBridge reports the first. Other 2xx
+bodies, HTTP 408, server errors, timeouts and transport failures may have been
+accepted and suppress failover; HTTP 429 is transient; other 4xx responses are
+non-transient. Error messages never include the provider's response text.
+Logged header values are redacted on the registered client.
+
+Semaphore applies a documented limit of 120 calls per minute to this endpoint
+and silently ignores a message whose body starts with the word `TEST`.
+
+Reviewed December 5, 2026: the [Semaphore API documentation](https://semaphore.co/docs)
+and [FAQ](https://semaphore.co/faq). The documentation gives no success example,
+HTTP status code or error schema for `POST /api/v4/messages`, so the adapter
+keys acceptance off any 2xx with a usable `message_id` and maps failures by HTTP
+status without parsing error bodies. No live SMS or credentials were used:
+Philippine account provisioning, sender-name approval, the exact error payloads
+and the response shape for a segmented message remain unverified.
