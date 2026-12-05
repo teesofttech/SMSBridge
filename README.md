@@ -384,6 +384,7 @@ See the [provider setup guide](https://teesofttech.github.io/SMSBridge/providers
 | Route Mobile (SGN JSON) | Supported |
 | Bandwidth | Supported; OAuth client credentials |
 | DIDWW | Unreleased |
+| Semaphore | Unreleased |
 
 ---
 

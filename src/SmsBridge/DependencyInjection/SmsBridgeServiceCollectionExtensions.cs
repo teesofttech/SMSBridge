@@ -182,6 +182,9 @@ public static class SmsBridgeServiceCollectionExtensions
                 case SmsProviderType.Didww:
                     builder.UseDidww(name, config => BindProviderConfiguration(providerSection, config));
                     break;
+                case SmsProviderType.Semaphore:
+                    builder.UseSemaphore(name, config => BindProviderConfiguration(providerSection, config));
+                    break;
                 case SmsProviderType.Bandwidth:
                     builder.UseBandwidth(name, config => BindProviderConfiguration(providerSection, config));
                     break;

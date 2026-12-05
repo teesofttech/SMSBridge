@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Semaphore outbound SMS provider with optional approved sender name, recipient-list rejection and fluent/configuration registration (#169).
+
 - DIDWW outbound SMS provider with fluent and configuration-based registration (#150).
 
 - Route Mobile SGN JSON outbound SMS with single-recipient result validation, Unicode encoding and fluent/configuration registration (#14).

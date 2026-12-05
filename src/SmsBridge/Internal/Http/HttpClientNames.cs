@@ -44,6 +44,7 @@ internal static class HttpClientNames
     public const string Msg91 = "SmsBridge.Msg91";
     public const string RouteMobile = "SmsBridge.RouteMobile";
     public const string Didww = "SmsBridge.Didww";
+    public const string Semaphore = "SmsBridge.Semaphore";
     public const string Bandwidth = "SmsBridge.Bandwidth";
     public const string BandwidthOAuth = "SmsBridge.Bandwidth.OAuth";
 }
