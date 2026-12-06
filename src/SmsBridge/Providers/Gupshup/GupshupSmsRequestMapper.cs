@@ -14,8 +14,7 @@ internal static class GupshupSmsRequestMapper
         var payload = new Dictionary<string, string>
         {
             ["method"] = "sendMessage",
-            // Gupshup expects the country code without a leading plus sign.
-            ["send_to"] = message.To.TrimStart('+'),
+            ["send_to"] = FormatRecipient(message.To),
             ["msg"] = message.Body,
             ["msg_type"] = RequiresUnicode(message.Body) ? "Unicode_Text" : "TEXT",
             ["mask"] = sender,
@@ -31,6 +30,17 @@ internal static class GupshupSmsRequestMapper
         {
             Content = new FormUrlEncodedContent(payload)
         };
+    }
+
+    private static string FormatRecipient(string number)
+    {
+        var digits = number.TrimStart('+');
+        if (digits.StartsWith("00", StringComparison.Ordinal) ||
+            digits.StartsWith("91", StringComparison.Ordinal) ||
+            (number.Length == 10 && number.All(char.IsAsciiDigit)))
+            return digits;
+
+        return "00" + digits;
     }
 
     // Plain TEXT messages cannot carry characters outside Latin-1, such as Devanagari or emoji.

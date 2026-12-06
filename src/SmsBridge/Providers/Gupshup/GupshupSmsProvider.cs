@@ -12,24 +12,27 @@ internal sealed class GupshupSmsProvider(
 
     public async Task<SmsSendResult> SendAsync(SmsMessage message, CancellationToken cancellationToken = default)
     {
-        // Gupshup reads a comma in "send_to" as a recipient list, so a comma here would
-        // fan one SmsMessage out to several phones and bill for each of them.
-        if (message.To.Contains(','))
+        // Gupshup accepts both separators for bulk sends.
+        if (message.To.Contains(',') || message.To.Contains('|'))
         {
             return SmsSendResult.Failed(Name, "recipient_list_rejected",
-                "Gupshup reads a comma in the recipient as a recipient list.");
+                "Gupshup requires a single recipient per SMSBridge send.");
         }
 
         using var request = GupshupSmsRequestMapper.CreateRequest(message, options);
         using var client = httpClientFactory.CreateClient(HttpClientNames.Gupshup);
+        // Headers-only completion limits HttpClient.Timeout to the headers on its own.
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        timeout.CancelAfter(client.Timeout);
 
         try
         {
-            using var response = await client.SendAsync(request, cancellationToken);
+            using var response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, timeout.Token);
             if (!response.IsSuccessStatusCode)
                 return GupshupSmsResponseMapper.FromHttpError(Name, (int)response.StatusCode);
 
-            var body = await response.Content.ReadAsStringAsync(cancellationToken);
+            await response.Content.LoadIntoBufferAsync(client.MaxResponseContentBufferSize, timeout.Token);
+            var body = await response.Content.ReadAsStringAsync(timeout.Token);
             return GupshupSmsResponseMapper.FromResponse(Name, body);
         }
         catch (HttpRequestException)

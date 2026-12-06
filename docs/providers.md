@@ -1438,14 +1438,19 @@ The adapter posts `method=sendMessage`, `send_to`, `msg`, `msg_type`, `mask`,
 `https://enterprise.smsgupshup.com/GatewayAPI/rest`. The credentials travel in
 the request body rather than headers or the query string so they cannot reach
 request-line logs, and automatic redirects are disabled so a redirect cannot
-repost them elsewhere. The leading `+` is removed from the recipient, because
-Gupshup expects the country code without it. A body containing characters
-outside Latin-1, such as Devanagari or emoji, is sent with
-`msg_type=Unicode_Text`; any other body is sent as `TEXT`.
+repost them elsewhere. Use E.164 for the recipient. The adapter sends Indian
+numbers as `91…` without the leading `+` and leaves ten-digit Indian numbers
+as supplied. For other destinations, it uses `00` followed by the country code
+and number. Numbers already starting with `00` keep that prefix. International
+sending requires an account enabled for that route. See the [international
+number guide](https://docs.gupshup.io/docs/send-messages-to-international-numbers).
 
-Gupshup reads a comma in `send_to` as a recipient list, so SMSBridge rejects a
-recipient containing a comma before sending. Bulk sending, scheduled messages
-and delivery reports are out of scope.
+A body containing characters outside Latin-1, such as Devanagari or emoji,
+uses `msg_type=Unicode_Text`. Other bodies use `TEXT`. Gupshup accepts commas
+and pipes in `send_to` for bulk sends. SMSBridge rejects both separators
+because each send targets one recipient.
+[Single-number send](https://docs.gupshup.io/docs/send-message-to-single-number) ·
+[Recipient lists](https://docs.gupshup.io/docs/send-message-to-multiple-numbers)
 
 A 2xx response of the form `{"response":{"status":"success","id":"..."}}`
 (status compared case-insensitively) is acceptance with that message ID, not
@@ -1455,7 +1460,5 @@ timeouts and transport failures may have been accepted and suppress failover;
 HTTP 429 is transient; other 4xx responses are non-transient. Error messages
 never include the provider's response text.
 
-No live SMS or credentials were used. The request parameters and the success
-shape follow the issue specification. The error response shape and the
-`Unicode_Text` message type have not been checked against Gupshup's official
-documentation or a live account.
+The adapter uses mocked responses in tests for acceptance, provider errors
+and interrupted responses.

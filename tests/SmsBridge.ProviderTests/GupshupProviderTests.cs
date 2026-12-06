@@ -64,6 +64,34 @@ public sealed class GupshupProviderTests
     }
 
     [Theory]
+    [InlineData("+447700900001", "00447700900001")]
+    [InlineData("447700900001", "00447700900001")]
+    [InlineData("00447700900001", "00447700900001")]
+    [InlineData("+919812345678", "919812345678")]
+    [InlineData("919812345678", "919812345678")]
+    [InlineData("9812345678", "9812345678")]
+    public async Task SendAsync_FormatsOneDomesticOrInternationalRecipient(string to, string expected)
+    {
+        string? sentTo = null;
+        using var handler = new MockHttpMessageHandler();
+        handler.Expect(HttpMethod.Post, SendUrl).Respond(async request =>
+        {
+            var form = ParseForm(await request.Content!.ReadAsStringAsync());
+            sentTo = form["send_to"];
+            return new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent(Accepted, Encoding.UTF8, "application/json")
+            };
+        });
+
+        var result = await BuildProvider(handler).SendAsync(new SmsMessage { To = to, Body = Message });
+
+        result.Success.Should().BeTrue();
+        sentTo.Should().Be(expected);
+        handler.VerifyNoOutstandingExpectation();
+    }
+
+    [Theory]
     [InlineData("नमस्ते", "Unicode_Text")]
     [InlineData("Hi 👋", "Unicode_Text")]
     [InlineData("Plain text", "TEXT")]
@@ -148,13 +176,15 @@ public sealed class GupshupProviderTests
         handler.VerifyNoOutstandingExpectation();
     }
 
-    [Fact]
-    public async Task SendAsync_CommaInRecipient_IsRejectedBeforeAnyRequestIsSent()
+    [Theory]
+    [InlineData("+919812345678,+919812345679")]
+    [InlineData("919812345678|919812345679")]
+    public async Task SendAsync_RecipientList_IsRejectedBeforeAnyRequestIsSent(string to)
     {
         using var handler = new MockHttpMessageHandler();
 
         var result = await BuildProvider(handler)
-            .SendAsync(new SmsMessage { To = "+919812345678,+919812345679", Body = Message });
+            .SendAsync(new SmsMessage { To = to, Body = Message });
 
         result.Success.Should().BeFalse();
         result.ErrorCode.Should().Be("recipient_list_rejected");
@@ -162,6 +192,55 @@ public sealed class GupshupProviderTests
         result.MayHaveBeenAccepted.Should().BeFalse();
         result.ErrorMessage.Should().NotContain("919812345678");
         handler.GetMatchCount(handler.Fallback).Should().Be(0);
+    }
+
+    [Theory]
+    [InlineData(HttpStatusCode.Unauthorized, "401", false, false, false)]
+    [InlineData(HttpStatusCode.TooManyRequests, "429", true, false, false)]
+    [InlineData(HttpStatusCode.ServiceUnavailable, "503", true, true, false)]
+    [InlineData(HttpStatusCode.OK, null, true, true, true)]
+    public async Task SendAsync_TruncatedBody_PreservesClassification(HttpStatusCode status, string? code,
+        bool transient, bool ambiguous, bool bodyRead)
+    {
+        var attemptedRead = false;
+        using var handler = new MockHttpMessageHandler();
+        handler.Expect(HttpMethod.Post, SendUrl).Respond(_ => new HttpResponseMessage(status)
+        {
+            Content = new TestResponseBody(_ =>
+            {
+                attemptedRead = true;
+                return Task.FromException(new IOException("Sensitive transport detail"));
+            })
+        });
+
+        var result = await BuildProvider(handler).SendAsync(new SmsMessage { To = Recipient, Body = Message });
+
+        result.Success.Should().BeFalse();
+        result.ErrorCode.Should().Be(code);
+        result.IsTransientFailure.Should().Be(transient);
+        result.MayHaveBeenAccepted.Should().Be(ambiguous);
+        result.ErrorMessage.Should().NotContain("Sensitive transport detail");
+        attemptedRead.Should().Be(bodyRead);
+        handler.VerifyNoOutstandingExpectation();
+    }
+
+    [Fact]
+    public async Task SendAsync_TimeoutAlsoCoversTheSuccessfulResponseBody()
+    {
+        using var handler = new MockHttpMessageHandler();
+        handler.Expect(HttpMethod.Post, SendUrl).Respond(_ => new HttpResponseMessage(HttpStatusCode.OK)
+        {
+            Content = new TestResponseBody(token => Task.Delay(Timeout.InfiniteTimeSpan, token))
+        });
+
+        var result = await BuildProvider(handler, TimeSpan.FromMilliseconds(250))
+            .SendAsync(new SmsMessage { To = Recipient, Body = Message })
+            .WaitAsync(TimeSpan.FromSeconds(5));
+
+        result.Success.Should().BeFalse();
+        result.IsTransientFailure.Should().BeTrue();
+        result.MayHaveBeenAccepted.Should().BeTrue();
+        result.ErrorMessage.Should().Be("Gupshup HTTP request timed out.");
     }
 
     [Fact]
@@ -213,11 +292,29 @@ public sealed class GupshupProviderTests
                 parts => WebUtility.UrlDecode(parts[0]),
                 parts => parts.Length == 2 ? WebUtility.UrlDecode(parts[1]) : string.Empty);
 
-    private static GupshupSmsProvider BuildProvider(MockHttpMessageHandler handler)
+    private static GupshupSmsProvider BuildProvider(MockHttpMessageHandler handler, TimeSpan? timeout = null)
     {
         var factory = Substitute.For<IHttpClientFactory>();
-        factory.CreateClient(HttpClientNames.Gupshup).Returns(handler.ToHttpClient());
+        var client = handler.ToHttpClient();
+        if (timeout.HasValue)
+            client.Timeout = timeout.Value;
+        factory.CreateClient(HttpClientNames.Gupshup).Returns(client);
         return new GupshupSmsProvider("gupshup",
             new GupshupOptions { UserId = "2000123456", Password = "secret-fixture", From = "SMSBRG" }, factory);
+    }
+
+    private sealed class TestResponseBody(Func<CancellationToken, Task> write) : HttpContent
+    {
+        protected override Task SerializeToStreamAsync(Stream stream, TransportContext? context) =>
+            write(CancellationToken.None);
+
+        protected override Task SerializeToStreamAsync(Stream stream, TransportContext? context,
+            CancellationToken cancellationToken) => write(cancellationToken);
+
+        protected override bool TryComputeLength(out long length)
+        {
+            length = 0;
+            return false;
+        }
     }
 }
