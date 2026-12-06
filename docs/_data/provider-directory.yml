@@ -45,6 +45,9 @@ providers:
   - name: "Exotel"
     id: exotel
     availability: nuget
+  - name: "Gupshup"
+    id: gupshup
+    availability: unreleased
   - name: "Infobip"
     id: infobip
     availability: nuget

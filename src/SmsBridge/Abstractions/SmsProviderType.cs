@@ -46,5 +46,6 @@ public enum SmsProviderType
     D7Networks = 41,
     Msg91 = 42,
     Didww = 43,
-    Semaphore = 44
+    Semaphore = 44,
+    Gupshup = 45
 }
