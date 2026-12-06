@@ -14,14 +14,18 @@ internal sealed class DidwwSmsProvider(
     {
         using var request = DidwwSmsRequestMapper.CreateRequest(message, options);
         using var client = httpClientFactory.CreateClient(HttpClientNames.Didww);
+        // Keep the client timeout across headers and the successful response body.
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        timeout.CancelAfter(client.Timeout);
 
         try
         {
-            using var response = await client.SendAsync(request, cancellationToken);
+            using var response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, timeout.Token);
             if (!response.IsSuccessStatusCode)
                 return DidwwSmsResponseMapper.FromHttpError(Name, (int)response.StatusCode);
 
-            var body = await response.Content.ReadAsStringAsync(cancellationToken);
+            await response.Content.LoadIntoBufferAsync(client.MaxResponseContentBufferSize, timeout.Token);
+            var body = await response.Content.ReadAsStringAsync(timeout.Token);
             return DidwwSmsResponseMapper.FromResponse(Name, body);
         }
         catch (HttpRequestException)
