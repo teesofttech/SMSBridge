@@ -336,7 +336,7 @@ policy, and treat that identifier as potentially personal data.
 
 ## Supported Providers
 
-The 42 providers marked Supported below are available in [SmsBridge v0.11.0](https://www.nuget.org/packages/SmsBridge/0.11.0).
+All 45 providers below are available in [SmsBridge v0.12.0](https://www.nuget.org/packages/SmsBridge/0.12.0).
 See the [provider setup guide](https://teesofttech.github.io/SMSBridge/providers.html) for account requirements and provider-specific scope.
 
 | Provider | Status |
@@ -383,9 +383,9 @@ See the [provider setup guide](https://teesofttech.github.io/SMSBridge/providers
 | MSG91 (template SMS) | Supported |
 | Route Mobile (SGN JSON) | Supported |
 | Bandwidth | Supported; OAuth client credentials |
-| DIDWW | Unreleased |
-| Semaphore | Unreleased |
-| Gupshup (Enterprise SMS) | Unreleased |
+| DIDWW | Supported |
+| Semaphore | Supported |
+| Gupshup (Enterprise SMS) | Supported |
 
 ---
 

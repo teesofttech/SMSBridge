@@ -1,4 +1,4 @@
-nuget_version: "0.11.0"
+nuget_version: "0.12.0"
 providers:
   - name: "Africa's Talking"
     id: africas-talking
@@ -35,7 +35,7 @@ providers:
     availability: nuget
   - name: "DIDWW"
     id: didww
-    availability: unreleased
+    availability: nuget
   - name: "Esendex"
     id: esendex
     availability: nuget
@@ -47,7 +47,7 @@ providers:
     availability: nuget
   - name: "Gupshup"
     id: gupshup
-    availability: unreleased
+    availability: nuget
   - name: "Infobip"
     id: infobip
     availability: nuget
@@ -86,7 +86,7 @@ providers:
     availability: nuget
   - name: "Semaphore"
     id: semaphore
-    availability: unreleased
+    availability: nuget
   - name: "Sendexa"
     id: sendexa
     availability: nuget
