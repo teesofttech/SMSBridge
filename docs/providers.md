@@ -1515,3 +1515,85 @@ Official references: [REST overview](https://docs.smsportal.com/docs/rest) ·
 See the [contract verification notes](smsportal-contract-verification.html) for
 implementation decisions and test coverage. Tests use mocked responses; no live
 SMSPortal send has been performed.
+
+## Sendly
+
+{% include provider-availability.html id="sendly" %}
+
+```csharp
+.UseSendly("sendly", o =>
+{
+    o.ApiKey = "publicKey.secret";
+    o.SenderId = "MyApp";
+    o.Route = "TRANSACTIONAL"; // default
+})
+```
+
+Configuration uses `Type = Sendly`, `ApiKey`, `SenderId` and optional `Route`
+(default `TRANSACTIONAL`). Generate the key on the API keys page of the Sendly
+dashboard; it is the full `publicKey.secret` value. Load it from a secret store or
+`SmsBridge__Providers__sendly__ApiKey`; never commit credentials.
+
+The adapter sends `POST https://sendly.ng/api/v1/messages/send` with
+`Authorization: Bearer <key>` and a JSON body with `channel = "sms"`,
+`senderId`, `route`, `recipient` and `content`. `SmsMessage.From` overrides the
+configured sender ID, which must be approved in Sendly. Each request carries an
+`Idempotency-Key`: a new random value per send, or
+`SmsMessage.Metadata["idempotencyKey"]` when supplied (1-255 visible ASCII
+characters). Reuse the same key to retry an ambiguous send without a second
+message. One recipient is sent per request; lists are rejected before sending.
+Redirects are disabled and logged headers are redacted.
+
+A response with `data.messageId` is accepted and that ID is returned as
+`ProviderMessageId`; acceptance does not confirm delivery. Structured
+`error` responses (unapproved sender, opted-out contact, balance or validation)
+are permanent failures using the provider's `error.code`, such as `SEND_FAILED`.
+Provider error text is never returned, because it can quote recipients or content.
+HTTP 408, 5xx, transport failures, timeouts and malformed acknowledgements may
+have been accepted and suppress failover. HTTP 429 is transient and safe to
+fail over; other 4xx responses are permanent.
+
+Official reference: [Sendly developer API](https://www.sendly.ng/developers).
+Tests use mocked responses; no live Sendly send has been performed.
+
+## Telerivet
+
+{% include provider-availability.html id="telerivet" %}
+
+```csharp
+.UseTelerivet("telerivet", o =>
+{
+    o.ApiKey = "your-api-key";
+    o.ProjectId = "PJ2ad0100821a98bea";
+    o.RouteId = "RT2a586298d3412adf"; // optional
+})
+```
+
+Configuration uses `Type = Telerivet`, `ApiKey`, `ProjectId` and optional
+`RouteId`. Create an API client with the *Send messages* permission on the
+Developer API settings page; the project and route IDs are listed on the API keys
+page. Without `RouteId`, Telerivet uses the project's default sender route. Load
+the key from a secret store or `SmsBridge__Providers__telerivet__ApiKey`.
+
+The adapter sends `POST https://api.telerivet.com/v1/projects/{ProjectId}/messages/send`
+with the API key as the HTTP Basic username (never the `api_key` query parameter)
+and a JSON body with `message_type = "sms"`, `to_number`, `content` and
+`route_id` when configured. The route determines the sender, so
+`SmsMessage.From` is not used. One recipient is sent per request. Redirects are
+disabled and logged headers are redacted.
+
+The returned message `id` becomes `ProviderMessageId`. `queued` and
+`failed_queued` (Telerivet will retry) map to `Queued`, `sent` to `Sent` and
+`delivered` to `Delivered`. When Message Review holds the send
+(`status = pending_review`), the result is accepted with the
+`scheduled_message_id`. `failed`, `cancelled` and `not_delivered` are permanent
+failures. JSON `error` responses use the provider's `error.code`, such as
+`invalid_param`; error text and parameter names are never returned. HTTP 408,
+5xx (including 502 without a JSON body), transport failures, timeouts and
+malformed acknowledgements may have been accepted and suppress failover. HTTP
+429 is transient; other 4xx responses, including 402 for an unpaid account, are
+permanent.
+
+Official reference: [Telerivet REST API](https://telerivet.com/api/rest)
+([send a message](https://telerivet.com/api/rest/curl#Project.sendMessage)).
+Tests use mocked responses; no live Telerivet send has been performed.

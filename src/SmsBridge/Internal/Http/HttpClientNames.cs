@@ -46,6 +46,8 @@ internal static class HttpClientNames
     public const string Didww = "SmsBridge.Didww";
     public const string Semaphore = "SmsBridge.Semaphore";
     public const string SmsPortal = "SmsBridge.SmsPortal";
+    public const string Sendly = "SmsBridge.Sendly";
+    public const string Telerivet = "SmsBridge.Telerivet";
     public const string Gupshup = "SmsBridge.Gupshup";
     public const string Bandwidth = "SmsBridge.Bandwidth";
     public const string BandwidthOAuth = "SmsBridge.Bandwidth.OAuth";

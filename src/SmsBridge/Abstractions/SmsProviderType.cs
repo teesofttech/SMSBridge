@@ -48,5 +48,7 @@ public enum SmsProviderType
     Didww = 43,
     Semaphore = 44,
     Gupshup = 45,
-    SmsPortal = 46
+    SmsPortal = 46,
+    Sendly = 47,
+    Telerivet = 48
 }

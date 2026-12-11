@@ -90,6 +90,9 @@ providers:
   - name: "Sendexa"
     id: sendexa
     availability: nuget
+  - name: "Sendly"
+    id: sendly
+    availability: unreleased
   - name: "seven.io"
     id: sevenio
     availability: nuget
@@ -105,6 +108,9 @@ providers:
   - name: "Taqnyat"
     id: taqnyat
     availability: nuget
+  - name: "Telerivet"
+    id: telerivet
+    availability: unreleased
   - name: "Telnyx"
     id: telnyx
     availability: nuget
