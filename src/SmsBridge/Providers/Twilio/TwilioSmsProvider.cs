@@ -60,6 +60,9 @@ internal sealed class TwilioSmsProvider : ISmsProvider
                 mayHaveBeenAccepted: true);
         }
 
+        // Dispose the HTTP response explicitly to avoid socket/resource leaks on high send volume.
+        using var responseLifetime = response;
+
         var body = await response.Content.ReadAsStringAsync(cancellationToken);
 
         if (response.IsSuccessStatusCode)
