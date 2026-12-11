@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- SMSPortal REST v3 outbound SMS provider with per-send token authentication, sender overrides, optional customer correlation, safe failure classification and fluent/configuration registration (#45).
+
 - Gupshup Enterprise SMS outbound provider with form-body credentials, sender ID (mask), automatic Unicode message type, recipient-list rejection and fluent/configuration registration (#22).
 
 - Semaphore outbound SMS provider with optional approved sender name, recipient-list rejection and fluent/configuration registration (#169).
