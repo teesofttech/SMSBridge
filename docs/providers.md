@@ -1505,7 +1505,7 @@ responses (which can contain message content) out of application logs.
 Authentication failures occur before submission, so transient authentication
 failures can safely fail over. Submission HTTP 408, 5xx, transport failures,
 timeouts and malformed acknowledgements may have been accepted and suppress
-failover. HTTP 429 is transient; other 4xx responses are permanent. A documented
+failover. HTTP 408 and 429 are transient; other 4xx responses are permanent. A documented
 `InternalServerError` in a send-wide error is transient and ambiguous.
 
 Official references: [REST overview](https://docs.smsportal.com/docs/rest) ·

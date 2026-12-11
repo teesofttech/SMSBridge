@@ -68,17 +68,27 @@ public sealed class SmsPortalHttpClientTests
     }
 
     [Theory]
-    [InlineData(true, 503, true)]
-    [InlineData(false, 429, true)]
-    [InlineData(false, 503, false)]
-    public async Task RegisteredClient_OnlyFailsOverWhenSubmissionIsKnownSafe(bool authentication, int status, bool fallbackExpected)
+    [InlineData(true, 503, true, false)]
+    [InlineData(false, 429, true, false)]
+    [InlineData(false, 503, false, false)]
+    [InlineData(true, 200, true, true)]
+    [InlineData(false, 200, false, true)]
+    public async Task RegisteredClient_OnlyFailsOverWhenSubmissionIsKnownSafe(bool authentication, int status, bool fallbackExpected, bool invalidCharset)
     {
         using var portal = new MockHttpMessageHandler();
         if (!authentication)
             portal.Expect(HttpMethod.Post, "https://rest.smsportal.com/Authentication")
                 .Respond("application/json", """{"token":"token-fixture","schema":"Bearer","expiresInMinutes":1440}""");
         portal.Expect(HttpMethod.Post, authentication ? "https://rest.smsportal.com/Authentication" : Endpoint)
-            .Respond((HttpStatusCode)status);
+            .Respond(_ =>
+            {
+                var content = new StringContent(authentication
+                    ? """{"token":"token-fixture","schema":"Bearer","expiresInMinutes":1440}"""
+                    : """{"statusCode":0,"errors":[],"sendResponse":{"eventId":424242,"messages":1,"errorReport":{"faults":[]}}}""",
+                    Encoding.UTF8, "application/json");
+                if (invalidCharset) content.Headers.ContentType!.CharSet = "unknown-review-charset";
+                return new HttpResponseMessage((HttpStatusCode)status) { Content = content };
+            });
         using var fallback = new MockHttpMessageHandler();
         var fallbackRequest = fallback.When("https://rest.nexmo.com/sms/json")
             .Respond("application/json", """{"messages":[{"status":"0","message-id":"fallback-id"}]}""");

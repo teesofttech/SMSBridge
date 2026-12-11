@@ -38,7 +38,10 @@ internal sealed class SmsPortalSmsProvider(string name, SmsPortalOptions options
             if (!authResponse.IsSuccessStatusCode)
                 return SmsPortalSmsResponseMapper.FromHttpError(Name, (int)authResponse.StatusCode, authentication: true);
             await authResponse.Content.LoadIntoBufferAsync(client.MaxResponseContentBufferSize, timeout.Token);
-            using var document = JsonDocument.Parse(await authResponse.Content.ReadAsStringAsync(timeout.Token));
+            var authBody = await ReadBodyAsync(authResponse.Content, timeout.Token);
+            if (authBody is null)
+                return AuthInvalid();
+            using var document = JsonDocument.Parse(authBody);
             var body = document.RootElement;
             var token = body.Text("token");
             var scheme = body.Text("schema");
@@ -54,7 +57,8 @@ internal sealed class SmsPortalSmsProvider(string name, SmsPortalOptions options
             if (!response.IsSuccessStatusCode)
                 return SmsPortalSmsResponseMapper.FromHttpError(Name, (int)response.StatusCode);
             await response.Content.LoadIntoBufferAsync(client.MaxResponseContentBufferSize, timeout.Token);
-            return SmsPortalSmsResponseMapper.FromResponse(Name, await response.Content.ReadAsStringAsync(timeout.Token));
+            var responseBody = await ReadBodyAsync(response.Content, timeout.Token);
+            return SmsPortalSmsResponseMapper.FromResponse(Name, responseBody ?? string.Empty);
         }
         catch (JsonException) { return AuthInvalid(); }
         catch (HttpRequestException)
@@ -64,6 +68,19 @@ internal sealed class SmsPortalSmsProvider(string name, SmsPortalOptions options
         catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
         {
             return SmsSendResult.Failed(Name, null, "SMSPortal HTTP request timed out.", isTransient: true, mayHaveBeenAccepted: submitting);
+        }
+    }
+
+    private static async Task<string?> ReadBodyAsync(HttpContent content, CancellationToken cancellationToken)
+    {
+        try
+        {
+            return await content.ReadAsStringAsync(cancellationToken);
+        }
+        catch (InvalidOperationException error) when (error.InnerException is ArgumentException)
+        {
+            // An unsupported response charset is an unreadable acknowledgement, not a send exception.
+            return null;
         }
     }
 

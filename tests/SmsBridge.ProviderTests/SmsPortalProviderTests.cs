@@ -53,6 +53,41 @@ public sealed class SmsPortalProviderTests
     }
 
     [Theory]
+    [InlineData(true, "unknown-review-charset", false)]
+    [InlineData(false, "unknown-review-charset", false)]
+    [InlineData(true, "utf-8", true)]
+    [InlineData(false, "utf-8", true)]
+    public async Task ResponseDecoding_PreservesAuthenticationAndSubmissionClassification(
+        bool authentication, string charset, bool success)
+    {
+        using var handler = new MockHttpMessageHandler();
+        if (!authentication) handler.Expect(HttpMethod.Post, Auth).Respond("application/json", Token);
+        handler.Expect(HttpMethod.Post, authentication ? Auth : Send).Respond(_ =>
+        {
+            var content = new StringContent(authentication ? Token : Accepted, Encoding.UTF8, "application/json");
+            content.Headers.ContentType!.CharSet = charset;
+            return new HttpResponseMessage(HttpStatusCode.OK) { Content = content };
+        });
+        if (authentication && success)
+            handler.Expect(HttpMethod.Post, Send).Respond("application/json", Accepted);
+
+        var result = await Build(handler).SendAsync(Message());
+
+        result.Success.Should().Be(success);
+        result.MayHaveBeenAccepted.Should().Be(!success && !authentication);
+        if (!success)
+        {
+            result.IsTransientFailure.Should().Be(authentication);
+            if (authentication) result.ErrorCode.Should().Be("auth_invalid_response");
+            result.ErrorMessage.Should().NotContain(charset);
+            result.ErrorMessage.Should().NotContain("token-fixture");
+        }
+        else result.ProviderMessageId.Should().Be("123456789");
+        handler.VerifyNoOutstandingExpectation();
+    }
+
+    [Theory]
+    [InlineData(true, 408, true, false)]
     [InlineData(true, 401, false, false)]
     [InlineData(true, 429, true, false)]
     [InlineData(true, 503, true, false)]

@@ -34,6 +34,6 @@ returned in diagnostics.
 Tests cover request payloads, Basic/token headers, returned auth schemes, optional
 customer IDs, sender overrides, Unicode, authentication rejection and malformed
 tokens, large event IDs, send-wide errors, faults, unexpected acknowledgements,
-HTTP/transport failures, cancellation, configuration binding, disabled redirects
+HTTP/transport failures, unsupported response charsets, cancellation, configuration binding, disabled redirects
 and real factory header redaction. Authentication and submission are distinguished
 when setting `MayHaveBeenAccepted`. No live provider credentials were used.
