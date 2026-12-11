@@ -65,6 +65,8 @@ public sealed class TelerivetHttpClientTests
         // Positive controls prevent a disabled logger or an unused named client from making this pass.
         logs.Should().Contain("System.Net.Http.HttpClient.SmsBridge.Telerivet");
         logs.Should().NotContain(ApiKey);
+        logs.Should().NotContain(Convert.ToBase64String(Encoding.UTF8.GetBytes(ApiKey + ":")));
+        logs.Should().Contain("Authorization: *");
         logs.Should().NotContain(Recipient);
         logs.Should().NotContain(Body);
         result.ErrorMessage.Should().NotContain(ApiKey);

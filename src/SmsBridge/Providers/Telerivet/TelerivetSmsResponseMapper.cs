@@ -36,7 +36,7 @@ internal static class TelerivetSmsResponseMapper
                 if (status is "failed" or "cancelled" or "not_delivered")
                     return SmsSendResult.Failed(providerName, status, "Telerivet could not send the message.");
 
-                if (status is not null && root.Identifier("id") is { } id)
+                if (!string.IsNullOrWhiteSpace(status) && root.Identifier("id") is { } id)
                     return SmsSendResult.Succeeded(providerName, id, MapStatus(status));
             }
             catch (JsonException)

@@ -5,6 +5,30 @@ namespace SmsBridge.ProviderTests;
 
 public sealed class TelerivetResponseMapperTests
 {
+    [Theory]
+    [InlineData("{\"id\":\"SMabc\"}")]
+    [InlineData("{\"id\":\"SMabc\",\"status\":null}")]
+    [InlineData("{\"id\":\"SMabc\",\"status\":\"\"}")]
+    [InlineData("{\"id\":\"SMabc\",\"status\":\" \\t\\r\\n\"}")]
+    public void IncompleteAcknowledgement_ReturnsPossiblyAcceptedFailure(string body)
+    {
+        var result = TelerivetSmsResponseMapper.FromResponse("telerivet", body);
+
+        result.Success.Should().BeFalse();
+        result.MayHaveBeenAccepted.Should().BeTrue();
+    }
+
+    [Fact]
+    public void Processing_ReturnsAcceptedWithMessageId()
+    {
+        var result = TelerivetSmsResponseMapper.FromResponse("telerivet",
+            """{"id":"SMabc","status":"processing"}""");
+
+        result.Success.Should().BeTrue();
+        result.ProviderMessageId.Should().Be("SMabc");
+        result.Status.Should().Be(SmsDeliveryStatus.Accepted);
+    }
+
     [Fact]
     public void DocumentedMessage_ReturnsIdAndStatus()
     {
