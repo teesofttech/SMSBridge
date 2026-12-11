@@ -336,7 +336,7 @@ policy, and treat that identifier as potentially personal data.
 
 ## Supported Providers
 
-All 45 providers below are available in [SmsBridge v0.12.0](https://www.nuget.org/packages/SmsBridge/0.12.0).
+The 45 released providers below are available in [SmsBridge v0.12.0](https://www.nuget.org/packages/SmsBridge/0.12.0).
 See the [provider setup guide](https://teesofttech.github.io/SMSBridge/providers.html) for account requirements and provider-specific scope.
 
 | Provider | Status |
@@ -386,6 +386,7 @@ See the [provider setup guide](https://teesofttech.github.io/SMSBridge/providers
 | DIDWW | Supported |
 | Semaphore | Supported |
 | Gupshup (Enterprise SMS) | Supported |
+| SMSPortal (REST v3) | Unreleased |
 
 ---
 

@@ -11,9 +11,7 @@ namespace SmsBridge.DependencyInjection;
 
 public static class SmsBridgeServiceCollectionExtensions
 {
-    // Map-based provider registration replaces the former large switch statement.
-    // This keeps behavior identical while reducing merge conflicts and making
-    // it easier to add providers by editing a single entry.
+    // Keep configuration binding and registration-source tracking consistent across providers.
     private static readonly IReadOnlyDictionary<SmsProviderType,
         Action<SmsBridgeBuilder, string, IConfigurationSection>> ProviderRegistrations
         = new Dictionary<SmsProviderType, Action<SmsBridgeBuilder, string, IConfigurationSection>>
@@ -82,6 +80,8 @@ public static class SmsBridgeServiceCollectionExtensions
                 builder.UseDidww(name, config => BindProviderConfiguration(section, config)),
             [SmsProviderType.Semaphore] = static (builder, name, section) =>
                 builder.UseSemaphore(name, config => BindProviderConfiguration(section, config)),
+            [SmsProviderType.SmsPortal] = static (builder, name, section) =>
+                builder.UseSmsPortal(name, config => BindProviderConfiguration(section, config)),
             [SmsProviderType.Gupshup] = static (builder, name, section) =>
                 builder.UseGupshup(name, config => BindProviderConfiguration(section, config)),
             [SmsProviderType.Bandwidth] = static (builder, name, section) =>
