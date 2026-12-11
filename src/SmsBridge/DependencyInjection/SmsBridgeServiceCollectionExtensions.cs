@@ -11,6 +11,105 @@ namespace SmsBridge.DependencyInjection;
 
 public static class SmsBridgeServiceCollectionExtensions
 {
+    // Keep configuration binding and registration-source tracking consistent across providers.
+    private static readonly IReadOnlyDictionary<SmsProviderType,
+        Action<SmsBridgeBuilder, string, IConfigurationSection>> ProviderRegistrations
+        = new Dictionary<SmsProviderType, Action<SmsBridgeBuilder, string, IConfigurationSection>>
+        {
+            [SmsProviderType.Twilio] = static (builder, name, section) =>
+                builder.UseTwilio(name, config => BindProviderConfiguration(section, config)),
+            [SmsProviderType.Vonage] = static (builder, name, section) =>
+                builder.UseVonage(name, config => BindProviderConfiguration(section, config)),
+            [SmsProviderType.MessageBird] = static (builder, name, section) =>
+                builder.UseMessageBird(name, config => BindProviderConfiguration(section, config)),
+            [SmsProviderType.AwsSns] = static (builder, name, section) =>
+                builder.UseAwsSns(name, config => BindProviderConfiguration(section, config)),
+            [SmsProviderType.Infobip] = static (builder, name, section) =>
+                builder.UseInfobip(name, config => BindProviderConfiguration(section, config)),
+            [SmsProviderType.Arkesel] = static (builder, name, section) =>
+                builder.UseArkesel(name, config => BindProviderConfiguration(section, config)),
+            [SmsProviderType.SevenIo] = static (builder, name, section) =>
+                builder.UseSevenIo(name, config => BindProviderConfiguration(section, config)),
+            [SmsProviderType.Textmagic] = static (builder, name, section) =>
+                builder.UseTextmagic(name, config => BindProviderConfiguration(section, config)),
+            [SmsProviderType.Esendex] = static (builder, name, section) =>
+                builder.UseEsendex(name, config => BindProviderConfiguration(section, config)),
+            [SmsProviderType.LinkMobility] = static (builder, name, section) =>
+                builder.UseLinkMobility(name, config => BindProviderConfiguration(section, config)),
+            [SmsProviderType.Exotel] = static (builder, name, section) =>
+                builder.UseExotel(name, config => BindProviderConfiguration(section, config)),
+            [SmsProviderType.XCall] = static (builder, name, section) =>
+                builder.UseXCall(name, config => BindProviderConfiguration(section, config)),
+            [SmsProviderType.Jusibe] = static (builder, name, section) =>
+                builder.UseJusibe(name, config => BindProviderConfiguration(section, config)),
+            [SmsProviderType.Mesaj] = static (builder, name, section) =>
+                builder.UseMesaj(name, config => BindProviderConfiguration(section, config)),
+            [SmsProviderType.Voicebip] = static (builder, name, section) =>
+                builder.UseVoicebip(name, config => BindProviderConfiguration(section, config)),
+            [SmsProviderType.KudiSms] = static (builder, name, section) =>
+                builder.UseKudiSms(name, config => BindProviderConfiguration(section, config)),
+            [SmsProviderType.Sendexa] = static (builder, name, section) =>
+                builder.UseSendexa(name, config => BindProviderConfiguration(section, config)),
+            [SmsProviderType.EsmsAfrica] = static (builder, name, section) =>
+                builder.UseEsmsAfrica(name, config => BindProviderConfiguration(section, config)),
+            [SmsProviderType.CelcomAfrica] = static (builder, name, section) =>
+                builder.UseCelcomAfrica(name, config => BindProviderConfiguration(section, config)),
+            [SmsProviderType.NextSms] = static (builder, name, section) =>
+                builder.UseNextSms(name, config => BindProviderConfiguration(section, config)),
+            [SmsProviderType.WinSms] = static (builder, name, section) =>
+                builder.UseWinSms(name, config => BindProviderConfiguration(section, config)),
+            [SmsProviderType.ClickSend] = static (builder, name, section) =>
+                builder.UseClickSend(name, config => BindProviderConfiguration(section, config)),
+            [SmsProviderType.CmCom] = static (builder, name, section) =>
+                builder.UseCmCom(name, config => BindProviderConfiguration(section, config)),
+            [SmsProviderType.BulkSms] = static (builder, name, section) =>
+                builder.UseBulkSms(name, config => BindProviderConfiguration(section, config)),
+            [SmsProviderType.Taqnyat] = static (builder, name, section) =>
+                builder.UseTaqnyat(name, config => BindProviderConfiguration(section, config)),
+            [SmsProviderType.Cequens] = static (builder, name, section) =>
+                builder.UseCequens(name, config => BindProviderConfiguration(section, config)),
+            [SmsProviderType.D7Networks] = static (builder, name, section) =>
+                builder.UseD7Networks(name, config => BindProviderConfiguration(section, config)),
+            [SmsProviderType.Kaleyra] = static (builder, name, section) =>
+                builder.UseKaleyra(name, config => BindProviderConfiguration(section, config)),
+            [SmsProviderType.Msg91] = static (builder, name, section) =>
+                builder.UseMsg91(name, config => BindProviderConfiguration(section, config)),
+            [SmsProviderType.RouteMobile] = static (builder, name, section) =>
+                builder.UseRouteMobile(name, config => BindProviderConfiguration(section, config)),
+            [SmsProviderType.Didww] = static (builder, name, section) =>
+                builder.UseDidww(name, config => BindProviderConfiguration(section, config)),
+            [SmsProviderType.Semaphore] = static (builder, name, section) =>
+                builder.UseSemaphore(name, config => BindProviderConfiguration(section, config)),
+            [SmsProviderType.SmsPortal] = static (builder, name, section) =>
+                builder.UseSmsPortal(name, config => BindProviderConfiguration(section, config)),
+            [SmsProviderType.Gupshup] = static (builder, name, section) =>
+                builder.UseGupshup(name, config => BindProviderConfiguration(section, config)),
+            [SmsProviderType.Bandwidth] = static (builder, name, section) =>
+                builder.UseBandwidth(name, config => BindProviderConfiguration(section, config)),
+            [SmsProviderType.MNotify] = static (builder, name, section) =>
+                builder.UseMNotify(name, config => BindProviderConfiguration(section, config)),
+            [SmsProviderType.WigalFrog] = static (builder, name, section) =>
+                builder.UseWigalFrog(name, config => BindProviderConfiguration(section, config)),
+            [SmsProviderType.Textbelt] = static (builder, name, section) =>
+                builder.UseTextbelt(name, config => BindProviderConfiguration(section, config)),
+            [SmsProviderType.Beem] = static (builder, name, section) =>
+                builder.UseBeem(name, config => BindProviderConfiguration(section, config)),
+            [SmsProviderType.Termii] = static (builder, name, section) =>
+                builder.UseTermii(name, config => BindProviderConfiguration(section, config)),
+            [SmsProviderType.Unifonic] = static (builder, name, section) =>
+                builder.UseUnifonic(name, config => BindProviderConfiguration(section, config)),
+            [SmsProviderType.Sinch] = static (builder, name, section) =>
+                builder.UseSinch(name, config => BindProviderConfiguration(section, config)),
+            [SmsProviderType.Plivo] = static (builder, name, section) =>
+                builder.UsePlivo(name, config => BindProviderConfiguration(section, config)),
+            [SmsProviderType.Telnyx] = static (builder, name, section) =>
+                builder.UseTelnyx(name, config => BindProviderConfiguration(section, config)),
+            [SmsProviderType.SmartSms] = static (builder, name, section) =>
+                builder.UseSmartSms(name, config => BindProviderConfiguration(section, config)),
+            [SmsProviderType.AfricasTalking] = static (builder, name, section) =>
+                builder.UseAfricasTalking(name, config => BindProviderConfiguration(section, config))
+        };
+
     /// <summary>
     /// Registers SMSBridge and its configured providers from a configuration section.
     /// </summary>
@@ -85,153 +184,15 @@ public static class SmsBridgeServiceCollectionExtensions
     {
         var name = providerSection.Key;
 
-        builder.RegisterConfiguredProvider(() =>
+        // Preserve previous behavior: throw a descriptive exception when
+        // a provider type is not supported by registration.
+        if (!ProviderRegistrations.TryGetValue(providerType, out var register))
         {
-            switch (providerType)
-            {
-                case SmsProviderType.Twilio:
-                    builder.UseTwilio(name, config => BindProviderConfiguration(providerSection, config));
-                    break;
-                case SmsProviderType.Vonage:
-                    builder.UseVonage(name, config => BindProviderConfiguration(providerSection, config));
-                    break;
-                case SmsProviderType.MessageBird:
-                    builder.UseMessageBird(name, config => BindProviderConfiguration(providerSection, config));
-                    break;
-                case SmsProviderType.AwsSns:
-                    builder.UseAwsSns(name, config => BindProviderConfiguration(providerSection, config));
-                    break;
-                case SmsProviderType.Infobip:
-                    builder.UseInfobip(name, config => BindProviderConfiguration(providerSection, config));
-                    break;
-                case SmsProviderType.Arkesel:
-                    builder.UseArkesel(name, config => BindProviderConfiguration(providerSection, config));
-                    break;
-                case SmsProviderType.SevenIo:
-                    builder.UseSevenIo(name, config => BindProviderConfiguration(providerSection, config));
-                    break;
-                case SmsProviderType.Textmagic:
-                    builder.UseTextmagic(name, config => BindProviderConfiguration(providerSection, config));
-                    break;
-                case SmsProviderType.Esendex:
-                    builder.UseEsendex(name, config => BindProviderConfiguration(providerSection, config));
-                    break;
-                case SmsProviderType.LinkMobility:
-                    builder.UseLinkMobility(name, config => BindProviderConfiguration(providerSection, config));
-                    break;
-                case SmsProviderType.Exotel:
-                    builder.UseExotel(name, config => BindProviderConfiguration(providerSection, config));
-                    break;
-                case SmsProviderType.XCall:
-                    builder.UseXCall(name, config => BindProviderConfiguration(providerSection, config));
-                    break;
-                case SmsProviderType.Jusibe:
-                    builder.UseJusibe(name, config => BindProviderConfiguration(providerSection, config));
-                    break;
-                case SmsProviderType.Mesaj:
-                    builder.UseMesaj(name, config => BindProviderConfiguration(providerSection, config));
-                    break;
-                case SmsProviderType.Voicebip:
-                    builder.UseVoicebip(name, config => BindProviderConfiguration(providerSection, config));
-                    break;
-                case SmsProviderType.KudiSms:
-                    builder.UseKudiSms(name, config => BindProviderConfiguration(providerSection, config));
-                    break;
-                case SmsProviderType.Sendexa:
-                    builder.UseSendexa(name, config => BindProviderConfiguration(providerSection, config));
-                    break;
-                case SmsProviderType.EsmsAfrica:
-                    builder.UseEsmsAfrica(name, config => BindProviderConfiguration(providerSection, config));
-                    break;
-                case SmsProviderType.CelcomAfrica:
-                    builder.UseCelcomAfrica(name, config => BindProviderConfiguration(providerSection, config));
-                    break;
-                case SmsProviderType.NextSms:
-                    builder.UseNextSms(name, config => BindProviderConfiguration(providerSection, config));
-                    break;
-                case SmsProviderType.WinSms:
-                    builder.UseWinSms(name, config => BindProviderConfiguration(providerSection, config));
-                    break;
-                case SmsProviderType.ClickSend:
-                    builder.UseClickSend(name, config => BindProviderConfiguration(providerSection, config));
-                    break;
-                case SmsProviderType.CmCom:
-                    builder.UseCmCom(name, config => BindProviderConfiguration(providerSection, config));
-                    break;
-                case SmsProviderType.BulkSms:
-                    builder.UseBulkSms(name, config => BindProviderConfiguration(providerSection, config));
-                    break;
-                case SmsProviderType.Taqnyat:
-                    builder.UseTaqnyat(name, config => BindProviderConfiguration(providerSection, config));
-                    break;
-                case SmsProviderType.Cequens:
-                    builder.UseCequens(name, config => BindProviderConfiguration(providerSection, config));
-                    break;
-                case SmsProviderType.D7Networks:
-                    builder.UseD7Networks(name, config => BindProviderConfiguration(providerSection, config));
-                    break;
-                case SmsProviderType.Kaleyra:
-                    builder.UseKaleyra(name, config => BindProviderConfiguration(providerSection, config));
-                    break;
-                case SmsProviderType.Msg91:
-                    builder.UseMsg91(name, config => BindProviderConfiguration(providerSection, config));
-                    break;
-                case SmsProviderType.RouteMobile:
-                    builder.UseRouteMobile(name, config => BindProviderConfiguration(providerSection, config));
-                    break;
-                case SmsProviderType.Didww:
-                    builder.UseDidww(name, config => BindProviderConfiguration(providerSection, config));
-                    break;
-                case SmsProviderType.Semaphore:
-                    builder.UseSemaphore(name, config => BindProviderConfiguration(providerSection, config));
-                    break;
-                case SmsProviderType.SmsPortal:
-                    builder.UseSmsPortal(name, config => BindProviderConfiguration(providerSection, config));
-                    break;
-                case SmsProviderType.Gupshup:
-                    builder.UseGupshup(name, config => BindProviderConfiguration(providerSection, config));
-                    break;
-                case SmsProviderType.Bandwidth:
-                    builder.UseBandwidth(name, config => BindProviderConfiguration(providerSection, config));
-                    break;
-                case SmsProviderType.MNotify:
-                    builder.UseMNotify(name, config => BindProviderConfiguration(providerSection, config));
-                    break;
-                case SmsProviderType.WigalFrog:
-                    builder.UseWigalFrog(name, config => BindProviderConfiguration(providerSection, config));
-                    break;
-                case SmsProviderType.Textbelt:
-                    builder.UseTextbelt(name, config => BindProviderConfiguration(providerSection, config));
-                    break;
-                case SmsProviderType.Beem:
-                    builder.UseBeem(name, config => BindProviderConfiguration(providerSection, config));
-                    break;
-                case SmsProviderType.Termii:
-                    builder.UseTermii(name, config => BindProviderConfiguration(providerSection, config));
-                    break;
-                case SmsProviderType.Unifonic:
-                    builder.UseUnifonic(name, config => BindProviderConfiguration(providerSection, config));
-                    break;
-                case SmsProviderType.Sinch:
-                    builder.UseSinch(name, config => BindProviderConfiguration(providerSection, config));
-                    break;
-                case SmsProviderType.Plivo:
-                    builder.UsePlivo(name, config => BindProviderConfiguration(providerSection, config));
-                    break;
-                case SmsProviderType.Telnyx:
-                    builder.UseTelnyx(name, config => BindProviderConfiguration(providerSection, config));
-                    break;
-                case SmsProviderType.SmartSms:
-                    builder.UseSmartSms(name, config => BindProviderConfiguration(providerSection, config));
-                    break;
-                case SmsProviderType.AfricasTalking:
-                    builder.UseAfricasTalking(name, config => BindProviderConfiguration(providerSection, config));
-                    break;
-                default:
-                    throw new SmsBridgeException(
-                        $"SMS provider '{name}' uses unsupported Type '{providerType}'.");
-            }
-        });
+            throw new SmsBridgeException(
+                $"SMS provider '{name}' uses unsupported Type '{providerType}'.");
+        }
+
+        builder.RegisterConfiguredProvider(() => register(builder, name, providerSection));
     }
 
     private static void BindProviderConfiguration<TConfig>(

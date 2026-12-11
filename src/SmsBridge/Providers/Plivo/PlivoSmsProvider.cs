@@ -61,6 +61,9 @@ internal sealed class PlivoSmsProvider : ISmsProvider
                 mayHaveBeenAccepted: true);
         }
 
+        // Dispose the HTTP response explicitly to avoid socket/resource leaks on high send volume.
+        using var responseLifetime = response;
+
         var responseBody = await response.Content.ReadAsStringAsync(cancellationToken);
 
         if (response.IsSuccessStatusCode)
