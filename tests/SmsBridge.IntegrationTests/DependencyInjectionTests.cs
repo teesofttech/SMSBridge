@@ -72,6 +72,10 @@ public sealed class DependencyInjectionTests
     [InlineData(SmsProviderType.Semaphore, "ApiKey=key")]
     [InlineData(SmsProviderType.Semaphore, "ApiKey=key|SenderName=MyApp")]
     [InlineData(SmsProviderType.SmsPortal, "ClientId=client|ApiSecret=secret|From=MYAPP")]
+    [InlineData(SmsProviderType.Sendly, "ApiKey=pk.secret|SenderId=MyApp")]
+    [InlineData(SmsProviderType.Sendly, "ApiKey=pk.secret|SenderId=MyApp|Route=PROMOTIONAL")]
+    [InlineData(SmsProviderType.Telerivet, "ApiKey=key|ProjectId=PJ123")]
+    [InlineData(SmsProviderType.Telerivet, "ApiKey=key|ProjectId=PJ123|RouteId=RT456")]
     [InlineData(SmsProviderType.Gupshup, "UserId=2000123456|Password=secret|From=MYAPP")]
     [InlineData(SmsProviderType.Bandwidth, "AccountId=9900000|ClientId=client|ClientSecret=secret|ApplicationId=app|From=+15551113333")]
     [InlineData(SmsProviderType.MNotify, "ApiKey=key|Sender=MyApp")]
@@ -631,6 +635,140 @@ public sealed class DependencyInjectionTests
 
         var handler = provider.GetRequiredService<IHttpMessageHandlerFactory>()
             .CreateHandler(HttpClientNames.Semaphore);
+        while (handler is DelegatingHandler delegating)
+            handler = delegating.InnerHandler!;
+
+        handler.Should().BeOfType<HttpClientHandler>().Which.AllowAutoRedirect.Should().BeFalse();
+    }
+
+    [Fact]
+    public void ISmsClient_CanBeResolvedFromDI_WithSendly()
+    {
+        var services = new ServiceCollection();
+        services.AddLogging();
+
+        services.AddSmsBridge(opts =>
+            {
+                opts.DefaultProvider = "sendly";
+                opts.Providers["sendly"] = new SmsProviderOptions { Type = SmsProviderType.Sendly };
+            })
+            .UseSendly("sendly", o =>
+            {
+                o.ApiKey = "pk.secret";
+                o.SenderId = "MyApp";
+            });
+
+        var provider = services.BuildServiceProvider();
+
+        provider.GetService<ISmsClient>().Should().NotBeNull();
+        provider.GetServices<ISmsProvider>().Should().ContainSingle()
+            .Which.Type.Should().Be(SmsProviderType.Sendly);
+    }
+
+    [Theory]
+    [InlineData(null, "MyApp", "TRANSACTIONAL", "requires an API key.")]
+    [InlineData(" ", "MyApp", "TRANSACTIONAL", "requires an API key.")]
+    [InlineData("pk.secret", null, "TRANSACTIONAL", "requires a sender ID.")]
+    [InlineData("pk.secret", "MyApp", " ", "requires a route.")]
+    [InlineData("pk secret", "MyApp", "TRANSACTIONAL", "API key contains invalid characters.")]
+    [InlineData("pk.secret", "MyApp", "transactional", "route must use uppercase letters, such as TRANSACTIONAL.")]
+    public void UseSendly_WithInvalidSettings_ThrowsDescriptiveSmsBridgeException(
+        string? apiKey, string? senderId, string? route, string expected)
+    {
+        var builder = new ServiceCollection().AddSmsBridge(opts =>
+        {
+            opts.DefaultProvider = "sendly";
+            opts.Providers["sendly"] = new SmsProviderOptions { Type = SmsProviderType.Sendly };
+        });
+
+        var act = () => builder.UseSendly("sendly", o =>
+        {
+            o.ApiKey = apiKey;
+            o.SenderId = senderId;
+            o.Route = route;
+        });
+
+        act.Should().Throw<SmsBridgeException>().WithMessage($"Sendly provider 'sendly' {expected}");
+    }
+
+    [Fact]
+    public void ISmsClient_CanBeResolvedFromDI_WithTelerivet()
+    {
+        var services = new ServiceCollection();
+        services.AddLogging();
+
+        services.AddSmsBridge(opts =>
+            {
+                opts.DefaultProvider = "telerivet";
+                opts.Providers["telerivet"] = new SmsProviderOptions { Type = SmsProviderType.Telerivet };
+            })
+            .UseTelerivet("telerivet", o =>
+            {
+                o.ApiKey = "key";
+                o.ProjectId = "PJ123";
+                o.RouteId = "RT456";
+            });
+
+        var provider = services.BuildServiceProvider();
+
+        provider.GetService<ISmsClient>().Should().NotBeNull();
+        provider.GetServices<ISmsProvider>().Should().ContainSingle()
+            .Which.Type.Should().Be(SmsProviderType.Telerivet);
+    }
+
+    [Theory]
+    [InlineData(null, "PJ123", null, "requires an API key.")]
+    [InlineData("key", null, null, "requires a project ID.")]
+    [InlineData("key", " ", null, "requires a project ID.")]
+    [InlineData("key:extra", "PJ123", null, "API key contains invalid characters.")]
+    [InlineData("key", "PJ/../x", null, "project ID must contain only letters and digits.")]
+    [InlineData("key", "PJ123", "", "route ID must contain only letters and digits.")]
+    [InlineData("key", "PJ123", "RT 456", "route ID must contain only letters and digits.")]
+    public void UseTelerivet_WithInvalidSettings_ThrowsDescriptiveSmsBridgeException(
+        string? apiKey, string? projectId, string? routeId, string expected)
+    {
+        var builder = new ServiceCollection().AddSmsBridge(opts =>
+        {
+            opts.DefaultProvider = "telerivet";
+            opts.Providers["telerivet"] = new SmsProviderOptions { Type = SmsProviderType.Telerivet };
+        });
+
+        var act = () => builder.UseTelerivet("telerivet", o =>
+        {
+            o.ApiKey = apiKey;
+            o.ProjectId = projectId;
+            o.RouteId = routeId;
+        });
+
+        act.Should().Throw<SmsBridgeException>().WithMessage($"Telerivet provider 'telerivet' {expected}");
+    }
+
+    [Theory]
+    [InlineData(SmsProviderType.Sendly)]
+    [InlineData(SmsProviderType.Telerivet)]
+    public void SendlyAndTelerivet_ConfigureHttpClientWithoutAutomaticRedirects(SmsProviderType type)
+    {
+        var services = new ServiceCollection();
+        services.AddLogging();
+        var builder = services.AddSmsBridge(opts =>
+        {
+            opts.DefaultProvider = "primary";
+            opts.Providers["primary"] = new SmsProviderOptions { Type = type };
+        });
+        string clientName;
+        if (type == SmsProviderType.Sendly)
+        {
+            builder.UseSendly("primary", o => { o.ApiKey = "pk.secret"; o.SenderId = "MyApp"; });
+            clientName = HttpClientNames.Sendly;
+        }
+        else
+        {
+            builder.UseTelerivet("primary", o => { o.ApiKey = "key"; o.ProjectId = "PJ123"; });
+            clientName = HttpClientNames.Telerivet;
+        }
+        using var provider = services.BuildServiceProvider();
+
+        var handler = provider.GetRequiredService<IHttpMessageHandlerFactory>().CreateHandler(clientName);
         while (handler is DelegatingHandler delegating)
             handler = delegating.InnerHandler!;
 

@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Sendly (Nigeria) outbound SMS provider with Bearer API key authentication, per-send or caller-supplied `Idempotency-Key`, sender ID and route mapping, safe failure classification and fluent/configuration registration (#172).
+
+- Telerivet REST API outbound SMS provider with project and optional route configuration, Message Review (`pending_review`) handling, safe failure classification and fluent/configuration registration (#195).
+
 - SMSPortal REST v3 outbound SMS provider with per-send token authentication, sender overrides, optional customer correlation, safe failure classification and fluent/configuration registration (#45).
 
 - Gupshup Enterprise SMS outbound provider with form-body credentials, sender ID (mask), automatic Unicode message type, recipient-list rejection and fluent/configuration registration (#22).

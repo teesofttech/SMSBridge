@@ -387,6 +387,8 @@ See the [provider setup guide](https://teesofttech.github.io/SMSBridge/providers
 | Semaphore | Supported |
 | Gupshup (Enterprise SMS) | Supported |
 | SMSPortal (REST v3) | Unreleased |
+| Sendly | Unreleased |
+| Telerivet | Unreleased |
 
 ---
 

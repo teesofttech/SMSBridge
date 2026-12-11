@@ -82,6 +82,10 @@ public static class SmsBridgeServiceCollectionExtensions
                 builder.UseSemaphore(name, config => BindProviderConfiguration(section, config)),
             [SmsProviderType.SmsPortal] = static (builder, name, section) =>
                 builder.UseSmsPortal(name, config => BindProviderConfiguration(section, config)),
+            [SmsProviderType.Sendly] = static (builder, name, section) =>
+                builder.UseSendly(name, config => BindProviderConfiguration(section, config)),
+            [SmsProviderType.Telerivet] = static (builder, name, section) =>
+                builder.UseTelerivet(name, config => BindProviderConfiguration(section, config)),
             [SmsProviderType.Gupshup] = static (builder, name, section) =>
                 builder.UseGupshup(name, config => BindProviderConfiguration(section, config)),
             [SmsProviderType.Bandwidth] = static (builder, name, section) =>
