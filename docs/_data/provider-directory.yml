@@ -96,6 +96,9 @@ providers:
   - name: "Sinch"
     id: sinch
     availability: nuget
+  - name: "SMSPortal (REST v3)"
+    id: smsportal
+    availability: unreleased
   - name: "SmartSMSSolutions"
     id: smartsmssolutions
     availability: nuget

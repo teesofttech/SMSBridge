@@ -1462,3 +1462,56 @@ never include the provider's response text.
 
 The adapter uses mocked responses in tests for acceptance, provider errors
 and interrupted responses.
+
+## SMSPortal
+
+{% include provider-availability.html id="smsportal" %}
+
+```csharp
+.UseSmsPortal("smsportal", o =>
+{
+    o.ClientId = "your-client-id";
+    o.ApiSecret = "your-api-secret";
+    o.From = "MyApp";
+})
+```
+
+Configuration uses `Type = SmsPortal`, `ClientId`, `ApiSecret` and `From`.
+Enable the REST API channel for your account and create its credentials in the
+SMSPortal control panel. Load the secret from a secret store or
+`SmsBridge__Providers__smsportal__ApiSecret`; never commit credentials.
+
+The adapter obtains a token for each send with a Basic-authenticated
+`POST https://rest.smsportal.com/Authentication`, then uses the returned
+`schema` and `token` in the Authorization header of `POST /v3/BulkMessages`.
+Tokens are not cached and submissions are never automatically replayed.
+Redirects are disabled and logged headers are redacted for both requests.
+
+Each request contains one message. Supply an international recipient, such as
+`+27820000000`; the leading `+` is removed on the wire. Recipient lists are
+rejected. `From` supplies `sendOptions.senderId`, with `SmsMessage.From` taking
+precedence. Sender IDs have a maximum of 11 characters and actual availability
+depends on the destination network. Optional `SmsMessage.Metadata["customerId"]`
+is forwarded as the message's `customerId` (maximum 100 characters). Message
+content is sent as JSON, including Unicode. This adapter implements immediate
+outbound SMS; scheduling, bulk sends and delivery webhooks are outside its scope.
+
+Acceptance requires `statusCode = 0`, no send-wide errors or message faults,
+exactly one enqueued message and a positive `sendResponse.eventId`. That event
+ID is returned as `ProviderMessageId`; acceptance does not confirm delivery.
+Errors and faults produce failures, with generic error text to keep provider
+responses (which can contain message content) out of application logs.
+
+Authentication failures occur before submission, so transient authentication
+failures can safely fail over. Submission HTTP 408, 5xx, transport failures,
+timeouts and malformed acknowledgements may have been accepted and suppress
+failover. HTTP 429 is transient; other 4xx responses are permanent. A documented
+`InternalServerError` in a send-wide error is transient and ambiguous.
+
+Official references: [REST overview](https://docs.smsportal.com/docs/rest) ·
+[Token authentication](https://docs.smsportal.com/reference/post_authentication) ·
+[REST v3 sending](https://docs.smsportal.com/reference/bulkmessages_postv3) ·
+[Error codes](https://docs.smsportal.com/docs/rest-error-codes).
+See the [contract verification notes](smsportal-contract-verification.html) for
+implementation decisions and test coverage. Tests use mocked responses; no live
+SMSPortal send has been performed.

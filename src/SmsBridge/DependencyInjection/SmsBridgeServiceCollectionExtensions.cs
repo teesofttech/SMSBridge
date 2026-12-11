@@ -185,6 +185,9 @@ public static class SmsBridgeServiceCollectionExtensions
                 case SmsProviderType.Semaphore:
                     builder.UseSemaphore(name, config => BindProviderConfiguration(providerSection, config));
                     break;
+                case SmsProviderType.SmsPortal:
+                    builder.UseSmsPortal(name, config => BindProviderConfiguration(providerSection, config));
+                    break;
                 case SmsProviderType.Gupshup:
                     builder.UseGupshup(name, config => BindProviderConfiguration(providerSection, config));
                     break;

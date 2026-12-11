@@ -71,6 +71,7 @@ public sealed class DependencyInjectionTests
     [InlineData(SmsProviderType.Didww, "Username=user|Password=secret|From=12025550100")]
     [InlineData(SmsProviderType.Semaphore, "ApiKey=key")]
     [InlineData(SmsProviderType.Semaphore, "ApiKey=key|SenderName=MyApp")]
+    [InlineData(SmsProviderType.SmsPortal, "ClientId=client|ApiSecret=secret|From=MYAPP")]
     [InlineData(SmsProviderType.Gupshup, "UserId=2000123456|Password=secret|From=MYAPP")]
     [InlineData(SmsProviderType.Bandwidth, "AccountId=9900000|ClientId=client|ClientSecret=secret|ApplicationId=app|From=+15551113333")]
     [InlineData(SmsProviderType.MNotify, "ApiKey=key|Sender=MyApp")]
@@ -708,6 +709,84 @@ public sealed class DependencyInjectionTests
 
         var handler = provider.GetRequiredService<IHttpMessageHandlerFactory>()
             .CreateHandler(HttpClientNames.Gupshup);
+        while (handler is DelegatingHandler delegating)
+            handler = delegating.InnerHandler!;
+
+        handler.Should().BeOfType<HttpClientHandler>().Which.AllowAutoRedirect.Should().BeFalse();
+    }
+
+    [Fact]
+    public void ISmsClient_CanBeResolvedFromDI_WithSmsPortal()
+    {
+        var services = new ServiceCollection();
+        services.AddLogging();
+
+        services.AddSmsBridge(opts =>
+            {
+                opts.DefaultProvider = "smsportal";
+                opts.Providers["smsportal"] = new SmsProviderOptions { Type = SmsProviderType.SmsPortal };
+            })
+            .UseSmsPortal("smsportal", o =>
+            {
+                o.ClientId = "2000123456";
+                o.ApiSecret = "secret";
+                o.From = "MYAPP";
+            });
+
+        var provider = services.BuildServiceProvider();
+
+        provider.GetService<ISmsClient>().Should().NotBeNull();
+        provider.GetServices<ISmsProvider>().Should().ContainSingle()
+            .Which.Type.Should().Be(SmsProviderType.SmsPortal);
+    }
+
+    [Theory]
+    [InlineData(null, "secret", "MYAPP", "a client ID.")]
+    [InlineData(" ", "secret", "MYAPP", "a client ID.")]
+    [InlineData("2000123456", null, "MYAPP", "an API secret.")]
+    [InlineData("2000123456", "", "MYAPP", "an API secret.")]
+    [InlineData("2000123456", "secret", null, "a sender ID.")]
+    [InlineData("2000123456", "secret", "  ", "a sender ID.")]
+    public void UseSmsPortal_WithInvalidSettings_ThrowsDescriptiveSmsBridgeException(
+        string? clientId, string? apiSecret, string? from, string expected)
+    {
+        var builder = new ServiceCollection().AddSmsBridge(opts =>
+        {
+            opts.DefaultProvider = "smsportal";
+            opts.Providers["smsportal"] = new SmsProviderOptions { Type = SmsProviderType.SmsPortal };
+        });
+
+        var act = () => builder.UseSmsPortal("smsportal", o =>
+        {
+            o.ClientId = clientId;
+            o.ApiSecret = apiSecret;
+            o.From = from;
+        });
+
+        act.Should().Throw<SmsBridgeException>()
+            .WithMessage($"SMSPortal provider 'smsportal' requires {expected}");
+    }
+
+    [Fact]
+    public void UseSmsPortal_ConfiguresHttpClientWithoutAutomaticRedirects()
+    {
+        var services = new ServiceCollection();
+        services.AddLogging();
+        services.AddSmsBridge(opts =>
+            {
+                opts.DefaultProvider = "smsportal";
+                opts.Providers["smsportal"] = new SmsProviderOptions { Type = SmsProviderType.SmsPortal };
+            })
+            .UseSmsPortal("smsportal", o =>
+            {
+                o.ClientId = "2000123456";
+                o.ApiSecret = "secret";
+                o.From = "MYAPP";
+            });
+        using var provider = services.BuildServiceProvider();
+
+        var handler = provider.GetRequiredService<IHttpMessageHandlerFactory>()
+            .CreateHandler(HttpClientNames.SmsPortal);
         while (handler is DelegatingHandler delegating)
             handler = delegating.InnerHandler!;
 

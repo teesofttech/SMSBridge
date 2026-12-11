@@ -37,3 +37,6 @@ layout: default
     <p>Try simulated sends, compare gateway responses and copy a C# example.</p>
   </a>
 </section>
+
+SMSPortal REST v3 is available in source and is unreleased. See its
+[setup and scope](providers.html#smsportal).
