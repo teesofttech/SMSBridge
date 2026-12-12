@@ -23,23 +23,30 @@ public sealed class GatewayApiProviderTests
     public async Task Send_UsesCurrentSingleMessageApi(string baseUrl, string? from, string sender)
     {
         using var handler = new MockHttpMessageHandler();
+        string? scheme = null, token = null, accept = null, mediaType = null, body = null;
         handler.Expect(HttpMethod.Post, baseUrl + "/mobile/single").Respond(async request =>
         {
-            request.Headers.Authorization!.Scheme.Should().Be("Token");
-            request.Headers.Authorization.Parameter.Should().Be("fixture-token");
-            request.Headers.Accept.ToString().Should().Be("application/json");
-            request.Content!.Headers.ContentType!.MediaType.Should().Be("application/json");
-            using var json = JsonDocument.Parse(await request.Content.ReadAsStringAsync());
-            var root = json.RootElement;
-            root.EnumerateObject().Count().Should().Be(3);
-            root.GetProperty("sender").GetString().Should().Be(sender);
-            root.GetProperty("message").GetString().Should().Be("Hello & Καλημέρα 🌍");
-            root.GetProperty("recipient").GetInt64().Should().Be(4512345678);
+            scheme = request.Headers.Authorization?.Scheme;
+            token = request.Headers.Authorization?.Parameter;
+            accept = request.Headers.Accept.ToString();
+            mediaType = request.Content?.Headers.ContentType?.MediaType;
+            body = request.Content is null ? null : await request.Content.ReadAsStringAsync();
             return new HttpResponseMessage(HttpStatusCode.Accepted)
             { Content = new StringContent(GatewayApiResponseMapperTests.Accepted) };
         });
         var result = await Create(handler, baseUrl).SendAsync(new SmsMessage
         { To = "+4512345678", Body = "Hello & Καλημέρα 🌍", From = from });
+        scheme.Should().Be("Token");
+        token.Should().Be("fixture-token");
+        accept.Should().Be("application/json");
+        mediaType.Should().Be("application/json");
+        body.Should().NotBeNull();
+        using var json = JsonDocument.Parse(body!);
+        var root = json.RootElement;
+        root.EnumerateObject().Count().Should().Be(3);
+        root.GetProperty("sender").GetString().Should().Be(sender);
+        root.GetProperty("message").GetString().Should().Be("Hello & Καλημέρα 🌍");
+        root.GetProperty("recipient").GetInt64().Should().Be(4512345678);
         result.Success.Should().BeTrue();
         handler.VerifyNoOutstandingExpectation();
     }
@@ -145,12 +152,10 @@ public sealed class GatewayApiProviderTests
     public async Task Send_OptionalReferenceSupportsWebhookCorrelation()
     {
         using var handler = new MockHttpMessageHandler();
-        string? capturedReference = null;
+        string? capturedBody = null;
         handler.Expect(HttpMethod.Post, "https://messaging.gatewayapi.com/mobile/single").Respond(async request =>
         {
-            using var json = JsonDocument.Parse(await request.Content!.ReadAsStringAsync());
-            if (json.RootElement.TryGetProperty("reference", out var reference))
-                capturedReference = reference.GetString();
+            capturedBody = request.Content is null ? null : await request.Content.ReadAsStringAsync();
             return new HttpResponseMessage(HttpStatusCode.Accepted)
             { Content = new StringContent(GatewayApiResponseMapperTests.Accepted.Replace("null", "\"order-123\"", StringComparison.Ordinal)) };
         });
@@ -160,7 +165,9 @@ public sealed class GatewayApiProviderTests
             Metadata = new Dictionary<string, string> { ["GatewayApi.Reference"] = "order-123" }
         });
         result.Success.Should().BeTrue();
-        capturedReference.Should().Be("order-123");
+        capturedBody.Should().NotBeNull();
+        using var json = JsonDocument.Parse(capturedBody!);
+        json.RootElement.GetProperty("reference").GetString().Should().Be("order-123");
         handler.VerifyNoOutstandingExpectation();
     }
 
