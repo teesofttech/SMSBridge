@@ -57,5 +57,6 @@ internal static class HttpClientNames
     public const string MultiTexter = "SmsBridge.MultiTexter";
     public const string TheSmsWorks = "SmsBridge.TheSmsWorks";
     public const string FireText = "SmsBridge.FireText";
+    public const string SignalWire = "SmsBridge.SignalWire";
     public const string BandwidthOAuth = "SmsBridge.Bandwidth.OAuth";
 }

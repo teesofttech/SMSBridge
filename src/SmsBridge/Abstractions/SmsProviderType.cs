@@ -57,5 +57,6 @@ public enum SmsProviderType
     BulkSmsNigeria = 52,
     MultiTexter = 53,
     TheSmsWorks = 54,
-    FireText = 55
+    FireText = 55,
+    SignalWire = 56
 }
