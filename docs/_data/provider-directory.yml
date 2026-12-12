@@ -15,6 +15,9 @@ providers:
   - name: "BulkSMS.com"
     id: bulksms
     availability: nuget
+  - name: "BulkSMSNigeria"
+    id: bulksmsnigeria
+    availability: unreleased
   - name: "Bandwidth"
     id: bandwidth
     availability: nuget
@@ -78,6 +81,9 @@ providers:
   - name: "MessageBird"
     id: messagebird
     availability: nuget
+  - name: "MultiTexter"
+    id: multitexter
+    availability: unreleased
   - name: "MSG91 (template SMS)"
     id: msg91
     availability: nuget
@@ -132,6 +138,9 @@ providers:
   - name: "Textmagic"
     id: textmagic
     availability: nuget
+  - name: "The SMS Works"
+    id: thesmsworks
+    availability: unreleased
   - name: "Twilio"
     id: twilio
     availability: nuget

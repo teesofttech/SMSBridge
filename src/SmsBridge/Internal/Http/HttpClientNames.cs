@@ -53,5 +53,8 @@ internal static class HttpClientNames
     public const string Hubtel = "SmsBridge.Hubtel";
     public const string GatewayApi = "SmsBridge.GatewayApi";
     public const string FortySixElks = "SmsBridge.FortySixElks";
+    public const string BulkSmsNigeria = "SmsBridge.BulkSmsNigeria";
+    public const string MultiTexter = "SmsBridge.MultiTexter";
+    public const string TheSmsWorks = "SmsBridge.TheSmsWorks";
     public const string BandwidthOAuth = "SmsBridge.Bandwidth.OAuth";
 }
