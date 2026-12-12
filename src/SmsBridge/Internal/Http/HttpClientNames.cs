@@ -59,5 +59,6 @@ internal static class HttpClientNames
     public const string FireText = "SmsBridge.FireText";
     public const string SignalWire = "SmsBridge.SignalWire";
     public const string Telesign = "SmsBridge.Telesign";
+    public const string Sendchamp = "SmsBridge.Sendchamp";
     public const string BandwidthOAuth = "SmsBridge.Bandwidth.OAuth";
 }

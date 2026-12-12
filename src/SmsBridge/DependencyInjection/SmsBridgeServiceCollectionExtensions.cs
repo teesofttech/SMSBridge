@@ -108,6 +108,8 @@ public static class SmsBridgeServiceCollectionExtensions
                 builder.UseSignalWire(name, config => BindProviderConfiguration(section, config)),
             [SmsProviderType.Telesign] = static (builder, name, section) =>
                 builder.UseTelesign(name, config => BindProviderConfiguration(section, config)),
+            [SmsProviderType.Sendchamp] = static (builder, name, section) =>
+                builder.UseSendchamp(name, config => BindProviderConfiguration(section, config)),
             [SmsProviderType.MNotify] = static (builder, name, section) =>
                 builder.UseMNotify(name, config => BindProviderConfiguration(section, config)),
             [SmsProviderType.WigalFrog] = static (builder, name, section) =>
