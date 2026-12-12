@@ -1926,3 +1926,153 @@ messages are never copied into results. Batch, scheduling and OTP endpoints are 
 See the [developer zone](https://thesmsworks.co.uk/developers),
 [API reference](https://api.thesmsworks.co.uk/docs/api-reference.html) and the
 [contract verification notes](thesmsworks-contract-verification.html). No live sends were performed.
+
+## FireText
+
+{% include provider-availability.html id="firetext" %}
+
+```csharp
+.UseFireText("firetext", o =>
+{
+    o.ApiKey = configuration["FireText:ApiKey"];
+    o.From = "SMSBridge";
+})
+```
+
+Configuration uses `Type = FireText` with `ApiKey` and `From`. Generate the key under
+Settings > API in your FireText account and keep it in a secret store or
+`SmsBridge__Providers__firetext__ApiKey`.
+
+The adapter sends one form-encoded `POST https://www.firetext.co.uk/api/sendsms` with
+`apiKey`, `to`, `from`, `message` and `unicode=2` (FireText's documented auto-detect, so
+non-GSM text is sent as Unicode only when needed). POST keeps the key and message out of
+the URL, and redirects are disabled. `SmsMessage.To` must be international, such as
+`+447700900123`; the `+` is removed as the docs require and national `07…` numbers and
+lists are rejected before sending. `From` (or `SmsMessage.From`) must be 3–11 letters or
+digits. Messages are limited to the documented 612 characters.
+
+FireText replies in plain text as `<status>:<credits> <description>`, for example
+`0:1 SMS successfully queued`, and returns the message identifier in the `X-Message`
+response header. Status `0` returns `SmsDeliveryStatus.Accepted` with that identifier.
+Documented statuses `1`–`12` (for example `1` authentication, `2` destination, `3` sender,
+`7` insufficient credit) are permanent failures whose `ErrorCode` is the status number.
+FireText does not document HTTP error statuses, rate limits or duplicate protection, so
+HTTP 408/429/5xx, timeouts, ambiguous transport errors and unrecognised replies are reported
+as possibly accepted and suppress failover. Provider text is never copied into results.
+
+See the [API documentation](https://www.firetext.co.uk/docs#sendingsms) and the
+[contract verification notes](firetext-contract-verification.html). No live sends were performed.
+
+## SignalWire
+
+{% include provider-availability.html id="signalwire" %}
+
+```csharp
+.UseSignalWire("signalwire", o =>
+{
+    o.SpaceName = "acme";                 // https://acme.signalwire.com
+    o.ProjectId = configuration["SignalWire:ProjectId"];
+    o.ApiToken = configuration["SignalWire:ApiToken"];
+    o.From = "+15551234567";              // a purchased SignalWire number
+    // o.StatusCallbackUrl = "https://example.com/webhooks/signalwire";
+})
+```
+
+Configuration uses `Type = SignalWire` with `SpaceName`, `ProjectId`, `ApiToken`, `From`
+and optional `StatusCallbackUrl`. `SpaceName` is only the subdomain before
+`.signalwire.com`. The API token needs the Messaging scope.
+
+The adapter uses the Compatibility (LaML) API: one form-encoded
+`POST https://{space}.signalwire.com/api/laml/2010-04-01/Accounts/{ProjectId}/Messages`
+with `To`, `From` and `Body` (plus `StatusCallback` when set), authenticated with HTTP Basic
+`ProjectId:ApiToken`. `To` and `From` must be E.164. Headers are redacted in factory logs
+and redirects are disabled.
+
+A created message (documented as HTTP 201) with a `sid` returns success: `queued` maps to
+`Queued`, `initiated` to `Accepted`, `sending`/`sent` to `Sent` and `delivered` to
+`Delivered`. `failed` and `undelivered` are permanent failures that keep the `sid` and use
+`error_code` when present. 400/422 bodies contribute their numeric `code` (for example
+`21211` invalid To, `21210` From not a purchased number, `21606` To not a mobile number) as
+`ErrorCode`; other 3xx/4xx, including the plain-text `Unauthorized` 401, are permanent.
+Code `20429` (throughput exceeded) is transient. HTTP 408/429/5xx, timeouts, ambiguous
+transport errors and unexpected acknowledgements are reported as possibly accepted and
+suppress failover, because no idempotency is documented. Free-trial projects can only send
+to verified numbers.
+
+See [Create a Message](https://signalwire.com/docs/compatibility-api/rest/messages/create-message),
+[error codes](https://signalwire.com/docs/compatibility-api/rest/error-codes) and the
+[contract verification notes](signalwire-contract-verification.html). No live sends were performed.
+
+## Telesign
+
+{% include provider-availability.html id="telesign" %}
+
+```csharp
+.UseTelesign("telesign", o =>
+{
+    o.CustomerId = configuration["Telesign:CustomerId"];
+    o.ApiKey = configuration["Telesign:ApiKey"];
+    o.MessageType = "ARN"; // ARN (default), OTP or MKT
+})
+```
+
+Configuration uses `Type = Telesign` with `CustomerId`, `ApiKey` and optional `MessageType`.
+
+The adapter sends one form-encoded `POST https://rest-ww.telesign.com/v1/messaging` with
+`phone_number`, `message` and `message_type`, using Telesign's documented Basic
+authentication (base64 of `CustomerID:APIKey`). Telesign also documents HMAC Digest
+signing; it is not used because the published string-to-sign template and worked example
+disagree. `SmsMessage.To` must be international; the `+` is removed. Messages are limited
+to the documented 1,600 characters. `SmsMessage.From` is ignored: custom sender IDs must be
+enabled by Telesign Support.
+
+Telesign asks clients to code against `status.code`. `290` (message in progress) returns
+`Accepted` with the `reference_id`; `292`, `203` and `200` map to `Queued`, `Sent` and
+`Delivered`. Final transaction failures (for example `211`, `220`, `237`, `502`–`521`) are
+failures that keep the reference, with `210`, `503` and `505` marked transient. Documented
+400/401/429 codes (`11xxx` invalid parameter, `12xxx` missing parameter, `10xxx`
+authentication or limits) become `ErrorCode` and are permanent, except `10019` (rate limit),
+which is transient and allows failover. `10000` (system unavailable), HTTP 408/429/5xx,
+timeouts, ambiguous transport errors and unexpected replies are reported as possibly
+accepted and suppress failover. Error bodies echo a `reference_id`, so it is not treated as
+acceptance. Headers are redacted and redirects are disabled.
+
+See [Send an SMS](https://developer.telesign.com/enterprise/reference/sendsms),
+[authentication](https://developer.telesign.com/enterprise/docs/authentication) and the
+[contract verification notes](telesign-contract-verification.html). No live sends were performed.
+
+## Sendchamp
+
+{% include provider-availability.html id="sendchamp" %}
+
+```csharp
+.UseSendchamp("sendchamp", o =>
+{
+    o.ApiKey = configuration["Sendchamp:ApiKey"];
+    o.Sender = "Sendchamp";   // an approved sender ID, or "Sendchamp"
+    o.Route = "non_dnd";      // dnd, non_dnd (default) or international
+})
+```
+
+Configuration uses `Type = Sendchamp` with `ApiKey`, `Sender` and optional `Route`. Copy
+the Public/Access key from Account Settings > API Keys & Webhooks; do not include the
+`Bearer` prefix.
+
+The adapter sends one JSON `POST https://api.sendchamp.com/api/v1/sms/send` with
+`Authorization: Bearer {ApiKey}` and `to` (an array holding the single recipient),
+`message`, `sender_name` and the required `route`. `SmsMessage.To` must be international,
+such as `+2348012345678`; the `+` is removed and lists are rejected. `SmsMessage.From`
+overrides `Sender`. No sandbox host is documented.
+
+`status: "success"` with a `data.id` returns success: the documented submission status
+`processing` (and `PENDING`) maps to `Accepted`, `SENT` to `Sent` and `DELIVERED` to
+`Delivered`. `FAILED`, `LOW FUNDS`, `REJECTED` and `EXPIRED` are permanent failures that keep
+the ID. HTTP 400, 401, 403 (including insufficient funds, whose documented body is not
+valid JSON), 404 and 405 are permanent; HTTP 429 is documented as a rate-limit refusal, so it
+is transient and allows failover. HTTP 408/5xx, timeouts, ambiguous transport errors and
+unexpected acknowledgements are reported as possibly accepted and suppress failover.
+Headers are redacted and redirects are disabled.
+
+See [Send SMS](https://sendchamp.readme.io/reference/send-sms-api),
+[error codes](https://sendchamp.readme.io/reference/error-codes-1) and the
+[contract verification notes](sendchamp-contract-verification.html). No live sends were performed.

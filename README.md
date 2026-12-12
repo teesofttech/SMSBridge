@@ -395,6 +395,10 @@ See the [provider setup guide](https://teesofttech.github.io/SMSBridge/providers
 | BulkSMSNigeria | Unreleased |
 | MultiTexter | Unreleased |
 | The SMS Works | Unreleased |
+| FireText | Unreleased |
+| SignalWire | Unreleased |
+| Telesign | Unreleased |
+| Sendchamp | Unreleased |
 
 ---
 

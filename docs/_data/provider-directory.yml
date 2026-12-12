@@ -51,6 +51,9 @@ providers:
   - name: "Exotel"
     id: exotel
     availability: nuget
+  - name: "FireText"
+    id: firetext
+    availability: unreleased
   - name: "GatewayAPI (Mobile Messaging SMS/RCS)"
     id: gatewayapi
     availability: unreleased
@@ -102,6 +105,9 @@ providers:
   - name: "Semaphore"
     id: semaphore
     availability: nuget
+  - name: "Sendchamp"
+    id: sendchamp
+    availability: unreleased
   - name: "Sendexa"
     id: sendexa
     availability: nuget
@@ -111,6 +117,9 @@ providers:
   - name: "seven.io"
     id: sevenio
     availability: nuget
+  - name: "SignalWire"
+    id: signalwire
+    availability: unreleased
   - name: "Sinch"
     id: sinch
     availability: nuget
@@ -125,6 +134,9 @@ providers:
     availability: nuget
   - name: "Telerivet"
     id: telerivet
+    availability: unreleased
+  - name: "Telesign"
+    id: telesign
     availability: unreleased
   - name: "Telnyx"
     id: telnyx
