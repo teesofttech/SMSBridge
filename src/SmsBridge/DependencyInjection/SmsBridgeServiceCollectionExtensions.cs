@@ -106,6 +106,8 @@ public static class SmsBridgeServiceCollectionExtensions
                 builder.UseFireText(name, config => BindProviderConfiguration(section, config)),
             [SmsProviderType.SignalWire] = static (builder, name, section) =>
                 builder.UseSignalWire(name, config => BindProviderConfiguration(section, config)),
+            [SmsProviderType.Telesign] = static (builder, name, section) =>
+                builder.UseTelesign(name, config => BindProviderConfiguration(section, config)),
             [SmsProviderType.MNotify] = static (builder, name, section) =>
                 builder.UseMNotify(name, config => BindProviderConfiguration(section, config)),
             [SmsProviderType.WigalFrog] = static (builder, name, section) =>

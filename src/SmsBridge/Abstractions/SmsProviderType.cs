@@ -58,5 +58,6 @@ public enum SmsProviderType
     MultiTexter = 53,
     TheSmsWorks = 54,
     FireText = 55,
-    SignalWire = 56
+    SignalWire = 56,
+    Telesign = 57
 }

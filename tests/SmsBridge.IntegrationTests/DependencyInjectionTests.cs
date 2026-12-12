@@ -89,6 +89,7 @@ public sealed class DependencyInjectionTests
     [InlineData(SmsProviderType.TheSmsWorks, "JwtToken=JWT fixture|Sender=SMSBridge")]
     [InlineData(SmsProviderType.FireText, "ApiKey=key|From=SMSBridge")]
     [InlineData(SmsProviderType.SignalWire, "SpaceName=acme|ProjectId=project-id|ApiToken=token|From=+15551234567")]
+    [InlineData(SmsProviderType.Telesign, "CustomerId=customer|ApiKey=key")]
     [InlineData(SmsProviderType.MNotify, "ApiKey=key|Sender=MyApp")]
     [InlineData(SmsProviderType.WigalFrog, "ApiKey=key|Username=user|SenderId=MyApp")]
     [InlineData(SmsProviderType.Textbelt, "ApiKey=key")]
