@@ -81,6 +81,8 @@ public sealed class DependencyInjectionTests
     [InlineData(SmsProviderType.Hubtel, "ClientId=id|ClientSecret=secret|From=MyApp")]
     [InlineData(SmsProviderType.GatewayApi, "ApiToken=fixture|From=MyApp")]
     [InlineData(SmsProviderType.GatewayApi, "ApiToken=fixture|From=MyApp|BaseUrl=https://messaging.gatewayapi.eu")]
+    [InlineData(SmsProviderType.FortySixElks, "ApiUsername=u0123|ApiPassword=secret|From=MyApp")]
+    [InlineData(SmsProviderType.FortySixElks, "ApiUsername=u0123|ApiPassword=secret|From=+46700000000|CallbackUrl=https://example.com/elks")]
     [InlineData(SmsProviderType.MNotify, "ApiKey=key|Sender=MyApp")]
     [InlineData(SmsProviderType.WigalFrog, "ApiKey=key|Username=user|SenderId=MyApp")]
     [InlineData(SmsProviderType.Textbelt, "ApiKey=key")]

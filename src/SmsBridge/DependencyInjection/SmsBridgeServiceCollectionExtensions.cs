@@ -94,6 +94,8 @@ public static class SmsBridgeServiceCollectionExtensions
                 builder.UseHubtel(name, config => BindProviderConfiguration(section, config)),
             [SmsProviderType.GatewayApi] = static (builder, name, section) =>
                 builder.UseGatewayApi(name, config => BindProviderConfiguration(section, config)),
+            [SmsProviderType.FortySixElks] = static (builder, name, section) =>
+                builder.UseFortySixElks(name, config => BindProviderConfiguration(section, config)),
             [SmsProviderType.MNotify] = static (builder, name, section) =>
                 builder.UseMNotify(name, config => BindProviderConfiguration(section, config)),
             [SmsProviderType.WigalFrog] = static (builder, name, section) =>

@@ -52,5 +52,6 @@ public enum SmsProviderType
     Sendly = 47,
     Telerivet = 48,
     Hubtel = 49,
-    GatewayApi = 50
+    GatewayApi = 50,
+    FortySixElks = 51
 }
