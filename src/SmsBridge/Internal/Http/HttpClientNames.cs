@@ -51,5 +51,6 @@ internal static class HttpClientNames
     public const string Gupshup = "SmsBridge.Gupshup";
     public const string Bandwidth = "SmsBridge.Bandwidth";
     public const string Hubtel = "SmsBridge.Hubtel";
+    public const string GatewayApi = "SmsBridge.GatewayApi";
     public const string BandwidthOAuth = "SmsBridge.Bandwidth.OAuth";
 }

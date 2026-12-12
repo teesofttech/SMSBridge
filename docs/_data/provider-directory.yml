@@ -45,6 +45,9 @@ providers:
   - name: "Exotel"
     id: exotel
     availability: nuget
+  - name: "GatewayAPI (Mobile Messaging SMS/RCS)"
+    id: gatewayapi
+    availability: unreleased
   - name: "Gupshup"
     id: gupshup
     availability: nuget
