@@ -41,5 +41,5 @@ layout: default
 SMSPortal REST v3 is available in source and is unreleased. See its
 [setup and scope](providers.html#smsportal).
 
-Sendly and Telerivet are also available in source and are unreleased. See the
-[Sendly](providers.html#sendly) and [Telerivet](providers.html#telerivet) setup notes.
+Sendly, Telerivet and Hubtel are also available in source and are unreleased. See the
+[Sendly](providers.html#sendly), [Telerivet](providers.html#telerivet) and [Hubtel](providers.html#hubtel) setup notes.

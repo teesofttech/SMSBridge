@@ -389,6 +389,7 @@ See the [provider setup guide](https://teesofttech.github.io/SMSBridge/providers
 | SMSPortal (REST v3) | Unreleased |
 | Sendly | Unreleased |
 | Telerivet | Unreleased |
+| Hubtel (Quick Send SMS) | Unreleased |
 
 ---
 

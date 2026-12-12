@@ -24,7 +24,17 @@ internal static class JsonSmsSender
         {
             using var response = await client.SendAsync(request, cancellationToken);
             var status = (int)response.StatusCode;
-            var body = await response.Content.ReadAsStringAsync(cancellationToken);
+            string body;
+            try
+            {
+                body = await response.Content.ReadAsStringAsync(cancellationToken);
+            }
+            catch (InvalidOperationException error) when (error.InnerException is ArgumentException)
+            {
+                // An unsupported charset makes the body unreadable. Keep the HTTP status
+                // and let the adapter classify it just like a malformed JSON response.
+                body = string.Empty;
+            }
             var result = ReadResponse(body, status, mapResponse);
             if (result is not null)
                 return result;
