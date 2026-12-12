@@ -53,5 +53,6 @@ public enum SmsProviderType
     Telerivet = 48,
     Hubtel = 49,
     GatewayApi = 50,
-    FortySixElks = 51
+    FortySixElks = 51,
+    BulkSmsNigeria = 52
 }

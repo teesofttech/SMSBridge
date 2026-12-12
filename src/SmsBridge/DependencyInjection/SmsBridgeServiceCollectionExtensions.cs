@@ -96,6 +96,8 @@ public static class SmsBridgeServiceCollectionExtensions
                 builder.UseGatewayApi(name, config => BindProviderConfiguration(section, config)),
             [SmsProviderType.FortySixElks] = static (builder, name, section) =>
                 builder.UseFortySixElks(name, config => BindProviderConfiguration(section, config)),
+            [SmsProviderType.BulkSmsNigeria] = static (builder, name, section) =>
+                builder.UseBulkSmsNigeria(name, config => BindProviderConfiguration(section, config)),
             [SmsProviderType.MNotify] = static (builder, name, section) =>
                 builder.UseMNotify(name, config => BindProviderConfiguration(section, config)),
             [SmsProviderType.WigalFrog] = static (builder, name, section) =>

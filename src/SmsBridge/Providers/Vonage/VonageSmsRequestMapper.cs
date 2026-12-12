@@ -1,4 +1,5 @@
 using SmsBridge.Abstractions;
+using SmsBridge.Internal.Text;
 using SmsBridge.Options;
 
 namespace SmsBridge.Providers.Vonage;
@@ -17,19 +18,9 @@ internal static class VonageSmsRequestMapper
             ["api_secret"] = options.ApiSecret
         };
 
-        if (!IsGsm7(message.Body))
+        if (!Gsm7.IsEncodable(message.Body))
             fields["type"] = "unicode";
 
         return fields;
     }
-
-    private static bool IsGsm7(string value) =>
-        value.All(character =>
-            Gsm7BasicCharacters.Contains(character) ||
-            Gsm7ExtensionCharacters.Contains(character));
-
-    private const string Gsm7BasicCharacters =
-        "@£$¥èéùìòÇ\nØø\rÅåΔ_ΦΓΛΩΠΨΣΘΞ ÆæßÉ !\"#¤%&'()*+,-./0123456789:;<=>?¡ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÑÜ§¿abcdefghijklmnopqrstuvwxyzäöñüà";
-
-    private const string Gsm7ExtensionCharacters = "^{}\\[~]|€";
 }
