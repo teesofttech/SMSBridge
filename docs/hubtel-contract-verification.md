@@ -22,11 +22,13 @@ with its requested scope but has not been validated against a live account.
 The current business reference lists `sms.hubtel.com`. `BaseUrl` is configurable;
 users must confirm their account's assigned endpoint before sending.
 
-The endpoint-specific reference supplies a top-level `rate`, `messageId`, numeric
-`status`, `networkId`, `clientReference` and `statusDescription`. Its sample is
-used in HubtelResponseMapperTests. The older business guide instead shows a
-`batchId`/`data` envelope for GET; this adapter does not infer single-recipient
-success from that different shape. Such acknowledgements remain uncertain.
+The endpoint-specific reference and the business guide's “Simple SEND SMS GET”
+section supply a top-level `rate`, `messageId`, numeric `status`, `networkId`,
+`clientReference` and `statusDescription`. That sample is used in
+HubtelResponseMapperTests. The business guide's `batchId`/`data` envelope belongs
+to “Batch Simple Messaging”, which uses `POST /v1/messages/batch/simple/send`.
+This adapter does not infer single-recipient success from unsupported envelopes;
+such acknowledgements remain uncertain.
 
 The response-code table documents SMS `0` on HTTP 200/201 as accepted for onward
 delivery, and SMS `100`, `1` and `2` as rejections even on HTTP 201. Tests for
