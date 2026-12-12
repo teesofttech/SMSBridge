@@ -110,6 +110,7 @@ public sealed class MultiTexterProviderTests
     [InlineData("2348012345678,2348012345679", "Hi", null, "invalid_recipient")]
     [InlineData("+234 801 234 5678", "Hi", null, "invalid_recipient")]
     [InlineData(Recipient, "Hi", "TwelveChars1", "invalid_sender")]
+    [InlineData(Recipient, "Hi", " MyApp", "invalid_sender")]
     [InlineData(Recipient, " ", null, "invalid_message")]
     public async Task Send_InvalidInputDoesNotSend(string to, string body, string? from, string code)
     {
@@ -126,6 +127,7 @@ public sealed class MultiTexterProviderTests
     [InlineData(Email, " ", "SMSBridge")]
     [InlineData(Email, Password, null)]
     [InlineData(Email, Password, "TwelveChars1")]
+    [InlineData(Email, Password, "SMSBridge ")]
     public void Registration_RejectsInvalidSettings(string? email, string? password, string? sender)
     {
         var builder = new ServiceCollection().AddSmsBridge(o => o.DefaultProvider = "mt");

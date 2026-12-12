@@ -24,10 +24,11 @@ adapter removes `+` from E.164 input and rejects national numbers. Content is li
 `ai` are not exposed.
 
 Sends answer HTTP 201 when successful with "a message ID", but no response body is
-documented. The adapter therefore requires HTTP 201 and an opaque `messageid` (the field
+documented. The adapter therefore accepts any 2xx with an opaque `messageid` (the field
 name used in the message schema) or `messageId`. An optional `status` is mapped using the
-documented message statuses: SCHEDULED to Accepted, SENT to Sent, DELIVERED to Delivered,
-and REJECTED, EXPIRED or UNDELIVERABLE to permanent failures. Anything else is uncertain.
+documented message statuses: SENT to Sent, DELIVERED to Delivered, REJECTED, EXPIRED or
+UNDELIVERABLE to permanent failures, and SCHEDULED, unknown or missing values to Accepted.
+A 2xx without a usable message ID is uncertain.
 The mapper fixtures are synthetic.
 
 Errors are documented by HTTP status and numeric code: 400 (4001–4010, 4012), 401 (4011),

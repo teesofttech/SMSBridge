@@ -134,6 +134,7 @@ public sealed class BulkSmsNigeriaProviderTests
     [InlineData("+234 801 234 5678", "Hi", null, "invalid_recipient")]
     [InlineData("+23480123456789012", "Hi", null, "invalid_recipient")]
     [InlineData(Recipient, "Hi", "TwelveChars1", "invalid_sender")]
+    [InlineData(Recipient, "Hi", "MyApp ", "invalid_sender")]
     [InlineData(Recipient, " ", null, "invalid_message")]
     public async Task Send_InvalidInputDoesNotSend(string to, string body, string? from, string code)
     {
@@ -149,6 +150,7 @@ public sealed class BulkSmsNigeriaProviderTests
     [InlineData("token with space", "SMSBridge", null, null)]
     [InlineData(Token, null, null, null)]
     [InlineData(Token, "TwelveChars1", null, null)]
+    [InlineData(Token, " SMSBridge", null, null)]
     [InlineData(Token, "SMSBridge", "dual-backup", null)]
     [InlineData(Token, "SMSBridge", null, "http://example.com/cb")]
     [InlineData(Token, "SMSBridge", null, "/relative")]
@@ -163,7 +165,7 @@ public sealed class BulkSmsNigeriaProviderTests
 
     [Theory]
     [InlineData("direct-refund")] [InlineData("international")] [InlineData("corporate")]
-    [InlineData("direct-corporate")] [InlineData("otp")]
+    [InlineData("direct-corporate")] [InlineData("otp")] [InlineData("OTP")] [InlineData(" Direct-Refund ")]
     public void Registration_AcceptsDocumentedGateways(string gateway)
     {
         var builder = new ServiceCollection().AddSmsBridge(o => o.DefaultProvider = "bsng");

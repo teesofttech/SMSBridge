@@ -18,7 +18,7 @@ public static class BulkSmsNigeriaProviderBuilder
             throw new SmsBridgeException($"BulkSMSNigeria provider '{name}' requires ApiToken without the Bearer prefix or whitespace.");
         if (!BulkSmsNigeriaSmsRequestMapper.ValidSender(config.From))
             throw new SmsBridgeException($"BulkSMSNigeria provider '{name}' requires a sender ID of at most 11 characters.");
-        var gateway = string.IsNullOrWhiteSpace(config.Gateway) ? null : config.Gateway.Trim();
+        var gateway = string.IsNullOrWhiteSpace(config.Gateway) ? null : config.Gateway.Trim().ToLowerInvariant();
         if (gateway is not null && !BulkSmsNigeriaSmsRequestMapper.Gateways.Contains(gateway))
             throw new SmsBridgeException(
                 $"BulkSMSNigeria provider '{name}' requires Gateway to be direct-refund, international, corporate, direct-corporate or otp.");

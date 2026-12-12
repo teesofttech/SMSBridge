@@ -37,7 +37,6 @@ public sealed class BulkSmsNigeriaResponseMapperTests
     // Documented error envelopes: none send the message or charge the wallet.
     [Theory]
     [InlineData(422, "BSNG-2002")]
-    [InlineData(409, "BSNG-2012")]
     [InlineData(422, "BSNG-2013")]
     [InlineData(403, "BSNG-2011")]
     [InlineData(402, "BSNG-3000")]
@@ -54,6 +53,26 @@ public sealed class BulkSmsNigeriaResponseMapperTests
         result.IsTransientFailure.Should().BeFalse();
         result.MayHaveBeenAccepted.Should().BeFalse();
         result.ErrorMessage.Should().NotContain("private");
+    }
+
+    [Fact]
+    public void DuplicateRejection_IsPossiblyAcceptedSoFailoverCannotResend()
+    {
+        using var json = JsonDocument.Parse("""{"status":"error","code":"BSNG-2012","error":{"description":"Duplicate message"}}""");
+        var result = BulkSmsNigeriaSmsResponseMapper.Map("bsng", json.RootElement, 409);
+        result.Success.Should().BeFalse();
+        result.ErrorCode.Should().Be("BSNG-2012");
+        result.IsTransientFailure.Should().BeFalse();
+        result.MayHaveBeenAccepted.Should().BeTrue();
+    }
+
+    [Fact]
+    public void NestedErrorCode_IsUsedWhenTopLevelCodeIsNotAProviderCode()
+    {
+        using var json = JsonDocument.Parse("""{"status":"error","code":"422","error":{"code":"BSNG-2002"}}""");
+        var result = BulkSmsNigeriaSmsResponseMapper.Map("bsng", json.RootElement, 422);
+        result.ErrorCode.Should().Be("BSNG-2002");
+        result.MayHaveBeenAccepted.Should().BeFalse();
     }
 
     [Fact]

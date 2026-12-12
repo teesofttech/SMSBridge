@@ -18,7 +18,7 @@ internal static class MultiTexterSmsRequestMapper
     }
 
     internal static bool ValidSender(string? sender) =>
-        !string.IsNullOrWhiteSpace(sender) && sender.Length <= 11 && !sender.Any(char.IsControl);
+        !string.IsNullOrWhiteSpace(sender) && sender.Length <= 11 && sender == sender.Trim() && !sender.Any(char.IsControl);
 
     internal static HttpRequestMessage CreateRequest(SmsMessage message, MultiTexterOptions options, string sender, string recipient) =>
         JsonSmsSender.CreateRequest(Endpoint, new Dictionary<string, string>

@@ -1838,8 +1838,9 @@ in the URL and verify it in your handler; parsing callbacks remains an applicati
 present, `code: "BSNG-0000"` returns `SmsDeliveryStatus.Accepted`. A documented
 `status: "error"` envelope returns its `BSNG-xxxx` code as `ErrorCode`; BulkSMSNigeria
 states these neither send nor charge, so they are permanent, except rate limiting
-(`BSNG-4003` / HTTP 429), which is transient and allows failover. Duplicate submissions
-within a minute are rejected as `BSNG-2012`. Server errors (HTTP 5xx, `BSNG-4000/4001/5000/5001`),
+(`BSNG-4003` / HTTP 429), which is transient and allows failover. A duplicate rejection
+(`BSNG-2012`, identical text to the same recipient within a minute) means an earlier copy
+was sent, so it is reported as possibly accepted and suppresses failover. Server errors (HTTP 5xx, `BSNG-4000/4001/5000/5001`),
 HTTP 408, timeouts, ambiguous transport errors and unexpected acknowledgements are reported
 as possibly accepted and suppress failover. Provider messages are never copied into results.
 Cost, currency and route metadata are not surfaced because `SmsSendResult` has no metadata.
@@ -1911,8 +1912,8 @@ which must be 3–11 letters and digits (no spaces) or a numeric sender of up to
 Content is limited to 1,280 characters by the API (error 4002).
 
 Sends are documented to answer HTTP 201 with a message ID, but no response body is
-documented. The adapter accepts a `messageid` (or `messageId`) on HTTP 201: `SCHEDULED`
-or no status returns `Accepted`, `SENT` returns `Sent`, and `DELIVERED` returns `Delivered`.
+documented. The adapter accepts any 2xx with a `messageid` (or `messageId`): `SENT`
+returns `Sent`, `DELIVERED` returns `Delivered`, and any other or missing status returns `Accepted`.
 `REJECTED`, `EXPIRED` and `UNDELIVERABLE` are permanent failures that keep the ID.
 HTTP 3xx and 4xx are permanent rejections; documented codes such as `4004` (invalid
 destination), `4011` (not authenticated), `4021` (insufficient credit) or `4034`

@@ -11,7 +11,7 @@ internal static class BulkSmsNigeriaSmsRequestMapper
     internal const string SandboxEndpoint = "https://www.bulksmsnigeria.com/api/sandbox/v2/sms";
 
     internal static readonly IReadOnlySet<string> Gateways =
-        new HashSet<string>(StringComparer.Ordinal) { "direct-refund", "international", "corporate", "direct-corporate", "otp" };
+        new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "direct-refund", "international", "corporate", "direct-corporate", "otp" };
 
     /// <summary>International digits with an optional leading '+', no leading zero, at most 15 digits.</summary>
     internal static bool TryRecipient(string? value, out string recipient)
@@ -22,7 +22,7 @@ internal static class BulkSmsNigeriaSmsRequestMapper
     }
 
     internal static bool ValidSender(string? sender) =>
-        !string.IsNullOrWhiteSpace(sender) && sender.Length <= 11 && !sender.Any(char.IsControl);
+        !string.IsNullOrWhiteSpace(sender) && sender.Length <= 11 && sender == sender.Trim() && !sender.Any(char.IsControl);
 
     internal static HttpRequestMessage CreateRequest(SmsMessage message, BulkSmsNigeriaOptions options, string sender, string recipient)
     {

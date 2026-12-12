@@ -26,6 +26,7 @@ public sealed class TheSmsWorksResponseMapperTests
     [InlineData("SENT", SmsDeliveryStatus.Sent)]
     [InlineData("DELIVERED", SmsDeliveryStatus.Delivered)]
     [InlineData(null, SmsDeliveryStatus.Accepted)]
+    [InlineData("QUEUED", SmsDeliveryStatus.Accepted)]
     public void SubmissionStatus_MapsToDeliveryStatus(string? status, SmsDeliveryStatus expected)
     {
         var statusJson = status is null ? "" : $",\"status\":\"{status}\"";
@@ -34,6 +35,16 @@ public sealed class TheSmsWorksResponseMapperTests
         result.Success.Should().BeTrue();
         result.ProviderMessageId.Should().Be("abc123");
         result.Status.Should().Be(expected);
+    }
+
+    [Theory]
+    [InlineData(200)] [InlineData(202)]
+    public void AnySuccessStatusWithMessageId_IsAccepted(int httpStatus)
+    {
+        using var json = JsonDocument.Parse(Accepted);
+        var result = TheSmsWorksSmsResponseMapper.Map("works", json.RootElement, httpStatus);
+        result.Success.Should().BeTrue();
+        result.ProviderMessageId.Should().Be("5ee9d6ba3b4f0b0f7c2b0a11");
     }
 
     [Theory]
@@ -78,8 +89,6 @@ public sealed class TheSmsWorksResponseMapperTests
     [InlineData(201, "[]", false, true)]
     [InlineData(201, """{"messageid":""}""", false, true)]
     [InlineData(201, """{"messageid":"bad id"}""", false, true)]
-    [InlineData(201, """{"messageid":"abc","status":"PENDING"}""", false, true)]
-    [InlineData(200, """{"messageid":"abc"}""", false, true)]
     [InlineData(400, """{"messageid":"abc"}""", false, true)]
     [InlineData(302, "{}", false, false)]
     [InlineData(408, "{}", true, true)]

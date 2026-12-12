@@ -21,13 +21,12 @@ internal static class TheSmsWorksSmsResponseMapper
             id = null;
         var status = body.Text("status")?.ToUpperInvariant();
 
-        // Sends are documented to answer HTTP 201 with a message ID.
-        if (httpStatus == 201 && id is not null)
+        // Sends are documented to answer HTTP 201 with a message ID; the body is otherwise undocumented,
+        // so any 2xx with an ID is acceptance unless it names a documented failure status.
+        if (httpStatus is >= 200 and < 300 && id is not null)
         {
             switch (status)
             {
-                case null or "SCHEDULED":
-                    return SmsSendResult.Succeeded(provider, id, SmsDeliveryStatus.Accepted);
                 case "SENT":
                     return SmsSendResult.Succeeded(provider, id, SmsDeliveryStatus.Sent);
                 case "DELIVERED":
@@ -41,6 +40,8 @@ internal static class TheSmsWorksSmsResponseMapper
                         ErrorCode = status,
                         ErrorMessage = "The SMS Works reported the message as not deliverable."
                     };
+                default:
+                    return SmsSendResult.Succeeded(provider, id, SmsDeliveryStatus.Accepted);
             }
         }
 

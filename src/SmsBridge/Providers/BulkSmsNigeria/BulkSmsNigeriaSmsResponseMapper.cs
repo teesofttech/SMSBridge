@@ -12,9 +12,7 @@ internal static class BulkSmsNigeriaSmsResponseMapper
     internal static SmsSendResult Map(string provider, JsonElement body, int httpStatus)
     {
         var status = body.Text("status")?.ToLowerInvariant();
-        var code = body.Text("code") ?? body.Field("error").Text("code");
-        if (code is not null && !IsProviderCode(code))
-            code = null;
+        var code = ProviderCode(body.Text("code")) ?? ProviderCode(body.Field("error").Text("code"));
         var data = body.Field("data");
         // The main reference shows data.message_id; the code examples show data.id.
         var id = data.Text("message_id") ?? data.Text("id");
@@ -32,6 +30,10 @@ internal static class BulkSmsNigeriaSmsResponseMapper
         {
             if (serverError)
                 return Uncertain(provider, null, code, transient: true);
+            // A duplicate means an identical message was already sent within the last minute:
+            // report it as possibly accepted so failover cannot deliver it a second time.
+            if (code == "BSNG-2012")
+                return Uncertain(provider, null, code, transient: false);
             var rateLimited = httpStatus == 429 || code == "BSNG-4003";
             return SmsSendResult.Failed(provider, code, "BulkSMSNigeria rejected the SMS request.", isTransient: rateLimited);
         }
@@ -44,8 +46,10 @@ internal static class BulkSmsNigeriaSmsResponseMapper
         return Uncertain(provider, id, success ? code : httpCode, transient: false);
     }
 
-    private static bool IsProviderCode(string code) =>
-        code.Length == 9 && code.StartsWith("BSNG-", StringComparison.Ordinal) && code[5..].All(char.IsAsciiDigit);
+    private static string? ProviderCode(string? code) =>
+        code is { Length: 9 } && code.StartsWith("BSNG-", StringComparison.Ordinal) && code[5..].All(char.IsAsciiDigit)
+            ? code
+            : null;
 
     private static SmsSendResult Uncertain(string provider, string? id, string? code, bool transient) => new()
     {

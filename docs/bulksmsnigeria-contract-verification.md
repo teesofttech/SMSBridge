@@ -33,7 +33,9 @@ BSNG-2013 (422), BSNG-2012 duplicate within one minute (409), BSNG-2011 (403) an
 BSNG-3000 (402). The code examples' unofficial map adds authentication (BSNG-1000, 401),
 validation, server (BSNG-4000/4001/5000/5001) and rate-limit (BSNG-4003, 429) codes.
 Documented envelopes are permanent failures carrying the code, except rate limiting, which
-is transient and allows failover because nothing was sent. Server errors, HTTP 408/429/5xx
+is transient and allows failover because nothing was sent, and BSNG-2012, which implies an
+identical message was already sent and is therefore reported as possibly accepted.
+Gateway names are matched case-insensitively and sent in lowercase. Server errors, HTTP 408/429/5xx
 without an envelope, timeouts and unexpected acknowledgements keep acceptance uncertain.
 The production rate limit is not documented; the sandbox allows 120 requests per minute.
 
