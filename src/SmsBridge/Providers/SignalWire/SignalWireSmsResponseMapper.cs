@@ -38,6 +38,11 @@ internal static class SignalWireSmsResponseMapper
                         ErrorCode = ReadCode(body.Field("error_code")) ?? status,
                         ErrorMessage = "SignalWire reported the message as not sent."
                     };
+                case "receiving" or "received":
+                    break; // Inbound statuses are contradictory for an outbound create.
+                default:
+                    // A created resource with a sid but an undocumented or missing status.
+                    return SmsSendResult.Succeeded(provider, sid, SmsDeliveryStatus.Accepted);
             }
         }
 

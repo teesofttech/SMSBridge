@@ -27,13 +27,15 @@ fail every send with error 10008.
 A successful request returns HTTP 200 with `reference_id` and `status.code` 290 ("Message
 in progress"). Telesign recommends coding against `status.code` rather than the HTTP
 status. In-progress and delivered codes (290, 292, 295, 203, 200) are acceptance; final
-transaction failures (207, 210, 211, 220–238, 500–521) are failures, with 210, 503 and 505
-marked transient. 250, 251 and 599 do not confirm an outcome and are uncertain.
+transaction failures (207, 210, 211, 220, 221, 222, 231, 237, 238 and 500–521) are
+failures, with 210, 503 and 505 marked transient. 250, 251, 599 and undocumented codes do not confirm an outcome; they are
+uncertain but keep the `reference_id` for reconciliation.
 
 Errors carry `reference_id` and `status.code`: 400 with 11xxx/12xxx parameter codes, 401
 with 10xxx authentication codes, 429 with 10019 (rate limit, transient, not sent) or 10020
 (hard cap), and 500 with 10000 ("System Unavailable"), which keeps acceptance uncertain.
-Because error bodies include a `reference_id`, it is not treated as evidence of acceptance.
+Because error bodies include a `reference_id`, it is not treated as evidence of acceptance
+and is not returned as the message ID for rejections.
 No idempotency key is documented (`external_id` is only echoed), so HTTP 408/429/5xx,
 timeouts and transport errors other than DNS failure suppress failover.
 

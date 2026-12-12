@@ -54,37 +54,39 @@ internal static class TelesignSmsResponseMapper
         {
             // 10000 "System Unavailable": the outcome of this request is unknown.
             if (code == 10000)
-                return Uncertain(provider, codeText, transient: true);
+                return Uncertain(provider, null, codeText, transient: true);
             // 10019 "Rate Limit Exceeded" refuses the request; a later or alternative send is safe.
+            // Error bodies echo a reference_id, so it is not reported as a message ID on rejections.
             if (code == 10019)
-                return Failed(provider, reference, codeText, transient: true);
+                return Failed(provider, codeText, transient: true);
             // Documented 400/401/429 rejections (10xxx authentication/limits, 11xxx invalid, 12xxx missing).
             if (code is >= 10001 and <= 12999 && httpStatus is >= 400 and < 500)
-                return Failed(provider, reference, codeText, transient: false);
+                return Failed(provider, codeText, transient: false);
         }
 
         var httpCode = httpStatus.ToString(CultureInfo.InvariantCulture);
         if (httpStatus is 408 or 429 or >= 500)
-            return Uncertain(provider, httpCode, transient: true);
+            return Uncertain(provider, null, httpCode, transient: true);
         // Error bodies echo a reference_id, so it is not evidence of acceptance on 3xx/4xx.
         if (httpStatus is >= 300 and < 500)
-            return Failed(provider, null, httpCode, transient: false);
-        return Uncertain(provider, null, transient: false);
+            return Failed(provider, httpCode, transient: false);
+        // 2xx without a confirming code (250, 251, 599 or unknown): keep the reference for reconciliation.
+        return Uncertain(provider, reference, null, transient: false);
     }
 
-    private static SmsSendResult Failed(string provider, string? reference, string? code, bool transient) => new()
+    private static SmsSendResult Failed(string provider, string? code, bool transient) => new()
     {
         Provider = provider,
-        ProviderMessageId = reference,
         Status = SmsDeliveryStatus.Failed,
         ErrorCode = code,
         ErrorMessage = "Telesign rejected the SMS request.",
         IsTransientFailure = transient
     };
 
-    private static SmsSendResult Uncertain(string provider, string? code, bool transient) => new()
+    private static SmsSendResult Uncertain(string provider, string? reference, string? code, bool transient) => new()
     {
         Provider = provider,
+        ProviderMessageId = reference,
         Status = SmsDeliveryStatus.Failed,
         ErrorCode = code,
         ErrorMessage = "Telesign acceptance could not be confirmed.",

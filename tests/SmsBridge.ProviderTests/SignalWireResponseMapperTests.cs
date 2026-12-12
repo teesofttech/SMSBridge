@@ -79,6 +79,18 @@ public sealed class SignalWireResponseMapperTests
         result.ErrorMessage.Should().NotContain("private");
     }
 
+    [Theory]
+    [InlineData("""{"sid":"abc"}""")]
+    [InlineData("""{"sid":"abc","status":"accepted"}""")]
+    [InlineData("""{"sid":"abc","status":"scheduled"}""")]
+    public void CreatedWithUnknownOrMissingStatus_IsAccepted(string body)
+    {
+        var result = Map(body, 201);
+        result.Success.Should().BeTrue();
+        result.ProviderMessageId.Should().Be("abc");
+        result.Status.Should().Be(SmsDeliveryStatus.Accepted);
+    }
+
     [Fact]
     public void ThroughputRejection20429_IsTransientAndNotSent()
     {
@@ -94,7 +106,6 @@ public sealed class SignalWireResponseMapperTests
     [InlineData(201, """{"status":"queued"}""", false, true)]
     [InlineData(201, """{"sid":"bad sid","status":"queued"}""", false, true)]
     [InlineData(201, """{"sid":"abc","status":"received"}""", false, true)]
-    [InlineData(201, """{"sid":"abc"}""", false, true)]
     [InlineData(400, """{"sid":"abc","status":"queued"}""", false, true)]
     [InlineData(301, "", false, false)]
     [InlineData(408, "", true, true)]

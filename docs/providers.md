@@ -1990,7 +1990,8 @@ and redirects are disabled.
 
 A created message (documented as HTTP 201) with a `sid` returns success: `queued` maps to
 `Queued`, `initiated` to `Accepted`, `sending`/`sent` to `Sent` and `delivered` to
-`Delivered`. `failed` and `undelivered` are permanent failures that keep the `sid` and use
+`Delivered`; any other or missing status on a created message returns `Accepted`.
+`failed` and `undelivered` are permanent failures that keep the `sid` and use
 `error_code` when present. 400/422 bodies contribute their numeric `code` (for example
 `21211` invalid To, `21210` From not a purchased number, `21606` To not a mobile number) as
 `ErrorCode`; other 3xx/4xx, including the plain-text `Unauthorized` 401, are permanent.

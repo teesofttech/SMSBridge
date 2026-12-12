@@ -30,7 +30,9 @@ populates `error_code` and `error_message` alongside `status: "queued"`, so stat
 error fields, decides the outcome. The create enum is queued, initiated, sent, failed,
 delivered, undelivered and received; the callback enum adds sending and receiving.
 Outbound in-flight statuses are acceptance; failed and undelivered are permanent failures;
-inbound statuses are unexpected and uncertain.
+inbound statuses are unexpected and uncertain. A created resource with an undocumented or
+missing status (for example the Twilio-style `accepted` or `scheduled`) is treated as
+acceptance because the `sid` confirms creation.
 
 Errors: 400 and 422 return `code`, `message`, `more_info` and `status` (code as an integer
 or numeric string); no example bodies are published, so the tests use synthetic bodies.

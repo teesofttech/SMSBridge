@@ -64,6 +64,23 @@ public sealed class TelesignResponseMapperTests
         result.ErrorMessage.Should().NotContain("private");
     }
 
+    [Theory]
+    [InlineData(250)] [InlineData(251)] [InlineData(599)] [InlineData(296)]
+    public void UnconfirmedCodes_AreUncertainButKeepReference(int code)
+    {
+        var result = Map(Body(code), 200);
+        result.Success.Should().BeFalse();
+        result.MayHaveBeenAccepted.Should().BeTrue();
+        result.ProviderMessageId.Should().Be("REF123");
+    }
+
+    [Fact]
+    public void RejectionReference_IsNotReportedAsAMessageId()
+    {
+        Map(Body(11001), 400).ProviderMessageId.Should().BeNull();
+        Map(Body(10019), 429).ProviderMessageId.Should().BeNull();
+    }
+
     [Fact]
     public void RateLimit10019_IsTransientAndNotSent()
     {
