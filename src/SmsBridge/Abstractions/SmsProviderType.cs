@@ -56,5 +56,9 @@ public enum SmsProviderType
     FortySixElks = 51,
     BulkSmsNigeria = 52,
     MultiTexter = 53,
-    TheSmsWorks = 54
+    TheSmsWorks = 54,
+    FireText = 55,
+    SignalWire = 56,
+    Telesign = 57,
+    Sendchamp = 58
 }
