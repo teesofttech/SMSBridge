@@ -25,8 +25,9 @@ Responses use HTTP 200 for success and errors. The documented success body is
 `{"status":1,"msgid":"msg_…","units":2,"balance":"…","msg":"Message has been sent successfully"}`.
 Documented errors are `status: -2` ("Invalid Email or Password") and `status: -6`
 ("The Recipient is Invalid or Empty"). Other negative statuses are treated as permanent
-rejections because they are explicit refusals; other statuses, missing message IDs and
-non-JSON bodies keep acceptance uncertain. Status strings are accepted when numeric.
+rejections because they are explicit refusals, but only when no usable `msgid` is present.
+A negative status that carries a message ID is contradictory and keeps acceptance uncertain,
+as do other statuses, a success status without a message ID, and non-JSON bodies. Status strings are accepted when numeric.
 
 Rate limits, idempotency, webhooks and HTTP error statuses are not documented, so HTTP
 408/429/5xx, timeouts and transport errors other than DNS failure suppress failover.

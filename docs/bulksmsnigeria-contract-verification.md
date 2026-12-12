@@ -17,9 +17,11 @@ has `from` (at most 11 characters), `to`, `body` (up to 1,530 characters), and o
 `unicode` and `callback_url`. `dual-backup` appears only in a code-example docstring and
 is rejected. `to` accepts comma-separated numbers; the adapter sends exactly one.
 
-With `unicode` false, the default, emoji are stripped and curly quotes are flattened. The
-adapter sets `unicode: true` when the body contains characters outside GSM-7, using the
-same GSM-7 table as the Vonage adapter.
+With `unicode` false, the default, the reference's billing notes state that curly quotes,
+dashes and accented letters are converted to plain equivalents and emoji are removed. This
+includes accented letters that GSM-7 could carry, such as `é`, so the adapter sets
+`unicode: true` whenever the body contains any non-ASCII character, preserving the text at
+Unicode pricing.
 
 The documented success shape is `status: "success"`, `code: "BSNG-0000"` and a `data`
 object with `message_id`, `cost`, `currency`, `recipients_count`, `gateway_used`, `unicode`

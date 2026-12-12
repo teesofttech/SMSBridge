@@ -1,6 +1,5 @@
 using SmsBridge.Abstractions;
 using SmsBridge.Internal.Http;
-using SmsBridge.Internal.Text;
 using SmsBridge.Options;
 
 namespace SmsBridge.Providers.BulkSmsNigeria;
@@ -32,8 +31,9 @@ internal static class BulkSmsNigeriaSmsRequestMapper
             ["to"] = recipient,
             ["body"] = message.Body
         };
-        // With unicode=false (the provider default) emoji are stripped, so non-GSM text opts in.
-        if (!Gsm7.IsEncodable(message.Body))
+        // With unicode=false (the provider default) BulkSMSNigeria flattens curly quotes, dashes and
+        // accented letters (even GSM-7 ones such as é) and strips emoji, so any non-ASCII text opts in.
+        if (!message.Body.All(char.IsAscii))
             payload["unicode"] = true;
         if (!string.IsNullOrWhiteSpace(options.Gateway))
             payload["gateway"] = options.Gateway;

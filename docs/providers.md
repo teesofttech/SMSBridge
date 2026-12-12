@@ -1826,8 +1826,9 @@ and the fields `from`, `to` and `body`, plus `gateway` and `callback_url` when s
 `SmsMessage.To` must be an international number such as `+2348012345678`; the `+` is
 removed on the wire and national numbers (`080…`) and lists are rejected before sending.
 `SmsMessage.From` overrides the configured sender ID (at most 11 characters, approved on
-your account). BulkSMSNigeria strips emoji when `unicode` is false, its default, so the
-adapter sends `unicode: true` whenever the body contains characters outside GSM-7.
+your account). When `unicode` is false, its default, BulkSMSNigeria converts curly quotes,
+dashes and accented letters to plain equivalents and strips emoji, so the adapter sends
+`unicode: true` whenever the body contains any non-ASCII character (billed at Unicode rates).
 
 `Gateway` must be one of the documented routes. The corporate and OTP routes only reach
 networks where the sender ID is approved; BulkSMSNigeria may fall back to `direct-refund`.
@@ -1915,7 +1916,7 @@ Sends are documented to answer HTTP 201 with a message ID, but no response body 
 documented. The adapter accepts any 2xx with a `messageid` (or `messageId`): `SENT`
 returns `Sent`, `DELIVERED` returns `Delivered`, and any other or missing status returns `Accepted`.
 `REJECTED`, `EXPIRED` and `UNDELIVERABLE` are permanent failures that keep the ID.
-HTTP 3xx and 4xx are permanent rejections; documented codes such as `4004` (invalid
+HTTP 3xx and 4xx (other than 408/429) without a message ID are permanent rejections; documented codes such as `4004` (invalid
 destination), `4011` (not authenticated), `4021` (insufficient credit) or `4034`
 (international not enabled) become `ErrorCode` when present in the body, otherwise the
 HTTP status is used. HTTP 408/429/5xx, timeouts, ambiguous transport errors and unexpected

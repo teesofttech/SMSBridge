@@ -80,6 +80,26 @@ public sealed class BulkSmsNigeriaProviderTests
     }
 
     [Theory]
+    [InlineData("Café £5 Ñoño", true)]   // GSM-7 accents and £ are still flattened without unicode
+    [InlineData("Hello plain ASCII {ok}", false)]
+    public async Task Send_OptsIntoUnicodeForAnyNonAsciiText(string text, bool unicode)
+    {
+        using var handler = new MockHttpMessageHandler();
+        string? body = null;
+        handler.Expect(HttpMethod.Post, Production).Respond(async request =>
+        {
+            body = await request.Content!.ReadAsStringAsync();
+            return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(BulkSmsNigeriaResponseMapperTests.Accepted) };
+        });
+        await Create(handler).SendAsync(new SmsMessage { To = Recipient, Body = text });
+        using var json = JsonDocument.Parse(body!);
+        json.RootElement.TryGetProperty("unicode", out var flag).Should().Be(unicode);
+        if (unicode)
+            flag.GetBoolean().Should().BeTrue();
+        json.RootElement.GetProperty("body").GetString().Should().Be(text);
+    }
+
+    [Theory]
     [InlineData(200, "text/html", "<html>private</html>", false, true)]
     [InlineData(401, "application/json", """{"status":"error","code":"BSNG-1000","message":"private"}""", false, false)]
     [InlineData(402, "application/json", """{"status":"error","code":"BSNG-3000","message":"private"}""", false, false)]
