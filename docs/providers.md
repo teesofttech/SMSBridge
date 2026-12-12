@@ -1798,3 +1798,129 @@ See [Send SMS](https://46elks.com/docs/send-sms),
 [SMS delivery reports](https://46elks.com/docs/sms-delivery-reports) and the
 [contract verification notes](fortysixelks-contract-verification.html).
 No live sends were performed.
+
+## BulkSMSNigeria
+
+{% include provider-availability.html id="bulksmsnigeria" %}
+
+```csharp
+.UseBulkSmsNigeria("bsng", o =>
+{
+    o.ApiToken = configuration["BulkSmsNigeria:ApiToken"];
+    o.From = "SMSBridge";
+    // Optional:
+    // o.Gateway = "otp";                       // direct-refund (default), international, corporate, direct-corporate, otp
+    // o.CallbackUrl = "https://example.com/sms/callback?secret=...";
+    // o.UseSandbox = true;                     // simulated sends, no delivery or charge
+})
+```
+
+Configuration uses `Type = BulkSmsNigeria` with `ApiToken`, `From`, and optional
+`Gateway`, `CallbackUrl` and `UseSandbox`. Supply `ApiToken` from a secret store or
+`SmsBridge__Providers__bsng__ApiToken`; do not include the `Bearer` prefix. The
+sandbox uses the same token.
+
+The adapter sends one JSON `POST https://www.bulksmsnigeria.com/api/v2/sms` (or
+`/api/sandbox/v2/sms` when `UseSandbox` is true) with `Authorization: Bearer {ApiToken}`
+and the fields `from`, `to` and `body`, plus `gateway` and `callback_url` when set.
+`SmsMessage.To` must be an international number such as `+2348012345678`; the `+` is
+removed on the wire and national numbers (`080…`) and lists are rejected before sending.
+`SmsMessage.From` overrides the configured sender ID (at most 11 characters, approved on
+your account). BulkSMSNigeria strips emoji when `unicode` is false, its default, so the
+adapter sends `unicode: true` whenever the body contains characters outside GSM-7.
+
+`Gateway` must be one of the documented routes. The corporate and OTP routes only reach
+networks where the sender ID is approved; BulkSMSNigeria may fall back to `direct-refund`.
+`CallbackUrl` must be HTTPS. Its webhooks are unsigned, so include a long random secret
+in the URL and verify it in your handler; parsing callbacks remains an application concern.
+
+`status: "success"` with a `data.message_id` (or `data.id` in the code examples) and, when
+present, `code: "BSNG-0000"` returns `SmsDeliveryStatus.Accepted`. A documented
+`status: "error"` envelope returns its `BSNG-xxxx` code as `ErrorCode`; BulkSMSNigeria
+states these neither send nor charge, so they are permanent, except rate limiting
+(`BSNG-4003` / HTTP 429), which is transient and allows failover. Duplicate submissions
+within a minute are rejected as `BSNG-2012`. Server errors (HTTP 5xx, `BSNG-4000/4001/5000/5001`),
+HTTP 408, timeouts, ambiguous transport errors and unexpected acknowledgements are reported
+as possibly accepted and suppress failover. Provider messages are never copied into results.
+Cost, currency and route metadata are not surfaced because `SmsSendResult` has no metadata.
+
+See the [API reference](https://www.bulksmsnigeria.com/api) and the
+[contract verification notes](bulksmsnigeria-contract-verification.html). No live sends were performed.
+
+## MultiTexter
+
+{% include provider-availability.html id="multitexter" %}
+
+```csharp
+.UseMultiTexter("multitexter", o =>
+{
+    o.Email = configuration["MultiTexter:Email"];
+    o.Password = configuration["MultiTexter:Password"];
+    o.SenderName = "SMSBridge";
+    o.ForceDndDelivery = false; // true sends forcednd=1 to reach DND numbers
+})
+```
+
+Configuration uses `Type = MultiTexter` with `Email`, `Password`, `SenderName` and
+optional `ForceDndDelivery`. Keep the password in a secret store or
+`SmsBridge__Providers__multitexter__Password`.
+
+The adapter sends one JSON `POST https://app.multitexter.com/v2/app/sms` with `email`,
+`password`, `message`, `sender_name`, `recipients` and `forcednd` (`"1"` or `"0"`). The
+endpoint path is fixed: MultiTexter's `/v2/app/sendsms` is a separate Bearer-token variant,
+not an alias for the email/password request. Because credentials travel in the request
+body, automatic redirects are disabled and request bodies are never logged.
+`SmsMessage.To` must be an international number such as `+2348012345678`; the `+` is
+removed and lists are rejected. `SmsMessage.From` overrides `SenderName` (at most 11 characters).
+
+MultiTexter answers HTTP 200 for both outcomes. `status: 1` with a `msgid` returns
+`SmsDeliveryStatus.Accepted`. A negative `status` (documented: `-2` invalid email or
+password, `-6` invalid or empty recipient) is a permanent failure whose `ErrorCode` is the
+status value. HTTP 408/429/5xx, timeouts, ambiguous transport errors and unexpected bodies
+are reported as possibly accepted and suppress failover. Provider messages are never copied
+into results. Delivery reports and scheduling are outside this adapter's scope.
+
+See the [developer page](https://www.multitexter.com/developers),
+[Postman collection](https://documenter.getpostman.com/view/2209864/TzzGFY4f) and the
+[contract verification notes](multitexter-contract-verification.html). No live sends were performed.
+
+## The SMS Works {#thesmsworks}
+
+{% include provider-availability.html id="thesmsworks" %}
+
+```csharp
+.UseTheSmsWorks("smsworks", o =>
+{
+    o.JwtToken = configuration["TheSmsWorks:JwtToken"]; // exactly as generated, e.g. "JWT eyJ..."
+    o.Sender = "SMSBridge";
+    // o.DeliveryReportUrl = "https://example.com/webhooks/smsworks";
+})
+```
+
+Configuration uses `Type = TheSmsWorks` with `JwtToken`, `Sender` and optional
+`DeliveryReportUrl`. Generate the token in the API Key section of your SMS Works account
+and store it in a secret store or `SmsBridge__Providers__smsworks__JwtToken`.
+
+The adapter sends one JSON `POST https://api.thesmsworks.co.uk/v1/message/send` with
+`sender`, `destination` and `content`, plus `deliveryreporturl` when set. The documented
+`Authorization` value is the token itself, so the adapter sends `JwtToken` verbatim
+without adding a `Bearer` scheme. `SmsMessage.To` must be international, such as
+`+447700900000`; the `+` is removed because the API rejects `+` and `00` prefixes, and
+national `07…` numbers are rejected before sending. `SmsMessage.From` overrides `Sender`,
+which must be 3–11 letters and digits (no spaces) or a numeric sender of up to 15 digits.
+Content is limited to 1,280 characters by the API (error 4002).
+
+Sends are documented to answer HTTP 201 with a message ID, but no response body is
+documented. The adapter accepts a `messageid` (or `messageId`) on HTTP 201: `SCHEDULED`
+or no status returns `Accepted`, `SENT` returns `Sent`, and `DELIVERED` returns `Delivered`.
+`REJECTED`, `EXPIRED` and `UNDELIVERABLE` are permanent failures that keep the ID.
+HTTP 3xx and 4xx are permanent rejections; documented codes such as `4004` (invalid
+destination), `4011` (not authenticated), `4021` (insufficient credit) or `4034`
+(international not enabled) become `ErrorCode` when present in the body, otherwise the
+HTTP status is used. HTTP 408/429/5xx, timeouts, ambiguous transport errors and unexpected
+acknowledgements are reported as possibly accepted and suppress failover. Provider
+messages are never copied into results. Batch, scheduling and OTP endpoints are out of scope.
+
+See the [developer zone](https://thesmsworks.co.uk/developers),
+[API reference](https://api.thesmsworks.co.uk/docs/api-reference.html) and the
+[contract verification notes](thesmsworks-contract-verification.html). No live sends were performed.

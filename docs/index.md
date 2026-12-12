@@ -41,7 +41,9 @@ layout: default
 SMSPortal REST v3 is available in source and is unreleased. See its
 [setup and scope](providers.html#smsportal).
 
-Sendly, Telerivet, Hubtel, GatewayAPI and 46elks are also available in source and are unreleased.
+Sendly, Telerivet, Hubtel, GatewayAPI, 46elks, BulkSMSNigeria, MultiTexter and The SMS Works
+are also available in source and are unreleased.
 See the [Sendly](providers.html#sendly), [Telerivet](providers.html#telerivet),
-[Hubtel](providers.html#hubtel), [GatewayAPI](providers.html#gatewayapi) and
-[46elks](providers.html#fortysixelks) setup notes.
+[Hubtel](providers.html#hubtel), [GatewayAPI](providers.html#gatewayapi),
+[46elks](providers.html#fortysixelks), [BulkSMSNigeria](providers.html#bulksmsnigeria),
+[MultiTexter](providers.html#multitexter) and [The SMS Works](providers.html#thesmsworks) setup notes.
