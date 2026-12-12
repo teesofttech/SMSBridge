@@ -86,6 +86,7 @@ public sealed class DependencyInjectionTests
     [InlineData(SmsProviderType.BulkSmsNigeria, "ApiToken=token|From=SMSBridge")]
     [InlineData(SmsProviderType.BulkSmsNigeria, "ApiToken=token|From=SMSBridge|Gateway=otp|UseSandbox=true")]
     [InlineData(SmsProviderType.MultiTexter, "Email=a@example.com|Password=secret|SenderName=SMSBridge")]
+    [InlineData(SmsProviderType.TheSmsWorks, "JwtToken=JWT fixture|Sender=SMSBridge")]
     [InlineData(SmsProviderType.MNotify, "ApiKey=key|Sender=MyApp")]
     [InlineData(SmsProviderType.WigalFrog, "ApiKey=key|Username=user|SenderId=MyApp")]
     [InlineData(SmsProviderType.Textbelt, "ApiKey=key")]

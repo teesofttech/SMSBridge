@@ -55,5 +55,6 @@ public enum SmsProviderType
     GatewayApi = 50,
     FortySixElks = 51,
     BulkSmsNigeria = 52,
-    MultiTexter = 53
+    MultiTexter = 53,
+    TheSmsWorks = 54
 }

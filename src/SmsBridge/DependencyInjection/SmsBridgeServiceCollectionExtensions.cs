@@ -100,6 +100,8 @@ public static class SmsBridgeServiceCollectionExtensions
                 builder.UseBulkSmsNigeria(name, config => BindProviderConfiguration(section, config)),
             [SmsProviderType.MultiTexter] = static (builder, name, section) =>
                 builder.UseMultiTexter(name, config => BindProviderConfiguration(section, config)),
+            [SmsProviderType.TheSmsWorks] = static (builder, name, section) =>
+                builder.UseTheSmsWorks(name, config => BindProviderConfiguration(section, config)),
             [SmsProviderType.MNotify] = static (builder, name, section) =>
                 builder.UseMNotify(name, config => BindProviderConfiguration(section, config)),
             [SmsProviderType.WigalFrog] = static (builder, name, section) =>
