@@ -33,11 +33,10 @@ status is accepted. IDs are treated as opaque tokens of letters, digits, `-` and
 The documentation describes no error status codes, no error body format, no
 HTTP 429 behaviour and no idempotency or retry guidance. It states a default
 throughput of 100 SMS per minute per account, with excess messages queued. The
-adapter therefore treats 3xx (redirects are disabled) and 4xx other than
-408/429 as permanent and never copies
+adapter therefore treats 4xx other than 408/429 as permanent and never copies
 error bodies, which may echo credentials or message content. HTTP 408/429/5xx,
 timeouts, transport errors other than DNS failure and unexpected
-acknowledgements keep acceptance uncertain and suppress failover. The error
+acknowledgements keep acceptance uncertain and suppress failover. Redirects are not followed, but a 3xx does not prove the request was unprocessed, so it is reported as possibly accepted and suppresses failover. The error
 envelopes in tests are synthetic.
 
 Delivery reports are form-encoded POSTs with `id`, `status` (`sent`,

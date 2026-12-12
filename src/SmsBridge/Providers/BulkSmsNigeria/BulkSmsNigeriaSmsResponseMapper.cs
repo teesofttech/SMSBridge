@@ -26,7 +26,7 @@ internal static class BulkSmsNigeriaSmsResponseMapper
         var httpCode = httpStatus.ToString(CultureInfo.InvariantCulture);
         var serverError = httpStatus >= 500 || code is "BSNG-4000" or "BSNG-4001" or "BSNG-5000" or "BSNG-5001";
         // Documented error envelopes state the message was neither sent nor charged.
-        if (!success && status == "error" && code is not null && code != SuccessCode && id is null)
+        if (httpStatus >= 400 && status == "error" && code is not null && code != SuccessCode && id is null)
         {
             if (serverError)
                 return Uncertain(provider, null, code, transient: true);
@@ -40,8 +40,9 @@ internal static class BulkSmsNigeriaSmsResponseMapper
 
         if (httpStatus is 408 or 429 or >= 500)
             return Uncertain(provider, id, code ?? httpCode, transient: true);
-        // Redirects are disabled, so a 3xx never reached the send endpoint; other 4xx refuse the request.
-        if (id is null && httpStatus is >= 300 and < 500)
+        // A 4xx refuses the request. A 3xx is uncertain: redirects are not followed, but the endpoint
+        // may have processed the POST before redirecting.
+        if (id is null && httpStatus is >= 400 and < 500)
             return SmsSendResult.Failed(provider, code ?? httpCode, "BulkSMSNigeria rejected the SMS request.");
         return Uncertain(provider, id, success ? code : httpCode, transient: false);
     }

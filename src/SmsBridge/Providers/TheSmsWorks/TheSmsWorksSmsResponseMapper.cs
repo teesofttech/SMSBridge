@@ -49,8 +49,9 @@ internal static class TheSmsWorksSmsResponseMapper
         // No idempotency or 429 behaviour is documented, so retryable outcomes stay uncertain.
         if (httpStatus is 408 or 429 or >= 500)
             return Uncertain(provider, id, code, transient: true);
-        // Redirects are disabled, so a 3xx never reached the send endpoint; 4xx responses refuse the request.
-        if (id is null && httpStatus is >= 300 and < 500)
+        // A 4xx refuses the request. A 3xx is uncertain: redirects are not followed, but the endpoint
+        // may have processed the POST before redirecting.
+        if (id is null && httpStatus is >= 400 and < 500)
             return SmsSendResult.Failed(provider, code, "The SMS Works rejected the SMS request.");
         return Uncertain(provider, id, httpStatus is >= 200 and < 300 ? null : code, transient: false);
     }

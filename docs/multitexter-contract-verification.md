@@ -32,7 +32,7 @@ as do other statuses, a success status without a message ID, and non-JSON bodies
 Rate limits, idempotency, webhooks and HTTP error statuses are not documented, so HTTP
 408/429/5xx, timeouts and transport errors other than DNS failure suppress failover.
 Credentials travel in the body, which the HTTP client factory does not log, and redirects
-are disabled so a redirect cannot repost them.
+are disabled so a redirect cannot repost them. Redirects are not followed, but a 3xx does not prove the request was unprocessed, so it is reported as possibly accepted and suppresses failover.
 
 Tests cover the JSON payload, `forcednd` mapping, local validation, documented success and
 errors, unexpected bodies, HTTP and transport failures, cancellation, configuration and
