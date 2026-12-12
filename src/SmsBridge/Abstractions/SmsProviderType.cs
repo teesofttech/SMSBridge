@@ -54,5 +54,6 @@ public enum SmsProviderType
     Hubtel = 49,
     GatewayApi = 50,
     FortySixElks = 51,
-    BulkSmsNigeria = 52
+    BulkSmsNigeria = 52,
+    MultiTexter = 53
 }
