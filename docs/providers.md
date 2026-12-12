@@ -1730,3 +1730,71 @@ See the [Messaging API overview](https://gatewayapi.com/docs/message/overview/),
 [current OpenAPI schema](https://messaging.gatewayapi.com/openapi.json) and
 [contract verification notes](gatewayapi-contract-verification.html).
 No live sends were performed.
+
+## 46elks {#fortysixelks}
+
+{% include provider-availability.html id="fortysixelks" %}
+
+```csharp
+.UseFortySixElks("elks", o =>
+{
+    o.ApiUsername = configuration["FortySixElks:ApiUsername"];
+    o.ApiPassword = configuration["FortySixElks:ApiPassword"];
+    o.From = "MyApp";
+    // Optional delivery-report webhook, sent as whendelivered:
+    // o.CallbackUrl = "https://example.com/webhooks/46elks";
+})
+```
+
+For configuration-based registration:
+
+```json
+{
+  "SmsBridge": {
+    "DefaultProvider": "elks",
+    "Providers": {
+      "elks": {
+        "Type": "FortySixElks",
+        "From": "MyApp",
+        "CallbackUrl": "https://example.com/webhooks/46elks"
+      }
+    }
+  }
+}
+```
+
+Supply `ApiUsername` and `ApiPassword` from the 46elks dashboard through user
+secrets, a managed secret store or `SmsBridge__Providers__elks__ApiPassword`.
+The same fields also bind beneath the provider's `Settings` section.
+
+The adapter sends one form-encoded `POST https://api.46elks.com/a1/sms` with
+`from`, `to` and `message`, authenticated with HTTP Basic auth
+(`ApiUsername:ApiPassword`). `SmsMessage.To` must be E.164, for example
+`+46700000000`; lists and national numbers are rejected before sending.
+`SmsMessage.From` overrides the configured sender. A sender is either a text
+sender ID of at most 11 ASCII letters and digits starting with a letter, or an
+E.164 number (needed if recipients should be able to reply). Message encoding and
+splitting into parts are handled by 46elks.
+
+When `CallbackUrl` is set, it is sent as `whendelivered` and 46elks POSTs a
+form-encoded delivery report (`id`, `status` of `sent`, `delivered` or `failed`,
+and `delivered` time) whenever the status changes. It must be an absolute HTTP(S)
+URL; 46elks allows Basic auth credentials in it, so prefer HTTPS. Parsing those
+callbacks remains an application responsibility. The `dryrun`, `flashsms` and
+`dontlog` options are not exposed.
+
+A 2xx JSON response with an opaque `id` and `status` `created` returns
+`SmsDeliveryStatus.Accepted`; `sent` and `delivered` map to their matching
+statuses. `status` `failed` is a permanent failure that keeps the message ID.
+46elks does not document its error bodies, which are often plain text, so they
+are never copied into results or logs. HTTP 3xx (redirects are disabled) and
+4xx other than 408/429 are permanent rejections. HTTP 408/429/5xx, timeouts, ambiguous transport errors and
+unexpected acknowledgements are reported as possibly accepted and suppress
+automatic failover, because 46elks offers no idempotency key. DNS resolution
+errors are transient and allow failover. Headers are redacted in factory logs and
+automatic redirects are disabled.
+
+See [Send SMS](https://46elks.com/docs/send-sms),
+[SMS delivery reports](https://46elks.com/docs/sms-delivery-reports) and the
+[contract verification notes](fortysixelks-contract-verification.html).
+No live sends were performed.

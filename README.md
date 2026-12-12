@@ -391,6 +391,7 @@ See the [provider setup guide](https://teesofttech.github.io/SMSBridge/providers
 | Telerivet | Unreleased |
 | Hubtel (Quick Send SMS) | Unreleased |
 | GatewayAPI (Mobile Messaging SMS/RCS) | Unreleased |
+| 46elks | Unreleased |
 
 ---
 
