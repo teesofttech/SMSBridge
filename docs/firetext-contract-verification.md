@@ -25,10 +25,15 @@ acceptance; a malformed `X-Message` value is treated as contradictory and uncert
 
 Documented status codes: 0 queued, 1 authentication, 2 destination number(s), 3 from,
 4 group, 5 message, 6 send time, 7 insufficient credit, 8 receipt URL, 9 sub-account,
-10 and 11 repeat settings, 12 message loop detected. All are request refusals and are
-mapped as permanent failures with the status as `ErrorCode`. HTTP statuses for errors, rate
+10 and 11 repeat settings, 12 message loop detected. Statuses 1–12 are request refusals.
+On an HTTP 2xx reply without an `X-Message` header they are mapped as permanent failures
+with the status as `ErrorCode`. On a non-2xx reply the HTTP status is used instead (for
+example HTTP 400 with `1:0` gives `ErrorCode` `400`), and a refusal status that arrives
+with an `X-Message` header is contradictory, so it is reported as uncertain with no
+`ErrorCode`. HTTP statuses for errors, rate
 limits and duplicate protection are not documented, so HTTP 408/429/5xx, timeouts and
-transport errors other than DNS failure suppress failover.
+transport errors other than DNS failure suppress failover. Redirects are not followed, but a
+3xx does not prove the POST was unprocessed, so it is also reported as possibly accepted.
 
 Delivery receipts POST `mobile`, `status` (0 delivered, 1 declined, 2 undelivered),
 `reference` and `time` to the account's receipt URL; receipt handling is an application

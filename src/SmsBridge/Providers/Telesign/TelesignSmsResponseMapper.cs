@@ -67,9 +67,13 @@ internal static class TelesignSmsResponseMapper
         var httpCode = httpStatus.ToString(CultureInfo.InvariantCulture);
         if (httpStatus is 408 or 429 or >= 500)
             return Uncertain(provider, null, httpCode, transient: true);
-        // Error bodies echo a reference_id, so it is not evidence of acceptance on 3xx/4xx.
-        if (httpStatus is >= 300 and < 500)
+        // Error bodies echo a reference_id, so it is not evidence of acceptance on 4xx.
+        // A 4xx refuses the request. A 3xx is uncertain: redirects are not followed, but the endpoint
+        // may have processed the POST before redirecting.
+        if (httpStatus is >= 400 and < 500)
             return Failed(provider, httpCode, transient: false);
+        if (!success)
+            return Uncertain(provider, null, httpCode, transient: false);
         // 2xx without a confirming code (250, 251, 599 or unknown): keep the reference for reconciliation.
         return Uncertain(provider, reference, null, transient: false);
     }

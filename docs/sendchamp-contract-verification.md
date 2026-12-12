@@ -37,6 +37,9 @@ the provided time window", a refusal, so it is transient and allows failover. 5x
 timeouts and transport errors other than DNS failure suppress failover because no
 idempotency is documented.
 
+Redirects are not followed, but a 3xx does not prove the request was unprocessed, so it is
+reported as possibly accepted and suppresses failover.
+
 Webhooks configured on the dashboard report `status`, `sms_uid` and `reference`; webhook
 handling is an application responsibility.
 

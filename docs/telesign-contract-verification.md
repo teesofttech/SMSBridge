@@ -39,6 +39,9 @@ and is not returned as the message ID for rejections.
 No idempotency key is documented (`external_id` is only echoed), so HTTP 408/429/5xx,
 timeouts and transport errors other than DNS failure suppress failover.
 
+Redirects are not followed, but a 3xx does not prove the request was unprocessed, so it is
+reported as possibly accepted and suppresses failover.
+
 Delivery callbacks are JSON POSTs with `reference_id` and `status`; callback handling is an
 application responsibility.
 

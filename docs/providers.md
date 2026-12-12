@@ -1994,7 +1994,8 @@ A created message (documented as HTTP 201) with a `sid` returns success: `queued
 `failed` and `undelivered` are permanent failures that keep the `sid` and use
 `error_code` when present. 400/422 bodies contribute their numeric `code` (for example
 `21211` invalid To, `21210` From not a purchased number, `21606` To not a mobile number) as
-`ErrorCode`; other 3xx/4xx, including the plain-text `Unauthorized` 401, are permanent.
+`ErrorCode`; other 4xx, including the plain-text `Unauthorized` 401, are permanent;
+a 3xx is reported as possibly accepted.
 Code `20429` (throughput exceeded) is transient. HTTP 408/429/5xx, timeouts, ambiguous
 transport errors and unexpected acknowledgements are reported as possibly accepted and
 suppress failover, because no idempotency is documented. Free-trial projects can only send
@@ -2069,7 +2070,7 @@ overrides `Sender`. No sandbox host is documented.
 `processing` (and `PENDING`) maps to `Accepted`, `SENT` to `Sent` and `DELIVERED` to
 `Delivered`. `FAILED`, `LOW FUNDS`, `REJECTED` and `EXPIRED` are permanent failures that keep
 the ID. HTTP 400, 401, 403 (including insufficient funds, whose documented body is not
-valid JSON), 404 and 405 are permanent; HTTP 429 is documented as a rate-limit refusal, so it
+valid JSON), 404 and 405 are permanent; a 3xx is reported as possibly accepted; HTTP 429 is documented as a rate-limit refusal, so it
 is transient and allows failover. HTTP 408/5xx, timeouts, ambiguous transport errors and
 unexpected acknowledgements are reported as possibly accepted and suppress failover.
 Headers are redacted and redirects are disabled.

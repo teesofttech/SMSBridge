@@ -49,8 +49,9 @@ internal static class SendchampSmsResponseMapper
         if (httpStatus is 408 or >= 500)
             return Uncertain(provider, id, httpCode, transient: true);
         // 400 validation, 401 missing/invalid key, 403 forbidden or insufficient funds, 404, 405.
-        // Redirects are disabled, so a 3xx never reached the send endpoint.
-        if (id is null && httpStatus is >= 300 and < 500)
+        // A 4xx refuses the request. A 3xx is uncertain: redirects are not followed, but the endpoint
+        // may have processed the POST before redirecting.
+        if (id is null && httpStatus is >= 400 and < 500)
             return SmsSendResult.Failed(provider, httpCode, "Sendchamp rejected the SMS request.");
         return Uncertain(provider, id, success ? null : httpCode, transient: false);
     }

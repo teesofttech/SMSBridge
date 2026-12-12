@@ -50,7 +50,9 @@ internal static class SignalWireSmsResponseMapper
         var code = ReadCode(body.Field("code"));
         if (httpStatus is 408 or 429 or >= 500)
             return Uncertain(provider, sid, httpCode, transient: true);
-        if (sid is null && httpStatus is >= 300 and < 500)
+        // A 4xx refuses the request. A 3xx is uncertain: redirects are not followed, but the endpoint
+        // may have processed the POST before redirecting.
+        if (sid is null && httpStatus is >= 400 and < 500)
         {
             // 20429: "too many requests or throughput was exceeded" refuses this request without sending it.
             return SmsSendResult.Failed(provider, code ?? httpCode, "SignalWire rejected the SMS request.",

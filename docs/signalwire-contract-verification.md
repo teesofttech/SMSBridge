@@ -41,6 +41,9 @@ throughput above the rate limit is queued rather than rejected, and error code 2
 documented as "too many requests". Idempotency is not documented, so HTTP 408/429/5xx,
 timeouts and transport errors other than DNS failure suppress failover.
 
+Redirects are not followed, but a 3xx does not prove the request was unprocessed, so it is
+reported as possibly accepted and suppresses failover.
+
 Status callbacks are form-encoded POSTs with `MessageStatus`, `MessageSid`, `ErrorCode`
 and related fields; webhook handling is an application responsibility.
 
