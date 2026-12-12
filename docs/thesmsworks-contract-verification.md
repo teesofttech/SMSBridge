@@ -34,10 +34,11 @@ The mapper fixtures are synthetic.
 Errors are documented by HTTP status and numeric code: 400 (4001–4010, 4012), 401 (4011),
 402 (4021/4022), 403 (4031–4037), 404 (4041) and 500 (5002), with 503/504 during outages.
 The error body shape is not documented, so a documented code is read from `code` or
-`errorCode` when present and otherwise the HTTP status is used. 3xx and 4xx responses
+`errorCode` when present and otherwise the HTTP status is used. 4xx responses
 other than 408 and 429 are permanent only when they carry no usable message ID; an error
 status that includes a message ID is contradictory and keeps acceptance uncertain. 429 and idempotency are not documented, so HTTP 408/429/5xx, timeouts and
 transport errors other than DNS failure keep acceptance uncertain and suppress failover.
+Redirects are not followed, but a 3xx does not prove the request was unprocessed, so it is reported as possibly accepted and suppresses failover.
 
 Delivery-report webhooks POST the full message object on each status change and are not
 signed; webhook parsing is an application responsibility for this outbound implementation.

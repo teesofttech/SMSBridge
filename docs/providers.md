@@ -1787,8 +1787,8 @@ A 2xx JSON response with an opaque `id` and `status` `created` returns
 `SmsDeliveryStatus.Accepted`; `sent` and `delivered` map to their matching
 statuses. `status` `failed` is a permanent failure that keeps the message ID.
 46elks does not document its error bodies, which are often plain text, so they
-are never copied into results or logs. HTTP 3xx (redirects are disabled) and
-4xx other than 408/429 are permanent rejections. HTTP 408/429/5xx, timeouts, ambiguous transport errors and
+are never copied into results or logs. HTTP 4xx other than 408/429 are
+permanent rejections; a 3xx is reported as possibly accepted. HTTP 408/429/5xx, timeouts, ambiguous transport errors and
 unexpected acknowledgements are reported as possibly accepted and suppress
 automatic failover, because 46elks offers no idempotency key. DNS resolution
 errors are transient and allow failover. Headers are redacted in factory logs and
@@ -1841,7 +1841,7 @@ present, `code: "BSNG-0000"` returns `SmsDeliveryStatus.Accepted`. A documented
 states these neither send nor charge, so they are permanent, except rate limiting
 (`BSNG-4003` / HTTP 429), which is transient and allows failover. A duplicate rejection
 (`BSNG-2012`, identical text to the same recipient within a minute) means an earlier copy
-was sent, so it is reported as possibly accepted and suppresses failover. Server errors (HTTP 5xx, `BSNG-4000/4001/5000/5001`),
+was sent, so it is reported as possibly accepted and suppresses failover. Server errors (HTTP 5xx, `BSNG-4000/4001/5000/5001`), HTTP 3xx,
 HTTP 408, timeouts, ambiguous transport errors and unexpected acknowledgements are reported
 as possibly accepted and suppress failover. Provider messages are never copied into results.
 Cost, currency and route metadata are not surfaced because `SmsSendResult` has no metadata.
@@ -1878,7 +1878,7 @@ removed and lists are rejected. `SmsMessage.From` overrides `SenderName` (at mos
 MultiTexter answers HTTP 200 for both outcomes. `status: 1` with a `msgid` returns
 `SmsDeliveryStatus.Accepted`. A negative `status` (documented: `-2` invalid email or
 password, `-6` invalid or empty recipient) is a permanent failure whose `ErrorCode` is the
-status value. HTTP 408/429/5xx, timeouts, ambiguous transport errors and unexpected bodies
+status value. HTTP 3xx/408/429/5xx, timeouts, ambiguous transport errors and unexpected bodies
 are reported as possibly accepted and suppress failover. Provider messages are never copied
 into results. Delivery reports and scheduling are outside this adapter's scope.
 
@@ -1916,7 +1916,7 @@ Sends are documented to answer HTTP 201 with a message ID, but no response body 
 documented. The adapter accepts any 2xx with a `messageid` (or `messageId`): `SENT`
 returns `Sent`, `DELIVERED` returns `Delivered`, and any other or missing status returns `Accepted`.
 `REJECTED`, `EXPIRED` and `UNDELIVERABLE` are permanent failures that keep the ID.
-HTTP 3xx and 4xx (other than 408/429) without a message ID are permanent rejections; documented codes such as `4004` (invalid
+HTTP 4xx (other than 408/429) without a message ID are permanent rejections, and a 3xx is reported as possibly accepted; documented codes such as `4004` (invalid
 destination), `4011` (not authenticated), `4021` (insufficient credit) or `4034`
 (international not enabled) become `ErrorCode` when present in the body, otherwise the
 HTTP status is used. HTTP 408/429/5xx, timeouts, ambiguous transport errors and unexpected

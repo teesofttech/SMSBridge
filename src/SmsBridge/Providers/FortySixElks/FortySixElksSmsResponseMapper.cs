@@ -44,8 +44,9 @@ internal static class FortySixElksSmsResponseMapper
         if (httpStatus is 408 or 429 or >= 500)
             return Uncertain(provider, id, httpCode, transient: true);
         // 46elks error bodies are undocumented (often plain text) and are never copied into results.
-        // Redirects are disabled, so a 3xx never reached the send endpoint; other 4xx refuse the request.
-        if (id is null && httpStatus is >= 300 and < 500)
+        // A 4xx refuses the request. A 3xx is uncertain: redirects are not followed, but the endpoint
+        // may have processed the POST before redirecting.
+        if (id is null && httpStatus is >= 400 and < 500)
             return SmsSendResult.Failed(provider, httpCode, "46elks rejected the SMS request.");
         return Uncertain(provider, id, success ? null : httpCode, transient: false);
     }
