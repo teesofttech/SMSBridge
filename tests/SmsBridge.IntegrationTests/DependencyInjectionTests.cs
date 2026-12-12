@@ -79,6 +79,8 @@ public sealed class DependencyInjectionTests
     [InlineData(SmsProviderType.Gupshup, "UserId=2000123456|Password=secret|From=MYAPP")]
     [InlineData(SmsProviderType.Bandwidth, "AccountId=9900000|ClientId=client|ClientSecret=secret|ApplicationId=app|From=+15551113333")]
     [InlineData(SmsProviderType.Hubtel, "ClientId=id|ClientSecret=secret|From=MyApp")]
+    [InlineData(SmsProviderType.GatewayApi, "ApiToken=fixture|From=MyApp")]
+    [InlineData(SmsProviderType.GatewayApi, "ApiToken=fixture|From=MyApp|BaseUrl=https://messaging.gatewayapi.eu")]
     [InlineData(SmsProviderType.MNotify, "ApiKey=key|Sender=MyApp")]
     [InlineData(SmsProviderType.WigalFrog, "ApiKey=key|Username=user|SenderId=MyApp")]
     [InlineData(SmsProviderType.Textbelt, "ApiKey=key")]

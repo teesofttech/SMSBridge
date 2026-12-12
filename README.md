@@ -390,6 +390,7 @@ See the [provider setup guide](https://teesofttech.github.io/SMSBridge/providers
 | Sendly | Unreleased |
 | Telerivet | Unreleased |
 | Hubtel (Quick Send SMS) | Unreleased |
+| GatewayAPI (Mobile Messaging SMS/RCS) | Unreleased |
 
 ---
 

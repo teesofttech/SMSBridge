@@ -1648,3 +1648,85 @@ See the [Quick Send reference](https://developers.hubtel.com/docs/api/v1/sms/sen
 [response codes](https://developers.hubtel.com/docs/api/v1/sms) and
 [contract verification notes](hubtel-contract-verification.html).
 Tests use mocked responses; no live Hubtel send has been performed.
+
+
+## GatewayAPI
+
+**Unreleased:** available in source; not included in the published NuGet release.
+
+This adapter uses the current **Mobile Messaging API**, revising issue #46's
+legacy REST scope. GatewayAPI chooses SMS or RCS according to account settings,
+recipient capabilities and network. A send does not guarantee SMS transport.
+
+```csharp
+.UseGatewayApi("gatewayapi", o =>
+{
+    o.ApiToken = configuration["GatewayApi:ApiToken"];
+    o.From = "MyApp";
+    // EU accounts must use their matching endpoint and credentials:
+    // o.BaseUrl = "https://messaging.gatewayapi.eu";
+})
+```
+
+For configuration-based registration:
+
+```json
+{
+  "SmsBridge": {
+    "DefaultProvider": "gatewayapi",
+    "Providers": {
+      "gatewayapi": {
+        "Type": "GatewayApi",
+        "From": "MyApp",
+        "BaseUrl": "https://messaging.gatewayapi.com"
+      }
+    }
+  }
+}
+```
+
+Supply `ApiToken` through user secrets, a managed secret store, or
+`SmsBridge__Providers__gatewayapi__ApiToken`. Do not include the `Token` prefix.
+The same fields also bind beneath the provider's `Settings` section.
+`BaseUrl` defaults to `https://messaging.gatewayapi.com`; only that origin and
+`https://messaging.gatewayapi.eu` are supported.
+
+The adapter sends one JSON object to `POST /mobile/single` with `sender`,
+`message` and a numeric `recipient`, authenticated through
+`Authorization: Token {ApiToken}`. Recipients must be international digits with
+an optional leading `+`, no leading zero, at most 15 digits and numeric value
+greater than 1000. Lists and national-number conversion are not supported.
+`SmsMessage.From` overrides the configured sender. The API accepts sender lengths
+of 3–18 characters; downstream SMS routes normally limit this to 11 alphanumeric
+or 15 numeric characters. Use a sender approved for the destination.
+
+UTF-8 message text is limited to 39,015 Unicode characters. GatewayAPI detects
+the transmission encoding automatically. No legacy `encoding`, `recipients`
+array, `callback_url`, message class or numeric `ids` response is used.
+
+For optional application-controlled webhook correlation, set
+`SmsMessage.Metadata["GatewayApi.Reference"]`. A nonblank value is sent as
+`reference`. It is a correlation value, not an idempotency key; repeating it can
+submit another message. Use an opaque value without phone numbers or message text.
+
+HTTP `202` with a nonblank string `msg_id` and matching numeric `recipient`
+returns `SmsDeliveryStatus.Accepted`. IDs are opaque strings: callers must not
+assume integers or a permanently fixed ULID format. HTTP 400/403/422 are request
+rejections unless the response contains conflicting acceptance evidence. Provider
+validation details may echo submitted input, so raw error bodies are not returned
+or logged. HTTP 408/429/5xx, timeouts, ambiguous transport errors and unexpected
+acknowledgements suppress automatic failover because acceptance is uncertain.
+DNS resolution errors are transient and allow failover. Headers are redacted in
+factory logs and automatic redirects are disabled.
+
+Delivery reporting requires webhooks configured in the GatewayAPI dashboard.
+There is no per-message callback URL or status-polling endpoint. Insufficient
+credit can produce a later `REJECTED` event after a successful `202` submission.
+Applications must verify webhook HMAC signatures against the raw body before
+processing events. This outbound adapter does not register a GatewayAPI webhook
+parser or verifier; delivery-event handling remains in the application.
+
+See the [Messaging API overview](https://gatewayapi.com/docs/message/overview/),
+[current OpenAPI schema](https://messaging.gatewayapi.com/openapi.json) and
+[contract verification notes](gatewayapi-contract-verification.html).
+No live sends were performed.
