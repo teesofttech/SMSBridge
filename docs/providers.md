@@ -1597,3 +1597,54 @@ permanent.
 Official reference: [Telerivet REST API](https://telerivet.com/api/rest)
 ([send a message](https://telerivet.com/api/rest/curl#Project.sendMessage)).
 Tests use mocked responses; no live Telerivet send has been performed.
+
+
+## Hubtel
+
+**Unreleased:** available in source; not included in the published NuGet release.
+
+```csharp
+.UseHubtel("hubtel", o =>
+{
+    o.ClientId = configuration["Hubtel:ClientId"];
+    o.ClientSecret = configuration["Hubtel:ClientSecret"];
+    o.From = "MyApp";
+    // Set the HTTPS origin assigned to your SMS account if different:
+    // o.BaseUrl = "https://sms.hubtel.com";
+})
+```
+
+Configuration registration uses `Type = Hubtel`, `ClientId`, `ClientSecret`,
+`From` and optional `BaseUrl`, either alongside `Type` or under `Settings`.
+Keep credentials in user secrets, environment variables or a managed secret store.
+For example, use `SmsBridge__Providers__hubtel__ClientSecret`.
+
+The adapter implements issue #47's Quick Send GET API at
+`{BaseUrl}/v1/messages/send`, with URL-encoded `clientid`, `clientsecret`, `from`,
+`to` and `content` query parameters. `BaseUrl` defaults to the issue's
+`https://devp-sms03726-api.hubtel.com`; that hostname has not been verified with
+live credentials. Confirm the correct host for your account before sending.
+Current business documentation lists `https://sms.hubtel.com`.
+The base URL must be an HTTPS origin without user info, path, query or fragment.
+
+Use an approved sender of at most 11 characters. `SmsMessage.From` overrides the
+configured sender. Recipients use international digits without the leading `+`.
+No national-number conversion is performed. One recipient is submitted per call.
+
+A numeric SMS `status` of `0` plus a valid `messageId` on HTTP 2xx maps to
+`Accepted`, not handset delivery. Documented nonzero rejection codes are permanent
+failures even on HTTP 201. Missing, malformed, unknown or contradictory responses
+retain uncertain acceptance. HTTP 408, 429, 5xx, timeouts and ambiguous connection
+failures are transient and may have been accepted, suppressing automatic failover.
+DNS resolution failures are transient and permit failover.
+
+Hubtel recommends POST to avoid URL credentials, but this adapter follows the
+issue's explicit GET scope. Factory HTTP logging and automatic redirects are
+disabled. Application proxies and custom HTTP instrumentation must also avoid
+recording these URLs: they contain credentials, destination and message content.
+No Hubtel webhook parser is included.
+
+See the [Quick Send reference](https://developers.hubtel.com/docs/api/v1/sms/send-sms-quick),
+[response codes](https://developers.hubtel.com/docs/api/v1/sms) and
+[contract verification notes](hubtel-contract-verification.html).
+Tests use mocked responses; no live Hubtel send has been performed.

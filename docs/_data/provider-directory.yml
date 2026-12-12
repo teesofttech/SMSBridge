@@ -48,6 +48,9 @@ providers:
   - name: "Gupshup"
     id: gupshup
     availability: nuget
+  - name: "Hubtel (Quick Send SMS)"
+    id: hubtel
+    availability: unreleased
   - name: "Infobip"
     id: infobip
     availability: nuget

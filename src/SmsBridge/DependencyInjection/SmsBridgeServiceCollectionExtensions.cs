@@ -90,6 +90,8 @@ public static class SmsBridgeServiceCollectionExtensions
                 builder.UseGupshup(name, config => BindProviderConfiguration(section, config)),
             [SmsProviderType.Bandwidth] = static (builder, name, section) =>
                 builder.UseBandwidth(name, config => BindProviderConfiguration(section, config)),
+            [SmsProviderType.Hubtel] = static (builder, name, section) =>
+                builder.UseHubtel(name, config => BindProviderConfiguration(section, config)),
             [SmsProviderType.MNotify] = static (builder, name, section) =>
                 builder.UseMNotify(name, config => BindProviderConfiguration(section, config)),
             [SmsProviderType.WigalFrog] = static (builder, name, section) =>

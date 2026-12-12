@@ -50,5 +50,6 @@ public enum SmsProviderType
     Gupshup = 45,
     SmsPortal = 46,
     Sendly = 47,
-    Telerivet = 48
+    Telerivet = 48,
+    Hubtel = 49
 }
