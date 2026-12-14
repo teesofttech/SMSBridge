@@ -60,5 +60,6 @@ public enum SmsProviderType
     FireText = 55,
     SignalWire = 56,
     Telesign = 57,
-    Sendchamp = 58
+    Sendchamp = 58,
+    SmsBoosting = 59
 }

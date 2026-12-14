@@ -398,6 +398,7 @@ See the [provider setup guide](https://teesofttech.github.io/SMSBridge/providers
 | FireText | Unreleased |
 | SignalWire | Unreleased |
 | Telesign | Unreleased |
+| SMSBoosting | Unreleased |
 | Sendchamp | Unreleased |
 
 ---
