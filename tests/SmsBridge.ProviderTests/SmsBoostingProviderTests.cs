@@ -69,7 +69,7 @@ public sealed class SmsBoostingProviderTests
     }
 
     [Theory]
-    [InlineData("1202555")]
+    [InlineData("120255")]
     [InlineData("+0123456789")]
     [InlineData("+1202555012a")]
     [InlineData("+12025550123456789")]
