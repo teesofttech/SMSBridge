@@ -2078,3 +2078,42 @@ Headers are redacted and redirects are disabled.
 See [Send SMS](https://sendchamp.readme.io/reference/send-sms-api),
 [error codes](https://sendchamp.readme.io/reference/error-codes-1) and the
 [contract verification notes](sendchamp-contract-verification.html). No live sends were performed.
+
+## SMSBoosting
+
+```csharp
+services.AddSmsBridge(opts =>
+    {
+        opts.DefaultProvider = "smsboosting";
+        opts.Providers["smsboosting"] = new SmsProviderOptions { Type = SmsProviderType.SmsBoosting };
+    })
+    .UseSmsBoosting("smsboosting", o =>
+    {
+        o.ApiKey = configuration["SmsBoosting:ApiKey"];
+        o.From = "MyApp";
+        // o.SmsType = "otp";
+        // o.BaseUrl = "https://login.smsboosting.com/sms-boot/sms/boosting/v1";
+    });
+```
+
+Configuration uses `Type = SmsBoosting` with `ApiKey`, `From` and optional `SmsType`
+and `BaseUrl`. The key is a workspace interface key (type API); do not include the
+`Bearer` prefix.
+
+The adapter sends one JSON `POST {BaseUrl}/messages/simple` with
+`Authorization: Bearer {ApiKey}` and `numbers` (the single E.164 recipient without the
+leading `+`), `content`, plus optional `from` and `smstype`. `SmsMessage.From` overrides
+`From`. Destination-market sender rules and routing are applied upstream, so SMSBoosting
+is useful as an additional route for selected destinations without replacing an existing
+provider.
+
+Responses use a Jeecg-style envelope `{ success, code, message, result }`. A send is
+accepted only when `success` is true, the HTTP status is 2xx and `result` carries a query
+id (`id`, `messageId`, `msgId` or `queryId`); that id can be used with the documented
+`POST /status` lookup. `success: false` is a permanent rejection reported with the
+envelope `code`. HTTP 408/429/5xx are transient, and 408/5xx are reported as possibly
+accepted to suppress duplicate delivery on failover. Unexpected acknowledgements and
+transport errors are also reported as possibly accepted. Headers are redacted and
+redirects are disabled so the Bearer key cannot be replayed to another host.
+
+See `https://smsboosting.com`. No live sends were performed for this adapter.

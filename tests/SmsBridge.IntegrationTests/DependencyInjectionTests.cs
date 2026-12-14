@@ -91,6 +91,7 @@ public sealed class DependencyInjectionTests
     [InlineData(SmsProviderType.SignalWire, "SpaceName=acme|ProjectId=project-id|ApiToken=token|From=+15551234567")]
     [InlineData(SmsProviderType.Telesign, "CustomerId=customer|ApiKey=key")]
     [InlineData(SmsProviderType.Sendchamp, "ApiKey=key|Sender=Sendchamp|Route=dnd")]
+    [InlineData(SmsProviderType.SmsBoosting, "ApiKey=key|From=MyApp")]
     [InlineData(SmsProviderType.MNotify, "ApiKey=key|Sender=MyApp")]
     [InlineData(SmsProviderType.WigalFrog, "ApiKey=key|Username=user|SenderId=MyApp")]
     [InlineData(SmsProviderType.Textbelt, "ApiKey=key")]
@@ -1022,6 +1023,28 @@ public sealed class DependencyInjectionTests
         var act = () => resolver.Resolve(SmsProviderType.MessageBird);
 
         act.Should().Throw<SmsBridgeException>().WithMessage("*No webhook parser is registered*");
+    }
+
+
+    [Fact]
+    public void ISmsClient_CanBeResolvedFromDI_WithSmsBoosting()
+    {
+        var services = new ServiceCollection();
+        services.AddLogging();
+
+        services.AddSmsBridge(opts =>
+            {
+                opts.DefaultProvider = "smsboosting";
+                opts.Providers["smsboosting"] = new SmsProviderOptions { Type = SmsProviderType.SmsBoosting };
+            })
+            .UseSmsBoosting("smsboosting", o =>
+            {
+                o.ApiKey = "key";
+                o.From = "MyApp";
+            });
+
+        var provider = services.BuildServiceProvider();
+        provider.GetRequiredService<ISmsClient>().Should().NotBeNull();
     }
 
     private sealed class CustomTwilioWebhookParser : ISmsWebhookParser
