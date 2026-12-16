@@ -62,5 +62,6 @@ internal static class HttpClientNames
     public const string Sendchamp = "SmsBridge.Sendchamp";
     public const string SmsBoosting = "SmsBridge.SmsBoosting";
     public const string Clickatell = "SmsBridge.Clickatell";
+    public const string SmsLive247 = "SmsBridge.SmsLive247";
     public const string BandwidthOAuth = "SmsBridge.Bandwidth.OAuth";
 }

@@ -62,5 +62,6 @@ public enum SmsProviderType
     Telesign = 57,
     Sendchamp = 58,
     SmsBoosting = 59,
-    Clickatell = 60
+    Clickatell = 60,
+    SmsLive247 = 61
 }

@@ -93,6 +93,7 @@ public sealed class DependencyInjectionTests
     [InlineData(SmsProviderType.Sendchamp, "ApiKey=key|Sender=Sendchamp|Route=dnd")]
     [InlineData(SmsProviderType.SmsBoosting, "ApiKey=key|From=MyApp")]
     [InlineData(SmsProviderType.Clickatell, "ApiKey=key")]
+    [InlineData(SmsProviderType.SmsLive247, "ApiKey=key|SenderId=MyBrand")]
     [InlineData(SmsProviderType.MNotify, "ApiKey=key|Sender=MyApp")]
     [InlineData(SmsProviderType.WigalFrog, "ApiKey=key|Username=user|SenderId=MyApp")]
     [InlineData(SmsProviderType.Textbelt, "ApiKey=key")]
