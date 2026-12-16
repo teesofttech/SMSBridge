@@ -64,5 +64,6 @@ public enum SmsProviderType
     SmsBoosting = 59,
     Clickatell = 60,
     SmsLive247 = 61,
-    Eudor = 62
+    Eudor = 62,
+    Sendozi = 63
 }
