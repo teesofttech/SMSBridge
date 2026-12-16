@@ -112,6 +112,8 @@ public static class SmsBridgeServiceCollectionExtensions
                 builder.UseSendchamp(name, config => BindProviderConfiguration(section, config)),
             [SmsProviderType.SmsBoosting] = static (builder, name, section) =>
                 builder.UseSmsBoosting(name, config => BindProviderConfiguration(section, config)),
+            [SmsProviderType.Clickatell] = static (builder, name, section) =>
+                builder.UseClickatell(name, config => BindProviderConfiguration(section, config)),
             [SmsProviderType.MNotify] = static (builder, name, section) =>
                 builder.UseMNotify(name, config => BindProviderConfiguration(section, config)),
             [SmsProviderType.WigalFrog] = static (builder, name, section) =>
