@@ -2117,3 +2117,147 @@ transport errors are also reported as possibly accepted. Headers are redacted an
 redirects are disabled so the Bearer key cannot be replayed to another host.
 
 See `https://smsboosting.com`. No live sends were performed for this adapter.
+
+## Clickatell
+
+{% include provider-availability.html id="clickatell" %}
+
+```csharp
+.UseClickatell("clickatell", o =>
+{
+    o.ApiKey = configuration["Clickatell:ApiKey"];
+    // o.From = "+15550001111";   // optional two-way number; required for two-way in the USA
+})
+```
+
+Configuration uses `Type = Clickatell` with `ApiKey` and optional `From`. Use the
+integration API key from the Clickatell portal as-is; the One API sends it as the raw
+`Authorization` header value, without a `Bearer` prefix.
+
+The adapter sends one JSON `POST https://platform.clickatell.com/v1/message` with
+`messages` holding a single `{ channel: "sms", to, content }` item, plus `from` when set.
+`SmsMessage.To` must be international, such as `+27821234567`; the `+` is removed and lists
+are rejected. `SmsMessage.From` overrides `From`; a `+`-prefixed number is sent without the
+`+`, like the recipient, and a blank `From` setting means no sender.
+
+HTTP 202 with `accepted: true` and an `apiMessageId` returns success with status
+`Accepted`; the `apiMessageId` is the ID used for status queries. Clickatell error codes are
+kept in `ErrorCode` (for example `25` invalid recipient, `20` insufficient balance, `1`
+invalid API key); their descriptions are not copied. A message returned with
+`accepted: false` is a permanent failure. Error `43` (rate limit) is transient
+and allows failover. Errors `18`/`19`, HTTP 408/429/5xx, timeouts, ambiguous transport
+errors, a 3xx and unexpected acknowledgements are reported as possibly accepted and suppress
+failover. Other 4xx responses are permanent. Headers are redacted and redirects are disabled.
+
+See the [One API reference](https://help.clickatell.com/developers-api-reference/reference/one-api),
+[status codes and errors](https://help.clickatell.com/developers-documentation/channels/whatsapp-and-sms-one-api/status-codes-and-errors)
+and the [contract verification notes](clickatell-contract-verification.html). No live sends were performed.
+
+## SMSLive247
+
+{% include provider-availability.html id="smslive247" %}
+
+```csharp
+.UseSmsLive247("smslive247", o =>
+{
+    o.ApiKey = configuration["SmsLive247:ApiKey"];
+    o.SenderId = "MyBrand";
+})
+```
+
+Configuration uses `Type = SmsLive247` with `ApiKey` and `SenderId`. Copy the Developer API
+Key from My Account > Account Details; do not include the `Bearer` prefix.
+
+The adapter sends one JSON `POST https://api.smslive247.com/api/v5/sms` with
+`Authorization: Bearer {ApiKey}` and `senderID`, `messageText` and `phoneNumber`.
+`SmsMessage.To` must be international, such as `+2348012345678`; the phone number format is
+not documented, so the international digits are sent without the `+`. `SmsMessage.From`
+overrides `SenderId`.
+
+HTTP 2xx with a `messageID` (at the top level or under `data`) returns success with status
+`Accepted`. HTTP 401 and other 4xx responses are permanent, as is a 2xx carrying the
+documented error envelope (`code` 400 to 599 and no `messageID`). No rate-limit response is
+documented, so HTTP 408/429/5xx, timeouts, ambiguous transport errors, a 3xx and
+acknowledgements without a `messageID` are reported as possibly accepted and suppress
+failover. Headers are redacted and redirects are disabled.
+
+See the [API reference](https://smslive247api.readme.io/v5.0/reference/introduction) and the
+[contract verification notes](smslive247-contract-verification.html). No live sends were performed.
+
+## Eudor
+
+{% include provider-availability.html id="eudor" %}
+
+```csharp
+.UseEudor("eudor", o =>
+{
+    o.BaseUrl = configuration["Eudor:BaseUrl"];   // the API host shared during integration
+    o.ApiKey = configuration["Eudor:ApiKey"];
+    o.SenderId = "BANKXYZ";
+})
+```
+
+Configuration uses `Type = Eudor` with `BaseUrl`, `ApiKey` and `SenderId`. Eudor shares the
+API host during onboarding, so `BaseUrl` is required and must be an absolute HTTPS URL
+without credentials, query or fragment; surrounding whitespace, a trailing `/` and a trailing
+`/v1` are removed, so a host shared as `https://host/v1` works.
+Do not include the `Bearer` prefix in `ApiKey`.
+When IP whitelisting is enabled, requests must come from a whitelisted server.
+
+The adapter sends one JSON `POST {BaseUrl}/v1/sms/send` (the transactional single-recipient
+operation, which reaches numbers on DND) with `Authorization: Bearer {ApiKey}` and `ref_id`,
+`sender_id`, `recipient`, `message` and `unicode`. `ref_id` is a fresh random 15-character
+reference for every request. `unicode` is set when the text is outside the GSM-7 alphabet.
+`SmsMessage.To` must be international, such as `+2348012345678`. `SmsMessage.From` overrides
+`SenderId`.
+
+`status: "success"` with a `request_id` returns success with status `Accepted`; the
+`request_id` is the ID used for delivery reports. `status` `failed` or `error`, HTTP 400 and
+401 are permanent, with the documented `error` token (such as `invalid_recipient`) in
+`ErrorCode`. HTTP 429 with Eudor's error body is the documented rate limit, so it is
+transient and allows failover. HTTP 409 (reused `ref_id`), a 429 without that body, 408/5xx, timeouts, ambiguous transport errors, a 3xx and
+unexpected acknowledgements are reported as possibly accepted and suppress failover.
+Headers are redacted and redirects are disabled.
+
+See the [Bulk SMS API v1.1](https://www.eudorng.com/docs/eudor-bulk-sms-api.pdf) and the
+[contract verification notes](eudor-contract-verification.html). No live sends were performed.
+
+## Sendozi
+
+{% include provider-availability.html id="sendozi" %}
+
+```csharp
+.UseSendozi("sendozi", o =>
+{
+    o.ApiKey = configuration["Sendozi:ApiKey"];   // sk_test_… or sk_live_…
+    o.Sender = "MyBrand";                          // approved sender ID, up to 11 characters
+    o.Route = "transactional";                     // transactional or promotional (required)
+})
+```
+
+Configuration uses `Type = Sendozi` with `ApiKey`, `Sender` and `Route`. The key needs the
+`messages:send` scope; `sk_test_` keys use the sandbox and `sk_live_` keys send live
+messages on the same host. Sendozi has no default route, so `Route` is required.
+
+The adapter sends one JSON `POST https://api.sendozi.com/v1/sms/send` with
+`Authorization: Bearer {ApiKey}`, a fresh `Idempotency-Key` per request, and `sender`,
+`recipient`, `message` and `route`. Sendozi delivers to Nigerian mobile numbers only:
+`SmsMessage.To` must be `+234` followed by a number on the 070, 071, 080, 081, 090 or 091
+ranges (0700 and 0800 numbers are rejected). Other numbers fail locally without a request.
+`SmsMessage.From` overrides `Sender`. Live promotional messages are only sent between 08:30
+and 19:30 WAT; Sendozi queues sends outside that window.
+
+HTTP 202 with `success: true` and a `data.message_id` returns success; `status: "queued"`
+maps to `Queued`. Sendozi returns `message_id` only when the recipient was accepted, so a
+batch with `accepted_count: 0` is a permanent `recipient_not_accepted` failure, and a batch
+without a `message_id` otherwise is reported as possibly accepted with the `batch_id`. Sendozi error codes are
+kept in `ErrorCode` (for example `invalid_recipient`, `insufficient_balance`,
+`sender_id_not_approved`); their messages are not copied. 400, 401, 403, 404, 405 and 413
+are permanent. 429 `rate_limit_exceeded` is a documented refusal, so it is transient and
+allows failover. 409 `idempotency_conflict`, any other 429, 408/5xx, timeouts, ambiguous transport errors,
+a 3xx and unexpected acknowledgements are reported as possibly accepted and suppress
+failover. Headers are redacted and redirects are disabled.
+
+See the [SMS API](https://sendozi.com/docs/sms-api), [errors](https://sendozi.com/docs/errors),
+[rate limits](https://sendozi.com/docs/rate-limits) and the
+[contract verification notes](sendozi-contract-verification.html). No live sends were performed.

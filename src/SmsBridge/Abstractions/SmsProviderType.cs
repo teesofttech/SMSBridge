@@ -61,5 +61,9 @@ public enum SmsProviderType
     SignalWire = 56,
     Telesign = 57,
     Sendchamp = 58,
-    SmsBoosting = 59
+    SmsBoosting = 59,
+    Clickatell = 60,
+    SmsLive247 = 61,
+    Eudor = 62,
+    Sendozi = 63
 }

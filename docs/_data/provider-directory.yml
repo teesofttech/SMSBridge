@@ -30,6 +30,9 @@ providers:
   - name: "Celcom Africa"
     id: celcom-africa
     availability: nuget
+  - name: "Clickatell"
+    id: clickatell
+    availability: unreleased
   - name: "ClickSend"
     id: clicksend
     availability: nuget
@@ -48,6 +51,9 @@ providers:
   - name: "eSMS Africa"
     id: esms-africa
     availability: nuget
+  - name: "Eudor"
+    id: eudor
+    availability: unreleased
   - name: "Exotel"
     id: exotel
     availability: nuget
@@ -114,6 +120,9 @@ providers:
   - name: "Sendly"
     id: sendly
     availability: unreleased
+  - name: "Sendozi"
+    id: sendozi
+    availability: unreleased
   - name: "seven.io"
     id: sevenio
     availability: nuget
@@ -123,6 +132,9 @@ providers:
   - name: "Sinch"
     id: sinch
     availability: nuget
+  - name: "SMSLive247"
+    id: smslive247
+    availability: unreleased
   - name: "SMSPortal (REST v3)"
     id: smsportal
     availability: unreleased

@@ -112,6 +112,14 @@ public static class SmsBridgeServiceCollectionExtensions
                 builder.UseSendchamp(name, config => BindProviderConfiguration(section, config)),
             [SmsProviderType.SmsBoosting] = static (builder, name, section) =>
                 builder.UseSmsBoosting(name, config => BindProviderConfiguration(section, config)),
+            [SmsProviderType.Clickatell] = static (builder, name, section) =>
+                builder.UseClickatell(name, config => BindProviderConfiguration(section, config)),
+            [SmsProviderType.SmsLive247] = static (builder, name, section) =>
+                builder.UseSmsLive247(name, config => BindProviderConfiguration(section, config)),
+            [SmsProviderType.Eudor] = static (builder, name, section) =>
+                builder.UseEudor(name, config => BindProviderConfiguration(section, config)),
+            [SmsProviderType.Sendozi] = static (builder, name, section) =>
+                builder.UseSendozi(name, config => BindProviderConfiguration(section, config)),
             [SmsProviderType.MNotify] = static (builder, name, section) =>
                 builder.UseMNotify(name, config => BindProviderConfiguration(section, config)),
             [SmsProviderType.WigalFrog] = static (builder, name, section) =>

@@ -400,6 +400,10 @@ See the [provider setup guide](https://teesofttech.github.io/SMSBridge/providers
 | Telesign | Unreleased |
 | SMSBoosting | Unreleased |
 | Sendchamp | Unreleased |
+| Clickatell (One API) | Unreleased |
+| SMSLive247 | Unreleased |
+| Eudor | Unreleased |
+| Sendozi | Unreleased |
 
 ---
 
