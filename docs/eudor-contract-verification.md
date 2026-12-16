@@ -32,8 +32,9 @@ Errors are HTTP 400 (bad request), 401 (invalid key or non-whitelisted IP), 409 
 `ref_id`), 429 (rate limit, with `X-RateLimit-Limit` and `X-RateLimit-Remaining`) and 500.
 The error body is `{ error, error_description }`; the `error` token (such as
 `invalid_recipient`) is kept in `ErrorCode` and the description, which echoes the
-recipient, is not copied. 400 and 401 are permanent. 429 is a refusal, so it is transient and
-allows failover. Because every request gets a new `ref_id`, a 409 means an earlier request
+recipient, is not copied. 400 and 401 are permanent. A 429 with Eudor's error body is a refusal, so it is
+transient and allows failover; a 429 without it may come from a gateway, so it is transient
+and reported as possibly accepted. Because every request gets a new `ref_id`, a 409 means an earlier request
 with that reference may have been accepted, so it is reported as possibly accepted. 408,
 5xx, timeouts and transport errors other than DNS failure suppress failover. Redirects are
 not followed, and a 3xx is reported as possibly accepted.

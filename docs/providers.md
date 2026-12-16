@@ -2214,8 +2214,8 @@ reference for every request. `unicode` is set when the text is outside the GSM-7
 `status: "success"` with a `request_id` returns success with status `Accepted`; the
 `request_id` is the ID used for delivery reports. `status` `failed` or `error`, HTTP 400 and
 401 are permanent, with the documented `error` token (such as `invalid_recipient`) in
-`ErrorCode`. HTTP 429 is the documented rate limit, so it is transient and allows failover.
-HTTP 409 (reused `ref_id`), 408/5xx, timeouts, ambiguous transport errors, a 3xx and
+`ErrorCode`. HTTP 429 with Eudor's error body is the documented rate limit, so it is
+transient and allows failover. HTTP 409 (reused `ref_id`), a 429 without that body, 408/5xx, timeouts, ambiguous transport errors, a 3xx and
 unexpected acknowledgements are reported as possibly accepted and suppress failover.
 Headers are redacted and redirects are disabled.
 
@@ -2254,7 +2254,7 @@ without a `message_id` otherwise is reported as possibly accepted with the `batc
 kept in `ErrorCode` (for example `invalid_recipient`, `insufficient_balance`,
 `sender_id_not_approved`); their messages are not copied. 400, 401, 403, 404, 405 and 413
 are permanent. 429 `rate_limit_exceeded` is a documented refusal, so it is transient and
-allows failover. 409 `idempotency_conflict`, 408/5xx, timeouts, ambiguous transport errors,
+allows failover. 409 `idempotency_conflict`, any other 429, 408/5xx, timeouts, ambiguous transport errors,
 a 3xx and unexpected acknowledgements are reported as possibly accepted and suppress
 failover. Headers are redacted and redirects are disabled.
 

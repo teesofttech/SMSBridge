@@ -46,10 +46,11 @@ internal static class SendoziSmsResponseMapper
             return SmsSendResult.Failed(provider, errorCode, "Sendozi rejected the SMS request.");
         var code = errorCode ?? httpStatus.ToString(CultureInfo.InvariantCulture);
         // Documented 429 rate_limit_exceeded refuses the request and carries Retry-After.
-        if (httpStatus == 429)
+        if (httpStatus == 429 && errorCode == "rate_limit_exceeded")
             return SmsSendResult.Failed(provider, code, "Sendozi rate-limited the SMS request.", isTransient: true);
-        // 5xx (queue_unavailable, wallet_unavailable, provider_not_configured, internal_error) and 408.
-        if (httpStatus is 408 or >= 500)
+        // 5xx (queue_unavailable, wallet_unavailable, provider_not_configured, internal_error), 408,
+        // and a 429 without the documented body, which may come from a gateway.
+        if (httpStatus is 408 or 429 or >= 500)
             return Uncertain(provider, code, transient: true);
         // 409 idempotency_conflict: the key was already used by a request that may have been accepted.
         if (httpStatus == 409)

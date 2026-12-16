@@ -24,10 +24,11 @@ internal static class EudorSmsResponseMapper
             return SmsSendResult.Failed(provider, error ?? status, "Eudor rejected the SMS request.");
 
         var code = error ?? httpStatus.ToString(CultureInfo.InvariantCulture);
-        // Documented 429: the per-client rate limit refuses the request.
-        if (httpStatus == 429)
+        // Documented 429 with Eudor's error body: the per-client rate limit refuses the request.
+        if (httpStatus == 429 && error is not null)
             return SmsSendResult.Failed(provider, code, "Eudor rate-limited the SMS request.", isTransient: true);
-        if (httpStatus is 408 or >= 500)
+        // 408, 5xx, and a 429 without Eudor's error body, which may come from a gateway.
+        if (httpStatus is 408 or 429 or >= 500)
             return Uncertain(provider, code, transient: true);
         // Documented 409: the ref_id was already used, so an earlier request may have been accepted.
         if (httpStatus == 409)

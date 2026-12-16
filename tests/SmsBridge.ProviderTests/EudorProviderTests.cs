@@ -17,7 +17,7 @@ public sealed class EudorProviderTests
 {
     private const string BaseUrl = "https://sms.eudor.example";
     private const string Endpoint = BaseUrl + "/v1/sms/send";
-    private const string ApiKey = "eudor_fixture_key-123";
+    private const string ApiKey = "test-api-key";
     private const string Recipient = "+2348012345678";
     private const string MessageBody = "Hello from SMSBridge 🌍";
 
@@ -89,7 +89,8 @@ public sealed class EudorProviderTests
     [Theory]
     [InlineData(400, """{"error":"invalid_recipient","error_description":"Recipient +2348012345678 is invalid."}""", false, false, "invalid_recipient")]
     [InlineData(401, "Unauthorised private", false, false, "401")]
-    [InlineData(429, "{}", true, false, "429")]
+    [InlineData(429, """{"error":"rate_limited","error_description":"Too many requests"}""", true, false, "rate_limited")]
+    [InlineData(429, "{}", true, true, "429")]
     [InlineData(200, "<html>private</html>", false, true, null)]
     [InlineData(500, "<html>private</html>", true, true, "500")]
     public async Task Send_HandlesErrorsAndMalformedResponses(int status, string body, bool transient, bool ambiguous, string? code)
@@ -251,7 +252,7 @@ public sealed class EudorProviderTests
     }
 
     [Theory]
-    [InlineData(400, """{"error":"invalid_recipient","error_description":"eudor_fixture_key-123 +2348012345678 private body"}""", false)]
+    [InlineData(400, """{"error":"invalid_recipient","error_description":"test-api-key +2348012345678 private body"}""", false)]
     [InlineData(500, "private body", true)]
     public async Task SendAsync_RegisteredClientRedactsLogsAndSuppressesUnsafeFailover(int httpStatus, string body, bool ambiguous)
     {

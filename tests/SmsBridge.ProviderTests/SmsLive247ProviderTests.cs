@@ -16,7 +16,7 @@ namespace SmsBridge.ProviderTests;
 public sealed class SmsLive247ProviderTests
 {
     private const string Endpoint = "https://api.smslive247.com/api/v5/sms";
-    private const string ApiKey = "MA-fc3bd57e-cbe6-4894-8f52-ec59d20fa807";
+    private const string ApiKey = "test-api-key";
     private const string Recipient = "+2348012345678";
     private const string MessageBody = "Hello from SMSBridge 🌍";
 
@@ -171,7 +171,7 @@ public sealed class SmsLive247ProviderTests
     }
 
     [Theory]
-    [InlineData(400, """{"code":400,"message":"MA-fc3bd57e-cbe6-4894-8f52-ec59d20fa807 +2348012345678 private body"}""", false)]
+    [InlineData(400, """{"code":400,"message":"test-api-key +2348012345678 private body"}""", false)]
     [InlineData(500, "private body", true)]
     public async Task SendAsync_RegisteredClientRedactsLogsAndSuppressesUnsafeFailover(int httpStatus, string body, bool ambiguous)
     {

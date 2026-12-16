@@ -69,6 +69,20 @@ public sealed class EudorResponseMapperTests
         result.MayHaveBeenAccepted.Should().BeFalse();
     }
 
+    // A 429 without Eudor's { error, error_description } body may come from a gateway, so the
+    // refusal is not confirmed.
+    [Theory]
+    [InlineData("")]
+    [InlineData("<html>Too Many Requests</html>")]
+    [InlineData("{}")]
+    public void RateLimitWithoutEudorErrorBody_IsTransientAndUncertain(string body)
+    {
+        var result = Map(body, 429);
+        result.Success.Should().BeFalse();
+        result.IsTransientFailure.Should().BeTrue();
+        result.MayHaveBeenAccepted.Should().BeTrue();
+    }
+
     // 409 means the ref_id was already used: an earlier request with it may have been accepted.
     [Fact]
     public void DuplicateReference_IsUncertainAndNotTransient()

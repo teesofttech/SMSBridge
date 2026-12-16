@@ -92,6 +92,20 @@ public sealed class SendoziResponseMapperTests
         result.MayHaveBeenAccepted.Should().BeFalse();
     }
 
+    // Only the documented rate_limit_exceeded body is a confirmed refusal; a bare 429 from a
+    // gateway or an unknown body does not prove the request was refused.
+    [Theory]
+    [InlineData("")]
+    [InlineData("<html>Too Many Requests</html>")]
+    [InlineData("""{"success":false,"error":{"code":"something_else"}}""")]
+    public void UndocumentedRateLimit_IsTransientAndUncertain(string body)
+    {
+        var result = Map(body, 429);
+        result.Success.Should().BeFalse();
+        result.IsTransientFailure.Should().BeTrue();
+        result.MayHaveBeenAccepted.Should().BeTrue();
+    }
+
     [Theory]
     [InlineData(503, "queue_unavailable")]
     [InlineData(503, "DELIVERY_TEMPORARILY_UNAVAILABLE")]

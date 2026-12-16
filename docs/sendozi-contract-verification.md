@@ -36,7 +36,8 @@ copied. Documented refusals include `invalid_request`, `invalid_recipient`, `rec
 `message_policy_violation` (400), `unauthorized` and `api_key_expired` (401),
 `insufficient_balance`, `sender_id_not_approved`, `kyc_required` (403) and
 `payload_too_large` (413); these are permanent. `rate_limit_exceeded` (429, with
-`Retry-After`; 300 send requests per minute per workspace) is transient and allows failover.
+`Retry-After`; 300 send requests per minute per workspace) is transient and allows failover;
+a 429 without that code may come from a gateway, so it is transient and possibly accepted.
 `idempotency_conflict` (409) means the key was used by a request that may have been
 accepted, so it is reported as possibly accepted. 5xx (`queue_unavailable`,
 `wallet_unavailable`, `provider_not_configured`, `internal_error`), 408, timeouts and
