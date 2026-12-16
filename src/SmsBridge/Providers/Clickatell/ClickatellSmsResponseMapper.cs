@@ -30,8 +30,8 @@ internal static class ClickatellSmsResponseMapper
         // Errors 18/19 are internal errors (HTTP 500/503); 408, undocumented 429 and 5xx may follow processing.
         if (code is 18 or 19 || httpStatus is 408 or 429 or >= 500)
             return Uncertain(provider, id, codeText ?? httpCode, transient: true);
-        // A message explicitly not accepted, or a 4xx (400 validation, 401 key/IP, 402 balance, 404).
-        if (accepted == JsonValueKind.False && code is not null || httpStatus is >= 400 and < 500)
+        // A message that did not pass API validation, or a 4xx (400 validation, 401 key/IP, 402 balance, 404).
+        if (accepted == JsonValueKind.False || httpStatus is >= 400 and < 500)
             return SmsSendResult.Failed(provider, codeText ?? httpCode, "Clickatell rejected the SMS request.");
         // 2xx without a confirmed single acceptance, or a 3xx: redirects are not followed, but the
         // endpoint may have processed the POST before redirecting.

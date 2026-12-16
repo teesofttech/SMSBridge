@@ -141,6 +141,25 @@ public sealed class SendoziResponseMapperTests
     }
 
     [Fact]
+    public void NumericIds_AreRead()
+    {
+        var result = Map("""{"success":true,"data":{"message_id":123456,"batch_id":789,"status":"queued"}}""", 202);
+        result.Success.Should().BeTrue();
+        result.ProviderMessageId.Should().Be("123456");
+    }
+
+    // The error envelope on a 2xx is still an explicit refusal.
+    [Fact]
+    public void SuccessStatusWithErrorEnvelope_IsPermanentWithCode()
+    {
+        var result = Map("""{"success":false,"error":{"code":"insufficient_balance","message":"private"}}""", 200);
+        result.Success.Should().BeFalse();
+        result.ErrorCode.Should().Be("insufficient_balance");
+        result.ErrorMessage.Should().NotContain("private");
+        result.MayHaveBeenAccepted.Should().BeFalse();
+    }
+
+    [Fact]
     public void MalformedErrorCode_FallsBackToHttpCode()
     {
         var result = Map("""{"success":false,"error":{"code":"not a token!"}}""", 400);

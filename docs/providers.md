@@ -2143,7 +2143,8 @@ are rejected. `SmsMessage.From` overrides `From`; a `+`-prefixed number is sent 
 HTTP 202 with `accepted: true` and an `apiMessageId` returns success with status
 `Accepted`; the `apiMessageId` is the ID used for status queries. Clickatell error codes are
 kept in `ErrorCode` (for example `25` invalid recipient, `20` insufficient balance, `1`
-invalid API key); their descriptions are not copied. Error `43` (rate limit) is transient
+invalid API key); their descriptions are not copied. A message returned with
+`accepted: false` is a permanent failure. Error `43` (rate limit) is transient
 and allows failover. Errors `18`/`19`, HTTP 408/429/5xx, timeouts, ambiguous transport
 errors, a 3xx and unexpected acknowledgements are reported as possibly accepted and suppress
 failover. Other 4xx responses are permanent. Headers are redacted and redirects are disabled.
@@ -2174,7 +2175,8 @@ not documented, so the international digits are sent without the `+`. `SmsMessag
 overrides `SenderId`.
 
 HTTP 2xx with a `messageID` (at the top level or under `data`) returns success with status
-`Accepted`. HTTP 401 and other 4xx responses are permanent. No rate-limit response is
+`Accepted`. HTTP 401 and other 4xx responses are permanent, as is a 2xx carrying the
+documented error envelope (`code` 400 to 599 and no `messageID`). No rate-limit response is
 documented, so HTTP 408/429/5xx, timeouts, ambiguous transport errors, a 3xx and
 acknowledgements without a `messageID` are reported as possibly accepted and suppress
 failover. Headers are redacted and redirects are disabled.
@@ -2197,7 +2199,8 @@ See the [API reference](https://smslive247api.readme.io/v5.0/reference/introduct
 
 Configuration uses `Type = Eudor` with `BaseUrl`, `ApiKey` and `SenderId`. Eudor shares the
 API host during onboarding, so `BaseUrl` is required and must be an absolute HTTPS URL
-without credentials, query or fragment; surrounding whitespace and a trailing `/` are removed.
+without credentials, query or fragment; surrounding whitespace, a trailing `/` and a trailing
+`/v1` are removed, so a host shared as `https://host/v1` works.
 Do not include the `Bearer` prefix in `ApiKey`.
 When IP whitelisting is enabled, requests must come from a whitelisted server.
 

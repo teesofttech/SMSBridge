@@ -25,6 +25,7 @@ public sealed class EudorProviderTests
     [InlineData(null, "BANKXYZ", MessageBody, true)]
     [InlineData("MyBrand", "MyBrand", "Café £5 Ñoño {ok}", false)]
     [InlineData(null, "BANKXYZ", "Credited ₦5,000", true)]
+    [InlineData(null, "BANKXYZ", "Page\fbreak", false)]
     public async Task Send_PostsDocumentedJsonWithBearerAuth(string? from, string sender, string text, bool unicode)
     {
         using var handler = new MockHttpMessageHandler();
@@ -168,6 +169,8 @@ public sealed class EudorProviderTests
     [Theory]
     [InlineData(" https://api.client.example \n")]
     [InlineData("https://api.client.example/")]
+    [InlineData("https://api.client.example/v1")]
+    [InlineData("https://api.client.example/v1/")]
     public async Task Registration_NormalisesBaseUrl(string baseUrl)
     {
         using var handler = new MockHttpMessageHandler();
@@ -182,6 +185,23 @@ public sealed class EudorProviderTests
         using var sp = services.BuildServiceProvider();
         var result = await sp.GetRequiredService<ISmsClient>().SendAsync(Message());
         result.Success.Should().BeTrue();
+        handler.VerifyNoOutstandingExpectation();
+    }
+
+    [Fact]
+    public async Task Registration_KeepsAPathPrefix()
+    {
+        using var handler = new MockHttpMessageHandler();
+        handler.Expect(HttpMethod.Post, "https://gateway.client.example/eudor/v1/sms/send").Respond("application/json", EudorResponseMapperTests.Success);
+        var services = new ServiceCollection();
+        services.AddSmsBridge(o =>
+        {
+            o.DefaultProvider = "eudor";
+            o.Providers["eudor"] = new SmsProviderOptions { Type = SmsProviderType.Eudor };
+        }).UseEudor("eudor", o => { o.BaseUrl = "https://gateway.client.example/eudor"; o.ApiKey = ApiKey; o.SenderId = "BANKXYZ"; });
+        services.AddHttpClient("SmsBridge.Eudor").ConfigurePrimaryHttpMessageHandler(() => handler);
+        using var sp = services.BuildServiceProvider();
+        (await sp.GetRequiredService<ISmsClient>().SendAsync(Message())).Success.Should().BeTrue();
         handler.VerifyNoOutstandingExpectation();
     }
 

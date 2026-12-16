@@ -99,6 +99,17 @@ public sealed class ClickatellResponseMapperTests
         result.MayHaveBeenAccepted.Should().BeTrue();
     }
 
+    // "accepted" indicates whether the message passed API validation.
+    [Fact]
+    public void ExplicitlyNotAcceptedWithoutCode_IsPermanent()
+    {
+        var result = Map("""{"messages":[{"accepted":false,"to":"27821234567"}]}""", 202);
+        result.Success.Should().BeFalse();
+        result.ErrorCode.Should().Be("202");
+        result.IsTransientFailure.Should().BeFalse();
+        result.MayHaveBeenAccepted.Should().BeFalse();
+    }
+
     [Theory]
     [InlineData(404, "")]
     [InlineData(400, "not json")]

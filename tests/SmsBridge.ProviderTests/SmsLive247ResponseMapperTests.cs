@@ -56,6 +56,17 @@ public sealed class SmsLive247ResponseMapperTests
         result.MayHaveBeenAccepted.Should().BeFalse();
     }
 
+    // The documented error envelope { code, message, errors } is a refusal even on a 2xx.
+    [Fact]
+    public void SuccessStatusWithErrorEnvelope_IsPermanentWithCode()
+    {
+        var result = Map("""{"code":400,"message":"private","errors":[]}""", 200);
+        result.Success.Should().BeFalse();
+        result.ErrorCode.Should().Be("400");
+        result.ErrorMessage.Should().NotContain("private");
+        result.MayHaveBeenAccepted.Should().BeFalse();
+    }
+
     [Theory]
     [InlineData(408)] [InlineData(429)] [InlineData(500)] [InlineData(503)]
     public void ServerErrors_AreTransientAndUncertain(int status)

@@ -11,8 +11,8 @@ internal static class SendoziSmsResponseMapper
     {
         var data = body.Field("data");
         // message_id is present only when exactly one recipient was accepted; batch_id always.
-        var id = Token(data.Text("message_id"), 128);
-        var batchId = Token(data.Text("batch_id"), 128);
+        var id = Token(data.Identifier("message_id"), 128);
+        var batchId = Token(data.Identifier("batch_id"), 128);
         var accepted = body.Field("success").ValueKind == JsonValueKind.True;
         var success = httpStatus is >= 200 and < 300;
 
@@ -40,7 +40,11 @@ internal static class SendoziSmsResponseMapper
             return Uncertain(provider, null, transient: false, batchId);
         }
 
-        var code = Token(body.Field("error").Text("code"), 64) ?? httpStatus.ToString(CultureInfo.InvariantCulture);
+        var errorCode = Token(body.Field("error").Text("code"), 64);
+        // An explicit error envelope is a refusal, even on an undocumented 2xx.
+        if (success && !accepted && errorCode is not null)
+            return SmsSendResult.Failed(provider, errorCode, "Sendozi rejected the SMS request.");
+        var code = errorCode ?? httpStatus.ToString(CultureInfo.InvariantCulture);
         // Documented 429 rate_limit_exceeded refuses the request and carries Retry-After.
         if (httpStatus == 429)
             return SmsSendResult.Failed(provider, code, "Sendozi rate-limited the SMS request.", isTransient: true);

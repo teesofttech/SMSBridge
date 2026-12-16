@@ -8,7 +8,7 @@ Contract reviewed on 16 December 2026 against the
 (October 2026), for issue #97.
 
 The API host is "shared with you during integration", so `BaseUrl` is a required setting
-and must be HTTPS. Requests authenticate with `Authorization: Bearer YOUR_API_KEY`; keys do
+and must be HTTPS. A trailing `/v1` is removed because the adapter appends `/v1/sms/send`. Requests authenticate with `Authorization: Bearer YOUR_API_KEY`; keys do
 not expire but can be revoked. IP whitelisting can be enabled during onboarding.
 
 The adapter uses section 2, "Send transactional SMS — single recipient":

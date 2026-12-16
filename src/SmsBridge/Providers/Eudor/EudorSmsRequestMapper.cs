@@ -15,7 +15,7 @@ internal static class EudorSmsRequestMapper
 
     /// <summary>
     /// Parses an absolute HTTPS host without credentials, query or fragment and returns it
-    /// without surrounding whitespace or a trailing '/'.
+    /// without surrounding whitespace, a trailing '/' or a trailing /v1 segment.
     /// </summary>
     internal static bool TryNormaliseBaseUrl(string? baseUrl, out string normalised)
     {
@@ -24,6 +24,9 @@ internal static class EudorSmsRequestMapper
             uri.UserInfo.Length != 0 || uri.Query.Length != 0 || uri.Fragment.Length != 0)
             return false;
         normalised = uri.GetLeftPart(UriPartial.Path).TrimEnd('/');
+        // Operations are documented as /v1/…, so a host shared as https://host/v1 is accepted too.
+        if (normalised.EndsWith("/v1", StringComparison.OrdinalIgnoreCase))
+            normalised = normalised[..^3];
         return true;
     }
 

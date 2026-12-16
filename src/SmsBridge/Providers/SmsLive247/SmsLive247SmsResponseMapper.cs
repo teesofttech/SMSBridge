@@ -19,6 +19,11 @@ internal static class SmsLive247SmsResponseMapper
         if (success && id is not null)
             return SmsSendResult.Succeeded(provider, id, SmsDeliveryStatus.Accepted);
 
+        // The documented error envelope { code, message, errors } is a refusal, even on a 2xx.
+        var errorCode = body.Field("code");
+        if (success && errorCode.ValueKind == JsonValueKind.Number && errorCode.TryGetInt32(out var code) && code is >= 400 and < 600)
+            return SmsSendResult.Failed(provider, code.ToString(CultureInfo.InvariantCulture), "SMSLive247 rejected the SMS request.");
+
         var httpCode = httpStatus.ToString(CultureInfo.InvariantCulture);
         // No rate-limit response is documented, so 429 is treated like 408/5xx: possibly processed.
         if (httpStatus is 408 or 429 or >= 500)
