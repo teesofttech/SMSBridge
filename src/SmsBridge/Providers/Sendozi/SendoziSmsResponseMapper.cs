@@ -10,8 +10,9 @@ internal static class SendoziSmsResponseMapper
     internal static SmsSendResult Map(string provider, JsonElement body, int httpStatus)
     {
         var data = body.Field("data");
-        // message_id is present when exactly one recipient was accepted; batch_id always.
-        var id = Token(data.Text("message_id"), 128) ?? Token(data.Text("batch_id"), 128);
+        // message_id is present only when exactly one recipient was accepted; batch_id always.
+        var id = Token(data.Text("message_id"), 128);
+        var batchId = Token(data.Text("batch_id"), 128);
         var accepted = body.Field("success").ValueKind == JsonValueKind.True;
         var success = httpStatus is >= 200 and < 300;
 
@@ -21,6 +22,22 @@ internal static class SendoziSmsResponseMapper
                 ? SmsDeliveryStatus.Queued
                 : SmsDeliveryStatus.Accepted;
             return SmsSendResult.Succeeded(provider, id, status);
+        }
+        if (success && accepted && batchId is not null)
+        {
+            // The batch was created but no message ID came back: with accepted_count 0 the only
+            // recipient was suppressed, DND-skipped or invalid; otherwise acceptance is unconfirmed.
+            var acceptedCount = data.Field("accepted_count");
+            if (acceptedCount.ValueKind == JsonValueKind.Number && acceptedCount.TryGetInt32(out var count) && count == 0)
+                return new SmsSendResult
+                {
+                    Provider = provider,
+                    ProviderMessageId = batchId,
+                    Status = SmsDeliveryStatus.Failed,
+                    ErrorCode = "recipient_not_accepted",
+                    ErrorMessage = "Sendozi did not accept the recipient."
+                };
+            return Uncertain(provider, null, transient: false, batchId);
         }
 
         var code = Token(body.Field("error").Text("code"), 64) ?? httpStatus.ToString(CultureInfo.InvariantCulture);
@@ -46,9 +63,10 @@ internal static class SendoziSmsResponseMapper
             ? value
             : null;
 
-    private static SmsSendResult Uncertain(string provider, string? code, bool transient) => new()
+    private static SmsSendResult Uncertain(string provider, string? code, bool transient, string? id = null) => new()
     {
         Provider = provider,
+        ProviderMessageId = id,
         Status = SmsDeliveryStatus.Failed,
         ErrorCode = code,
         ErrorMessage = "Sendozi acceptance could not be confirmed.",

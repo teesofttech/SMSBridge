@@ -27,12 +27,37 @@ public sealed class SendoziResponseMapperTests
     }
 
     [Fact]
-    public void AcceptanceWithoutMessageId_KeepsBatchId()
+    public void AcceptanceWithoutQueuedStatus_IsAccepted()
     {
-        var result = Map("""{"success":true,"data":{"batch_id":"bat_1","status":"processing"}}""", 202);
+        var result = Map("""{"success":true,"data":{"batch_id":"bat_1","message_id":"msg_1","status":"processing"}}""", 202);
         result.Success.Should().BeTrue();
-        result.ProviderMessageId.Should().Be("bat_1");
+        result.ProviderMessageId.Should().Be("msg_1");
         result.Status.Should().Be(SmsDeliveryStatus.Accepted);
+    }
+
+    // message_id is only returned when exactly one recipient was accepted, so a batch with
+    // accepted_count 0 (suppressed, DND-skipped or invalid inside the batch) did not send.
+    [Fact]
+    public void BatchWithNoAcceptedRecipient_IsPermanentFailure()
+    {
+        var result = Map("""{"success":true,"data":{"batch_id":"bat_1","status":"queued","accepted_count":0,"dnd_skipped_count":1}}""", 202);
+        result.Success.Should().BeFalse();
+        result.ProviderMessageId.Should().Be("bat_1");
+        result.ErrorCode.Should().Be("recipient_not_accepted");
+        result.IsTransientFailure.Should().BeFalse();
+        result.MayHaveBeenAccepted.Should().BeFalse();
+    }
+
+    [Theory]
+    [InlineData("""{"success":true,"data":{"batch_id":"bat_1","status":"queued"}}""")]
+    [InlineData("""{"success":true,"data":{"batch_id":"bat_1","accepted_count":1}}""")]
+    public void BatchWithoutMessageId_IsUncertainAndKeepsBatchId(string body)
+    {
+        var result = Map(body, 202);
+        result.Success.Should().BeFalse();
+        result.ProviderMessageId.Should().Be("bat_1");
+        result.IsTransientFailure.Should().BeFalse();
+        result.MayHaveBeenAccepted.Should().BeTrue();
     }
 
     // Documented error codes; the code is stable, the message is not copied.

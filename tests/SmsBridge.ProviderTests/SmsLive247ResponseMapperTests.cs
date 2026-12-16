@@ -32,6 +32,15 @@ public sealed class SmsLive247ResponseMapperTests
         result.ProviderMessageId.Should().Be("msg-1");
     }
 
+    // No example is published, so a numeric messageID is read as its digits.
+    [Fact]
+    public void NumericMessageId_IsAccepted()
+    {
+        var result = Map("""{"batchID":1,"messageID":9007199254740993}""", 200);
+        result.Success.Should().BeTrue();
+        result.ProviderMessageId.Should().Be("9007199254740993");
+    }
+
     [Theory]
     [InlineData(401, """{"code":401,"message":"private","errors":[]}""")]
     [InlineData(400, """{"code":400,"message":"private","errors":[{"field":"phoneNumber","message":"private"}]}""")]

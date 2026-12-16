@@ -2137,7 +2137,8 @@ integration API key from the Clickatell portal as-is; the One API sends it as th
 The adapter sends one JSON `POST https://platform.clickatell.com/v1/message` with
 `messages` holding a single `{ channel: "sms", to, content }` item, plus `from` when set.
 `SmsMessage.To` must be international, such as `+27821234567`; the `+` is removed and lists
-are rejected. `SmsMessage.From` overrides `From`.
+are rejected. `SmsMessage.From` overrides `From`; a `+`-prefixed number is sent without the
+`+`, like the recipient, and a blank `From` setting means no sender.
 
 HTTP 202 with `accepted: true` and an `apiMessageId` returns success with status
 `Accepted`; the `apiMessageId` is the ID used for status queries. Clickatell error codes are
@@ -2196,7 +2197,8 @@ See the [API reference](https://smslive247api.readme.io/v5.0/reference/introduct
 
 Configuration uses `Type = Eudor` with `BaseUrl`, `ApiKey` and `SenderId`. Eudor shares the
 API host during onboarding, so `BaseUrl` is required and must be an absolute HTTPS URL
-without credentials, query or fragment. Do not include the `Bearer` prefix in `ApiKey`.
+without credentials, query or fragment; surrounding whitespace and a trailing `/` are removed.
+Do not include the `Bearer` prefix in `ApiKey`.
 When IP whitelisting is enabled, requests must come from a whitelisted server.
 
 The adapter sends one JSON `POST {BaseUrl}/v1/sms/send` (the transactional single-recipient
@@ -2242,8 +2244,10 @@ ranges (0700 and 0800 numbers are rejected). Other numbers fail locally without 
 `SmsMessage.From` overrides `Sender`. Live promotional messages are only sent between 08:30
 and 19:30 WAT; Sendozi queues sends outside that window.
 
-HTTP 202 with `success: true` returns success with the `data.message_id` (or `data.batch_id`
-when no message ID is returned); `status: "queued"` maps to `Queued`. Sendozi error codes are
+HTTP 202 with `success: true` and a `data.message_id` returns success; `status: "queued"`
+maps to `Queued`. Sendozi returns `message_id` only when the recipient was accepted, so a
+batch with `accepted_count: 0` is a permanent `recipient_not_accepted` failure, and a batch
+without a `message_id` otherwise is reported as possibly accepted with the `batch_id`. Sendozi error codes are
 kept in `ErrorCode` (for example `invalid_recipient`, `insufficient_balance`,
 `sender_id_not_approved`); their messages are not copied. 400, 401, 403, 404, 405 and 413
 are permanent. 429 `rate_limit_exceeded` is a documented refusal, so it is transient and

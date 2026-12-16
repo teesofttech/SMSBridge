@@ -11,12 +11,21 @@ internal static class EudorSmsRequestMapper
     /// <summary>The documented maximum length of <c>ref_id</c>.</summary>
     internal const int ReferenceLength = 15;
 
-    internal static string Endpoint(string baseUrl) => baseUrl.TrimEnd('/') + "/v1/sms/send";
+    internal static string Endpoint(string baseUrl) => baseUrl.Trim().TrimEnd('/') + "/v1/sms/send";
 
-    /// <summary>An absolute HTTPS host without credentials, query or fragment.</summary>
-    internal static bool ValidBaseUrl(string? baseUrl) =>
-        Uri.TryCreate(baseUrl, UriKind.Absolute, out var uri) && uri.Scheme == Uri.UriSchemeHttps &&
-        uri.UserInfo.Length == 0 && uri.Query.Length == 0 && uri.Fragment.Length == 0;
+    /// <summary>
+    /// Parses an absolute HTTPS host without credentials, query or fragment and returns it
+    /// without surrounding whitespace or a trailing '/'.
+    /// </summary>
+    internal static bool TryNormaliseBaseUrl(string? baseUrl, out string normalised)
+    {
+        normalised = string.Empty;
+        if (!Uri.TryCreate(baseUrl?.Trim(), UriKind.Absolute, out var uri) || uri.Scheme != Uri.UriSchemeHttps ||
+            uri.UserInfo.Length != 0 || uri.Query.Length != 0 || uri.Fragment.Length != 0)
+            return false;
+        normalised = uri.GetLeftPart(UriPartial.Path).TrimEnd('/');
+        return true;
+    }
 
     /// <summary>International format with the '+' kept, e.g. +2348012345678.</summary>
     internal static bool TryRecipient(string? value, out string recipient)

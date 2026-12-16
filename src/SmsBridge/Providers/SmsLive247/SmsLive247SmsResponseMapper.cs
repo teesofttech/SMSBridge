@@ -11,7 +11,7 @@ internal static class SmsLive247SmsResponseMapper
     {
         // The send schema has no envelope, but the introduction says results arrive under "data".
         var result = body.Field("data").ValueKind == JsonValueKind.Object ? body.Field("data") : body;
-        var id = result.Text("messageID");
+        var id = result.Identifier("messageID");
         if (id is not { Length: > 0 and <= 128 } || !id.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_'))
             id = null;
         var success = httpStatus is >= 200 and < 300;

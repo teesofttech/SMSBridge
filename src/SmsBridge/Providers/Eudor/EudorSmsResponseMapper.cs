@@ -9,7 +9,7 @@ internal static class EudorSmsResponseMapper
 {
     internal static SmsSendResult Map(string provider, JsonElement body, int httpStatus)
     {
-        var id = body.Text("request_id");
+        var id = body.Identifier("request_id");
         if (!IsToken(id, 128, allowHyphen: true))
             id = null;
         var status = body.Text("status")?.ToLowerInvariant();

@@ -22,6 +22,14 @@ public sealed class EudorResponseMapperTests
         result.Status.Should().Be(SmsDeliveryStatus.Accepted);
     }
 
+    [Fact]
+    public void NumericRequestId_IsAccepted()
+    {
+        var result = Map("""{"ref_id":"REQ001","request_id":98765,"status":"success"}""", 200);
+        result.Success.Should().BeTrue();
+        result.ProviderMessageId.Should().Be("98765");
+    }
+
     // "status" is documented as success, failed or error.
     [Theory]
     [InlineData("failed")]

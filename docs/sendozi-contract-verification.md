@@ -24,8 +24,10 @@ rejected by Sendozi rather than truncated. Transactional sends require an `Idemp
 
 An accepted send returns HTTP 202 with `success: true` and `data` describing the batch
 (`batch_id`, `status: "queued"`, counts and costs). `data.message_id` is present when exactly
-one recipient was accepted, and is used as the message ID; `batch_id` is used when it is
-absent. `queued` maps to `Queued`. Live promotional sends outside 08:30 to 19:30 WAT are
+one recipient was accepted, and is used as the message ID. Without it, `accepted_count: 0`
+means the only recipient was suppressed, DND-skipped or invalid inside the batch, which is a
+permanent `recipient_not_accepted` failure; any other batch without a `message_id` is
+reported as possibly accepted and keeps the `batch_id`. `queued` maps to `Queued`. Live promotional sends outside 08:30 to 19:30 WAT are
 queued until the window opens.
 
 Errors use `{ success: false, error: { code, message, resolution }, request_id }` and the

@@ -16,6 +16,10 @@ internal static class ClickatellSmsRequestMapper
         return digits.Length is >= 7 and <= 15 && digits[0] != '0' && digits.All(char.IsAsciiDigit);
     }
 
+    /// <summary>A '+'-prefixed number is sent in the same MSISDN format as <c>to</c>; sender IDs as given.</summary>
+    internal static string NormaliseFrom(string from) =>
+        from.Length > 1 && from[0] == '+' && from[1..].All(char.IsAsciiDigit) ? from[1..] : from;
+
     internal static bool ValidFrom(string? from) =>
         !string.IsNullOrWhiteSpace(from) && from == from.Trim() && !from.Any(char.IsControl);
 
@@ -31,7 +35,7 @@ internal static class ClickatellSmsRequestMapper
             ["content"] = message.Body
         };
         if (from is not null)
-            item["from"] = from;
+            item["from"] = NormaliseFrom(from);
         var request = JsonSmsSender.CreateRequest(Endpoint, new Dictionary<string, object> { ["messages"] = new[] { item } });
         // The One API security scheme is an apiKey in the Authorization header, without a scheme prefix.
         request.Headers.TryAddWithoutValidation("Authorization", options.ApiKey);

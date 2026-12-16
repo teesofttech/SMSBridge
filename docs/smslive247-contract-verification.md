@@ -23,7 +23,7 @@ A successful send returns HTTP 200 with `SmsMessageResponse`: `batchID`, `messag
 `senderID`, `messageText`, `phoneNumber`, `dateSubmitted`, `creditsCharged` and `reports`.
 No example is published. The introduction says results are carried in a `data` key, but the
 send schema has no envelope, so `messageID` is read from `data` when present and from the
-top level otherwise. `messageID` is used as the message ID.
+top level otherwise. `messageID` is used as the message ID; a numeric value is read as its digits.
 
 Errors use `{ code, message, errors: [{ field, message }] }`. Only 401 is documented
 specifically; no insufficient-credit, invalid-number or rate-limit responses are published.

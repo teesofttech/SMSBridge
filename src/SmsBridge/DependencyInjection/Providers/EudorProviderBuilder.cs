@@ -13,14 +13,14 @@ public static class EudorProviderBuilder
     {
         var config = new EudorProviderConfig();
         configure(config);
-        if (!EudorSmsRequestMapper.ValidBaseUrl(config.BaseUrl))
+        if (!EudorSmsRequestMapper.TryNormaliseBaseUrl(config.BaseUrl, out var baseUrl))
             throw new SmsBridgeException($"Eudor provider '{name}' requires the provisioned BaseUrl as an absolute HTTPS URL without credentials, query or fragment.");
         if (!EudorSmsRequestMapper.ValidApiKey(config.ApiKey))
             throw new SmsBridgeException($"Eudor provider '{name}' requires an ApiKey without the Bearer prefix or whitespace.");
         if (!EudorSmsRequestMapper.ValidSender(config.SenderId))
             throw new SmsBridgeException($"Eudor provider '{name}' requires an approved SenderId without surrounding whitespace.");
 
-        var options = new EudorOptions { BaseUrl = config.BaseUrl!, ApiKey = config.ApiKey!, SenderId = config.SenderId! };
+        var options = new EudorOptions { BaseUrl = baseUrl, ApiKey = config.ApiKey!, SenderId = config.SenderId! };
         builder.Services.AddHttpClient(HttpClientNames.Eudor).RedactLoggedHeaders(_ => true)
             .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
         builder.AddProvider(name, sp => new EudorSmsProvider(name, options, sp.GetRequiredService<IHttpClientFactory>()));

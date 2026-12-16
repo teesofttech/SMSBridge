@@ -12,7 +12,7 @@ internal static class ClickatellSmsResponseMapper
     internal static SmsSendResult Map(string provider, JsonElement body, int httpStatus)
     {
         var message = body.SingleItem("messages");
-        var id = message.Text("apiMessageId");
+        var id = message.Identifier("apiMessageId");
         if (id is not { Length: > 0 and <= 128 } || !id.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_'))
             id = null;
         var accepted = message.Field("accepted").ValueKind;

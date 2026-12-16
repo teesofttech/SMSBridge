@@ -15,8 +15,10 @@ documented, so the integration key is sent as the raw header value.
 
 The body is `{ "messages": [ ... ] }` (1 to 100 items). Each SMS item needs `to`, an MSISDN
 "in international format, no leading +", plus `channel: "sms"` and `content` (UTF-8). `from`
-is the two-way number, required for two-way messaging in the USA. The adapter sends exactly
-one item and omits `from` when none is configured. No SMS character limit is documented;
+is the two-way number, required for two-way messaging in the USA. The `from` format is not
+documented; a `+`-prefixed number is sent without the `+` to match the `to` MSISDN format,
+and sender IDs are sent as given. The adapter sends exactly one item and omits `from` when
+none is configured. No SMS character limit is documented;
 errors `24` and `100` report oversized content.
 
 HTTP 202 means success; the response is `{ messages: [{ apiMessageId, accepted, to,

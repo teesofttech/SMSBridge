@@ -22,9 +22,11 @@ public sealed class ClickatellProviderTests
 
     [Theory]
     [InlineData(null, null, null)]
-    [InlineData("+15550001111", null, "+15550001111")]
-    [InlineData(null, "+15550002222", "+15550002222")]
-    [InlineData("+15550001111", "+15550002222", "+15550002222")]
+    [InlineData("+15550001111", null, "15550001111")]
+    [InlineData(null, "+15550002222", "15550002222")]
+    [InlineData("+15550001111", "+15550002222", "15550002222")]
+    [InlineData("15550001111", null, "15550001111")]
+    [InlineData("MyBrand", null, "MyBrand")]
     public async Task Send_PostsOneApiJsonWithRawAuthorizationKey(string? configuredFrom, string? messageFrom, string? expectedFrom)
     {
         using var handler = new MockHttpMessageHandler();
@@ -135,6 +137,31 @@ public sealed class ClickatellProviderTests
         act.Should().Throw<SmsBridgeException>();
     }
 
+    [Theory]
+    [InlineData("")] [InlineData("  ")]
+    public async Task Registration_TreatsBlankFromAsUnset(string from)
+    {
+        using var handler = new MockHttpMessageHandler();
+        string? body = null;
+        handler.Expect(HttpMethod.Post, Endpoint).Respond(async request =>
+        {
+            body = await request.Content!.ReadAsStringAsync();
+            return new HttpResponseMessage(HttpStatusCode.Accepted) { Content = new StringContent(ClickatellResponseMapperTests.Accepted) };
+        });
+        var services = new ServiceCollection();
+        services.AddSmsBridge(o =>
+        {
+            o.DefaultProvider = "clickatell";
+            o.Providers["clickatell"] = new SmsProviderOptions { Type = SmsProviderType.Clickatell };
+        }).UseClickatell("clickatell", o => { o.ApiKey = ApiKey; o.From = from; });
+        services.AddHttpClient("SmsBridge.Clickatell").ConfigurePrimaryHttpMessageHandler(() => handler);
+        using var sp = services.BuildServiceProvider();
+        var result = await sp.GetRequiredService<ISmsClient>().SendAsync(Message());
+        result.Success.Should().BeTrue();
+        using var json = JsonDocument.Parse(body!);
+        json.RootElement.GetProperty("messages")[0].TryGetProperty("from", out _).Should().BeFalse();
+    }
+
     [Fact]
     public void Registration_ResolvesProviderAndDisablesRedirects()
     {
@@ -175,7 +202,7 @@ public sealed class ClickatellProviderTests
         var result = await sp.GetRequiredService<ISmsClient>().SendAsync(Message());
         result.Success.Should().BeTrue();
         using var json = JsonDocument.Parse(body!);
-        json.RootElement.GetProperty("messages")[0].GetProperty("from").GetString().Should().Be("+15550001111");
+        json.RootElement.GetProperty("messages")[0].GetProperty("from").GetString().Should().Be("15550001111");
     }
 
     [Theory]

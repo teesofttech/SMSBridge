@@ -15,10 +15,12 @@ public static class ClickatellProviderBuilder
         configure(config);
         if (!ClickatellSmsRequestMapper.ValidApiKey(config.ApiKey))
             throw new SmsBridgeException($"Clickatell provider '{name}' requires an integration ApiKey without a scheme prefix or whitespace.");
-        if (config.From is not null && !ClickatellSmsRequestMapper.ValidFrom(config.From))
+        // An empty From (for example a blank configuration value) means no sender.
+        var from = string.IsNullOrWhiteSpace(config.From) ? null : config.From;
+        if (from is not null && !ClickatellSmsRequestMapper.ValidFrom(from))
             throw new SmsBridgeException($"Clickatell provider '{name}' requires From without surrounding whitespace when set.");
 
-        var options = new ClickatellOptions { ApiKey = config.ApiKey!, From = config.From };
+        var options = new ClickatellOptions { ApiKey = config.ApiKey!, From = from };
         builder.Services.AddHttpClient(HttpClientNames.Clickatell).RedactLoggedHeaders(_ => true)
             .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
         builder.AddProvider(name, sp => new ClickatellSmsProvider(name, options, sp.GetRequiredService<IHttpClientFactory>()));

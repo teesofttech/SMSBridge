@@ -165,6 +165,26 @@ public sealed class EudorProviderTests
         act.Should().Throw<SmsBridgeException>();
     }
 
+    [Theory]
+    [InlineData(" https://api.client.example \n")]
+    [InlineData("https://api.client.example/")]
+    public async Task Registration_NormalisesBaseUrl(string baseUrl)
+    {
+        using var handler = new MockHttpMessageHandler();
+        handler.Expect(HttpMethod.Post, "https://api.client.example/v1/sms/send").Respond("application/json", EudorResponseMapperTests.Success);
+        var services = new ServiceCollection();
+        services.AddSmsBridge(o =>
+        {
+            o.DefaultProvider = "eudor";
+            o.Providers["eudor"] = new SmsProviderOptions { Type = SmsProviderType.Eudor };
+        }).UseEudor("eudor", o => { o.BaseUrl = baseUrl; o.ApiKey = ApiKey; o.SenderId = "BANKXYZ"; });
+        services.AddHttpClient("SmsBridge.Eudor").ConfigurePrimaryHttpMessageHandler(() => handler);
+        using var sp = services.BuildServiceProvider();
+        var result = await sp.GetRequiredService<ISmsClient>().SendAsync(Message());
+        result.Success.Should().BeTrue();
+        handler.VerifyNoOutstandingExpectation();
+    }
+
     [Fact]
     public void Registration_ResolvesProviderAndDisablesRedirects()
     {
