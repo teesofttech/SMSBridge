@@ -99,6 +99,7 @@ public sealed class DependencyInjectionTests
     [InlineData(SmsProviderType.Orange, "ClientId=id|ClientSecret=secret|SenderAddress=tel:+2250000")]
     [InlineData(SmsProviderType.Advanta, "ApiKey=key|PartnerId=1234|Shortcode=ADVANTA")]
     [InlineData(SmsProviderType.SmsLeopard, "ApiKey=key|ApiSecret=secret|Source=MyBrand")]
+    [InlineData(SmsProviderType.OnfonMedia, "AccessKey=access|ApiKey=key|ClientId=client|SenderId=MyBrand")]
     [InlineData(SmsProviderType.MNotify, "ApiKey=key|Sender=MyApp")]
     [InlineData(SmsProviderType.WigalFrog, "ApiKey=key|Username=user|SenderId=MyApp")]
     [InlineData(SmsProviderType.Textbelt, "ApiKey=key")]
