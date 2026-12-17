@@ -67,6 +67,7 @@ internal static class HttpClientNames
     public const string Sendozi = "SmsBridge.Sendozi";
     public const string Orange = "SmsBridge.Orange";
     public const string Advanta = "SmsBridge.Advanta";
+    public const string SmsLeopard = "SmsBridge.SmsLeopard";
     public const string BandwidthOAuth = "SmsBridge.Bandwidth.OAuth";
     public const string OrangeOAuth = "SmsBridge.Orange.OAuth";
 }

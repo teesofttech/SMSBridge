@@ -124,6 +124,8 @@ public static class SmsBridgeServiceCollectionExtensions
                 builder.UseOrange(name, config => BindProviderConfiguration(section, config)),
             [SmsProviderType.Advanta] = static (builder, name, section) =>
                 builder.UseAdvanta(name, config => BindProviderConfiguration(section, config)),
+            [SmsProviderType.SmsLeopard] = static (builder, name, section) =>
+                builder.UseSmsLeopard(name, config => BindProviderConfiguration(section, config)),
             [SmsProviderType.MNotify] = static (builder, name, section) =>
                 builder.UseMNotify(name, config => BindProviderConfiguration(section, config)),
             [SmsProviderType.WigalFrog] = static (builder, name, section) =>

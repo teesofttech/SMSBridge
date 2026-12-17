@@ -67,5 +67,6 @@ public enum SmsProviderType
     Eudor = 62,
     Sendozi = 63,
     Orange = 64,
-    Advanta = 65
+    Advanta = 65,
+    SmsLeopard = 66
 }
