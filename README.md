@@ -434,6 +434,20 @@ SMSBridge release until you can retarget your application to .NET 10 or 11.
 
 Contributions are welcome. See [CONTRIBUTING.md](https://github.com/teesofttech/SMSBridge/blob/main/CONTRIBUTING.md) for guidance.
 
+### Contributors
+
+Thank you to everyone who has contributed to SMSBridge.
+
+| Contributor | Contributions |
+|---|---|
+| [@teesofttech](https://github.com/teesofttech) | Maintainer: SDK design, most providers, reviews and releases |
+| [@NikolajZilcov](https://github.com/NikolajZilcov) | DIDWW provider [#229](https://github.com/teesofttech/SMSBridge/pull/229) (issue [#150](https://github.com/teesofttech/SMSBridge/issues/150)); default-provider, webhook-parser and telemetry fixes [#83](https://github.com/teesofttech/SMSBridge/pull/83); documentation fixes [#67](https://github.com/teesofttech/SMSBridge/pull/67), [#68](https://github.com/teesofttech/SMSBridge/pull/68) |
+| [@PetJs](https://github.com/PetJs) | Semaphore provider [#230](https://github.com/teesofttech/SMSBridge/pull/230) (issue [#169](https://github.com/teesofttech/SMSBridge/issues/169)) |
+| [@rulez22](https://github.com/rulez22) | Gupshup Enterprise SMS provider [#231](https://github.com/teesofttech/SMSBridge/pull/231) (issue [#22](https://github.com/teesofttech/SMSBridge/issues/22)) |
+| [@hafolabi](https://github.com/hafolabi) | HTTP response disposal for Twilio, Vonage, Plivo, Sinch and Telnyx, and the provider registration table [#236](https://github.com/teesofttech/SMSBridge/pull/236) |
+| [@theGhostD](https://github.com/theGhostD) | Sendly and Telerivet providers [#237](https://github.com/teesofttech/SMSBridge/pull/237) (issues [#172](https://github.com/teesofttech/SMSBridge/issues/172), [#195](https://github.com/teesofttech/SMSBridge/issues/195)) |
+| [@enorayu](https://github.com/enorayu) | SMSBoosting provider [#244](https://github.com/teesofttech/SMSBridge/pull/244) |
+
 ---
 
 ## Licence
