@@ -16,8 +16,8 @@ internal static class AdvantaSmsResponseMapper
         // A send returns one entry per number in "responses"; a request-wide refusal is a
         // top-level { response-code, response-description } object.
         var entry = body.SingleItem("responses");
-        var hasResponses = body.Field("responses").ValueKind != JsonValueKind.Undefined;
-        var code = Code(entry.ValueKind == JsonValueKind.Object ? entry : hasResponses ? default : body);
+        // Without a single entry, a top-level response-code is the request-wide result.
+        var code = Code(entry.ValueKind == JsonValueKind.Object ? entry : body);
         var success = httpStatus is >= 200 and < 300;
 
         if (success && code == Accepted && entry.ValueKind == JsonValueKind.Object)

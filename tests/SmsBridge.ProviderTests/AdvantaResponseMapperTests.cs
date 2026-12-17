@@ -33,6 +33,9 @@ public sealed class AdvantaResponseMapperTests
     [InlineData("""{"response-code":4091,"response-description":"No Partner ID is Set"}""", "4091")]
     [InlineData("""{"response-code":4092,"response-description":"No API KEY Provided"}""", "4092")]
     [InlineData("""{"response-code":"1002","response-description":"Network not allowed"}""", "1002")]
+    // A request-wide code still applies when "responses" is empty or null.
+    [InlineData("""{"responses":[],"response-code":1006,"response-description":"Invalid credentials"}""", "1006")]
+    [InlineData("""{"responses":null,"response-code":1006,"response-description":"Invalid credentials"}""", "1006")]
     public void DocumentedRefusals_ArePermanentWithTheirCode(string body, string code)
     {
         var result = Map(body, 200);
