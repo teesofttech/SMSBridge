@@ -1,11 +1,11 @@
-nuget_version: "0.12.0"
+nuget_version: "0.13.0"
 providers:
   - name: "46elks"
     id: fortysixelks
-    availability: unreleased
+    availability: nuget
   - name: "Advanta Africa"
     id: advanta
-    availability: unreleased
+    availability: nuget
   - name: "Africa's Talking"
     id: africas-talking
     availability: nuget
@@ -20,7 +20,7 @@ providers:
     availability: nuget
   - name: "BulkSMSNigeria"
     id: bulksmsnigeria
-    availability: unreleased
+    availability: nuget
   - name: "Bandwidth"
     id: bandwidth
     availability: nuget
@@ -35,7 +35,7 @@ providers:
     availability: nuget
   - name: "Clickatell"
     id: clickatell
-    availability: unreleased
+    availability: nuget
   - name: "ClickSend"
     id: clicksend
     availability: nuget
@@ -56,22 +56,22 @@ providers:
     availability: nuget
   - name: "Eudor"
     id: eudor
-    availability: unreleased
+    availability: nuget
   - name: "Exotel"
     id: exotel
     availability: nuget
   - name: "FireText"
     id: firetext
-    availability: unreleased
+    availability: nuget
   - name: "GatewayAPI (Mobile Messaging SMS/RCS)"
     id: gatewayapi
-    availability: unreleased
+    availability: nuget
   - name: "Gupshup"
     id: gupshup
     availability: nuget
   - name: "Hubtel (Quick Send SMS)"
     id: hubtel
-    availability: unreleased
+    availability: nuget
   - name: "Infobip"
     id: infobip
     availability: nuget
@@ -95,7 +95,7 @@ providers:
     availability: nuget
   - name: "MultiTexter"
     id: multitexter
-    availability: unreleased
+    availability: nuget
   - name: "MSG91 (template SMS)"
     id: msg91
     availability: nuget
@@ -107,10 +107,10 @@ providers:
     availability: nuget
   - name: "Onfon Media"
     id: onfonmedia
-    availability: unreleased
+    availability: nuget
   - name: "Orange SMS Africa and Middle East"
     id: orange
-    availability: unreleased
+    availability: nuget
   - name: "Plivo"
     id: plivo
     availability: nuget
@@ -122,34 +122,37 @@ providers:
     availability: nuget
   - name: "Sendchamp"
     id: sendchamp
-    availability: unreleased
+    availability: nuget
   - name: "Sendexa"
     id: sendexa
     availability: nuget
   - name: "Sendly"
     id: sendly
-    availability: unreleased
+    availability: nuget
   - name: "Sendozi"
     id: sendozi
-    availability: unreleased
+    availability: nuget
   - name: "seven.io"
     id: sevenio
     availability: nuget
   - name: "SignalWire"
     id: signalwire
-    availability: unreleased
+    availability: nuget
   - name: "Sinch"
     id: sinch
     availability: nuget
+  - name: "SMSBoosting"
+    id: smsboosting
+    availability: nuget
   - name: "SMSLeopard"
     id: smsleopard
-    availability: unreleased
+    availability: nuget
   - name: "SMSLive247"
     id: smslive247
-    availability: unreleased
+    availability: nuget
   - name: "SMSPortal (REST v3)"
     id: smsportal
-    availability: unreleased
+    availability: nuget
   - name: "SmartSMSSolutions"
     id: smartsmssolutions
     availability: nuget
@@ -158,10 +161,10 @@ providers:
     availability: nuget
   - name: "Telerivet"
     id: telerivet
-    availability: unreleased
+    availability: nuget
   - name: "Telesign"
     id: telesign
-    availability: unreleased
+    availability: nuget
   - name: "Telnyx"
     id: telnyx
     availability: nuget
@@ -176,7 +179,7 @@ providers:
     availability: nuget
   - name: "The SMS Works"
     id: thesmsworks
-    availability: unreleased
+    availability: nuget
   - name: "Twilio"
     id: twilio
     availability: nuget

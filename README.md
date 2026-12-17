@@ -336,7 +336,7 @@ policy, and treat that identifier as potentially personal data.
 
 ## Supported Providers
 
-The 45 released providers below are available in [SmsBridge v0.12.0](https://www.nuget.org/packages/SmsBridge/0.12.0).
+All 67 providers below are available in [SmsBridge v0.13.0](https://www.nuget.org/packages/SmsBridge/0.13.0).
 See the [provider setup guide](https://teesofttech.github.io/SMSBridge/providers.html) for account requirements and provider-specific scope.
 
 | Provider | Status |
@@ -386,28 +386,28 @@ See the [provider setup guide](https://teesofttech.github.io/SMSBridge/providers
 | DIDWW | Supported |
 | Semaphore | Supported |
 | Gupshup (Enterprise SMS) | Supported |
-| SMSPortal (REST v3) | Unreleased |
-| Sendly | Unreleased |
-| Telerivet | Unreleased |
-| Hubtel (Quick Send SMS) | Unreleased |
-| GatewayAPI (Mobile Messaging SMS/RCS) | Unreleased |
-| 46elks | Unreleased |
-| BulkSMSNigeria | Unreleased |
-| MultiTexter | Unreleased |
-| The SMS Works | Unreleased |
-| FireText | Unreleased |
-| SignalWire | Unreleased |
-| Telesign | Unreleased |
-| SMSBoosting | Unreleased |
-| Sendchamp | Unreleased |
-| Clickatell (One API) | Unreleased |
-| SMSLive247 | Unreleased |
-| Eudor | Unreleased |
-| Sendozi | Unreleased |
-| Orange SMS Africa and Middle East | Unreleased |
-| Advanta Africa | Unreleased |
-| SMSLeopard | Unreleased |
-| Onfon Media | Unreleased |
+| SMSPortal (REST v3) | Supported |
+| Sendly | Supported |
+| Telerivet | Supported |
+| Hubtel (Quick Send SMS) | Supported |
+| GatewayAPI (Mobile Messaging SMS/RCS) | Supported |
+| 46elks | Supported |
+| BulkSMSNigeria | Supported |
+| MultiTexter | Supported |
+| The SMS Works | Supported |
+| FireText | Supported |
+| SignalWire | Supported |
+| Telesign | Supported |
+| SMSBoosting | Supported |
+| Sendchamp | Supported |
+| Clickatell (One API) | Supported |
+| SMSLive247 | Supported |
+| Eudor | Supported |
+| Sendozi | Supported |
+| Orange SMS Africa and Middle East | Supported |
+| Advanta Africa | Supported |
+| SMSLeopard | Supported |
+| Onfon Media | Supported |
 
 ---
 

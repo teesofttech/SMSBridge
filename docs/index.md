@@ -37,21 +37,3 @@ layout: default
     <p>Try simulated sends, compare gateway responses and copy a C# example.</p>
   </a>
 </section>
-
-SMSPortal REST v3 is available in source and is unreleased. See its
-[setup and scope](providers.html#smsportal).
-
-Sendly, Telerivet, Hubtel, GatewayAPI, 46elks, BulkSMSNigeria, MultiTexter, The SMS Works,
-FireText, SignalWire, Telesign, Sendchamp, SMSBoosting, Clickatell, SMSLive247, Eudor, Sendozi,
-Orange, Advanta Africa, SMSLeopard and Onfon Media are also available in source and are unreleased.
-See the [Sendly](providers.html#sendly), [Telerivet](providers.html#telerivet),
-[Hubtel](providers.html#hubtel), [GatewayAPI](providers.html#gatewayapi),
-[46elks](providers.html#fortysixelks), [BulkSMSNigeria](providers.html#bulksmsnigeria),
-[MultiTexter](providers.html#multitexter), [The SMS Works](providers.html#thesmsworks),
-[FireText](providers.html#firetext), [SignalWire](providers.html#signalwire),
-[Telesign](providers.html#telesign), [Sendchamp](providers.html#sendchamp),
-[SMSBoosting](providers.html#smsboosting), [Clickatell](providers.html#clickatell),
-[SMSLive247](providers.html#smslive247), [Eudor](providers.html#eudor),
-[Sendozi](providers.html#sendozi), [Orange](providers.html#orange),
-[Advanta Africa](providers.html#advanta), [SMSLeopard](providers.html#smsleopard) and
-[Onfon Media](providers.html#onfonmedia) setup notes.
