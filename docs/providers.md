@@ -2297,7 +2297,9 @@ which delivery receipts refer to. `serviceException` and `policyException` IDs (
 not copied. 400, 401, 403, 404 and other 4xx are permanent. Code 42 (expired credentials)
 discards the token and is transient, without resending the message. Code 53 (too many
 requests, on 429 or 403) is a refusal, so it is transient and allows failover. Token failures
-happen before any SMS is sent, so they allow failover too. 409, any other 429, 408/5xx,
+happen before any SMS is sent: transient ones (408, 429, 5xx, transport errors and unreadable
+token responses) allow failover, while rejected credentials (such as `oauth_401`) are
+permanent and do not. 409, any other 429, 408/5xx,
 timeouts, ambiguous transport errors, a 3xx and a 201 without a resource ID are reported as
 possibly accepted and suppress failover. Headers are redacted and redirects are disabled on
 both the token and the SMS client.
@@ -2368,8 +2370,9 @@ with `Queued`. Any other documented status, such as `invalid_phone`, `in_denylis
 permanent, both inside an HTTP 201 and in the 400 "no valid recipients" response. Other 400,
 401 and 404 responses (insufficient balance, invalid credentials, unknown sender ID) are
 permanent with the HTTP status; their messages are not copied. 429 with
-`error_code: too_many_requests` is a refusal, so it is transient and allows failover. Any
-other 429, 408/5xx, timeouts, ambiguous transport errors, a 3xx and unexpected
+`error_code: too_many_requests` and the account-busy 429 (`account_busy`, nothing sent or
+charged) are refusals, so they are transient and allow failover. An unknown recipient status,
+any other 429, 408/5xx, timeouts, ambiguous transport errors, a 3xx and unexpected
 acknowledgements are reported as possibly accepted and suppress failover. Headers are
 redacted and redirects are disabled.
 

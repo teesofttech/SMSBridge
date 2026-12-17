@@ -21,7 +21,8 @@ entries of `{ id, cost, number, status }`. Only `queued` recipients are sent; th
 recipient's `id` is used as the message ID and the status maps to `Queued`. Other statuses
 are `invalid_phone`, `in_denylist`, `restricted_send_time`, `unresolvable_variables`,
 `airtel_message_length_exceeded` and `failed`, with an empty `id`; they are kept in
-`ErrorCode` and are permanent. When no recipient is queued the response is 400
+`ErrorCode` and are permanent. Any other status does not confirm a refusal, so it is
+reported as possibly accepted. When no recipient is queued the response is 400
 `"no valid recipients"` with the same list, mapped the same way.
 
 Other errors use `{ success: false, message, recipients: [] }`: 401 (missing or invalid
@@ -29,13 +30,14 @@ credentials), 400 (insufficient balance, missing sender or recipients), 404 (sen
 assigned) and 500 (a server problem while checking credentials). The message is free text
 that can include balances, so only the HTTP status is kept. The 429 limit (30 send requests
 per second per API key) returns `{ error_code: "too_many_requests", error_message,
-status_code }`, which is a transient refusal; a 429 without that body may come from a gateway
-and is reported as possibly accepted. 408, 5xx and transport errors other than DNS failure
+status_code }`, which is a transient refusal. The account-busy 429
+`{ success: false, message: "Account busy, please retry the request.", recipients: [] }` says
+nothing was sent or charged, so it is also a transient refusal (`account_busy`). A 429 without
+either body may come from a gateway and is reported as possibly accepted. 408, 5xx and transport errors other than DNS failure
 are reported as possibly accepted. Redirects are not followed, and a 3xx is reported as
 possibly accepted.
 
-The docs do not describe idempotency or duplicate handling, or the bodies for the invalid
-message, restricted send time and account busy errors.
+The docs do not describe idempotency or duplicate handling.
 
 Tests cover the JSON body, Basic authentication, number validation, the queued recipient,
 rejected recipients inside a 201 and a 400, documented errors, rate limiting, HTTP failures,

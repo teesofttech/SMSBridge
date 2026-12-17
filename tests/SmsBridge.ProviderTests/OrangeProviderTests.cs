@@ -134,6 +134,30 @@ public sealed class OrangeProviderTests
         messages.Calls.Should().Be(0);
     }
 
+    // An unsupported charset makes the token body unreadable; no SMS is sent and failover stays safe.
+    [Fact]
+    public async Task UnreadableTokenResponse_IsAnAuthenticationFailure()
+    {
+        using var tokens = new FixtureHandler((_, _, _) =>
+        {
+            var response = Response(200, """{"token_type":"Bearer","access_token":"token","expires_in":3600}""");
+            response.Content.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("application/json")
+            {
+                CharSet = "x-unsupported-charset"
+            };
+            return Task.FromResult(response);
+        });
+        using var messages = new FixtureHandler((_, _, _) => Task.FromResult(Response(201, OrangeResponseMapperTests.Created)));
+        using var provider = CreateProvider(tokens, messages);
+
+        var result = await Send(provider);
+
+        result.ErrorCode.Should().Be("oauth_invalid_response");
+        result.IsTransientFailure.Should().BeTrue();
+        result.MayHaveBeenAccepted.Should().BeFalse();
+        messages.Calls.Should().Be(0);
+    }
+
     [Theory]
     [InlineData("2250700000000", null, "Hello", "invalid_recipient")]
     [InlineData("+225 0700000000", null, "Hello", "invalid_recipient")]

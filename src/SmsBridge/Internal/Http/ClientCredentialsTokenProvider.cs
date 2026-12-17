@@ -77,6 +77,11 @@ internal sealed class ClientCredentialsTokenProvider(string name, ClientCredenti
         {
             return Failure("oauth_invalid_response", true);
         }
+        catch (InvalidOperationException error) when (error.InnerException is ArgumentException)
+        {
+            // An unsupported charset makes the token body unreadable, as in JsonSmsSender.
+            return Failure("oauth_invalid_response", true);
+        }
         catch (HttpRequestException)
         {
             return Failure("oauth_http_failure", true);

@@ -76,8 +76,32 @@ public sealed class SmsLeopardResponseMapperTests
         result.MayHaveBeenAccepted.Should().BeFalse();
     }
 
+    // Documented account-busy 429: "Nothing was sent and nothing was charged".
+    [Fact]
+    public void AccountBusy_IsTransientAndNotAccepted()
+    {
+        var result = Map("""{"success":false,"message":"Account busy, please retry the request.","recipients":[]}""", 429);
+        result.ErrorCode.Should().Be("account_busy");
+        result.IsTransientFailure.Should().BeTrue();
+        result.MayHaveBeenAccepted.Should().BeFalse();
+    }
+
+    // Only documented recipient statuses are refusals; an unknown status does not confirm one.
+    [Theory]
+    [InlineData("""{"success":true,"recipients":[{"id":"","status":"pending"}]}""", 201)]
+    [InlineData("""{"success":true,"recipients":[{"id":"","status":"sent"}]}""", 200)]
+    public void UnknownRecipientStatus_IsUncertain(string body, int status)
+    {
+        var result = Map(body, status);
+        result.Success.Should().BeFalse();
+        result.ErrorCode.Should().BeNull();
+        result.IsTransientFailure.Should().BeFalse();
+        result.MayHaveBeenAccepted.Should().BeTrue();
+    }
+
     [Theory]
     [InlineData(429, "", "429", true)]
+    [InlineData(429, """{"success":false,"message":"something else","recipients":[{"id":"a","status":"queued"}]}""", "429", true)]
     [InlineData(429, """{"error_code":"something_else"}""", "429", true)]
     [InlineData(500, """{"success":false,"message":"Unable to perform request, please retry.","recipients":[]}""", "500", true)]
     [InlineData(503, "<html>private</html>", "503", true)]

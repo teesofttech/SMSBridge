@@ -18,8 +18,9 @@ and `expires_in`, which the SMS page shows as the string `"3600"` and the OAuth 
 number `3600`; both are accepted. Tokens last an hour and are renewed ten seconds early. An
 API call with an expired token returns 401 with `code: 42` ("Expired credentials"); the
 adapter then discards the token and reports a transient failure without resending the SMS.
-Token endpoint errors (400, 401, 403, 429, 5xx) are reported before any SMS is sent, so they
-allow failover.
+Token endpoint errors are reported before any SMS is sent. 408, 429, 5xx, transport errors
+and unreadable token responses are transient and allow failover; 400, 401 and 403 mean the
+credentials or client were rejected, so they are permanent and do not.
 
 The send operation is `POST /smsmessaging/v1/outbound/{senderAddress}/requests` on
 `https://api.orange.com`, with the sender address URL-encoded in the path
