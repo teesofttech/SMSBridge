@@ -97,6 +97,7 @@ public sealed class DependencyInjectionTests
     [InlineData(SmsProviderType.Eudor, "BaseUrl=https://api.example.com|ApiKey=key|SenderId=MyBrand")]
     [InlineData(SmsProviderType.Sendozi, "ApiKey=key|Sender=MyBrand|Route=transactional")]
     [InlineData(SmsProviderType.Orange, "ClientId=id|ClientSecret=secret|SenderAddress=tel:+2250000")]
+    [InlineData(SmsProviderType.Advanta, "ApiKey=key|PartnerId=1234|Shortcode=ADVANTA")]
     [InlineData(SmsProviderType.MNotify, "ApiKey=key|Sender=MyApp")]
     [InlineData(SmsProviderType.WigalFrog, "ApiKey=key|Username=user|SenderId=MyApp")]
     [InlineData(SmsProviderType.Textbelt, "ApiKey=key")]
