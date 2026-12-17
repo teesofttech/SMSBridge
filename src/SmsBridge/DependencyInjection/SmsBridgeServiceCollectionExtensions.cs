@@ -120,6 +120,8 @@ public static class SmsBridgeServiceCollectionExtensions
                 builder.UseEudor(name, config => BindProviderConfiguration(section, config)),
             [SmsProviderType.Sendozi] = static (builder, name, section) =>
                 builder.UseSendozi(name, config => BindProviderConfiguration(section, config)),
+            [SmsProviderType.Orange] = static (builder, name, section) =>
+                builder.UseOrange(name, config => BindProviderConfiguration(section, config)),
             [SmsProviderType.MNotify] = static (builder, name, section) =>
                 builder.UseMNotify(name, config => BindProviderConfiguration(section, config)),
             [SmsProviderType.WigalFrog] = static (builder, name, section) =>
