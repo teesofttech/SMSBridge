@@ -2081,6 +2081,8 @@ See [Send SMS](https://sendchamp.readme.io/reference/send-sms-api),
 
 ## SMSBoosting
 
+{% include provider-availability.html id="smsboosting" %}
+
 ```csharp
 services.AddSmsBridge(opts =>
     {
