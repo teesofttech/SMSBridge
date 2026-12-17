@@ -120,6 +120,14 @@ public static class SmsBridgeServiceCollectionExtensions
                 builder.UseEudor(name, config => BindProviderConfiguration(section, config)),
             [SmsProviderType.Sendozi] = static (builder, name, section) =>
                 builder.UseSendozi(name, config => BindProviderConfiguration(section, config)),
+            [SmsProviderType.Orange] = static (builder, name, section) =>
+                builder.UseOrange(name, config => BindProviderConfiguration(section, config)),
+            [SmsProviderType.Advanta] = static (builder, name, section) =>
+                builder.UseAdvanta(name, config => BindProviderConfiguration(section, config)),
+            [SmsProviderType.SmsLeopard] = static (builder, name, section) =>
+                builder.UseSmsLeopard(name, config => BindProviderConfiguration(section, config)),
+            [SmsProviderType.OnfonMedia] = static (builder, name, section) =>
+                builder.UseOnfonMedia(name, config => BindProviderConfiguration(section, config)),
             [SmsProviderType.MNotify] = static (builder, name, section) =>
                 builder.UseMNotify(name, config => BindProviderConfiguration(section, config)),
             [SmsProviderType.WigalFrog] = static (builder, name, section) =>

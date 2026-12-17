@@ -2,13 +2,19 @@ using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
 using SmsBridge.Abstractions;
-using SmsBridge.Internal.Http;
-using SmsBridge.Options;
 
-namespace SmsBridge.Providers.Bandwidth;
+namespace SmsBridge.Internal.Http;
 
-internal sealed class BandwidthTokenProvider(string name, BandwidthOptions options, IHttpClientFactory factory,
-    TimeProvider timeProvider) : IDisposable
+/// <summary>Settings for an OAuth 2.0 client-credentials token endpoint that takes HTTP Basic client authentication.</summary>
+internal sealed record ClientCredentialsEndpoint(
+    string DisplayName, string ClientName, string TokenUrl, bool AcceptStringExpiry = false);
+
+/// <summary>
+/// Acquires and caches one OAuth 2.0 client-credentials bearer token per provider instance,
+/// renewing it ten seconds before it expires.
+/// </summary>
+internal sealed class ClientCredentialsTokenProvider(string name, ClientCredentialsEndpoint endpoint,
+    string clientId, string clientSecret, IHttpClientFactory factory, TimeProvider timeProvider) : IDisposable
 {
     private readonly SemaphoreSlim _refreshLock = new(1, 1);
     private CachedToken? _cached;
@@ -29,15 +35,15 @@ internal sealed class BandwidthTokenProvider(string name, BandwidthOptions optio
 
             // Start the lifetime before the request, so network delay cannot extend it.
             var issuedAt = timeProvider.GetTimestamp();
-            using var client = factory.CreateClient(HttpClientNames.BandwidthOAuth);
-            using var request = new HttpRequestMessage(HttpMethod.Post, "https://api.bandwidth.com/api/v1/oauth2/token")
+            using var client = factory.CreateClient(endpoint.ClientName);
+            using var request = new HttpRequestMessage(HttpMethod.Post, endpoint.TokenUrl)
             {
                 Content = new FormUrlEncodedContent(new Dictionary<string, string>
                 {
                     ["grant_type"] = "client_credentials"
                 })
             };
-            var credentials = Encoding.UTF8.GetBytes($"{options.ClientId}:{options.ClientSecret}");
+            var credentials = Encoding.UTF8.GetBytes($"{clientId}:{clientSecret}");
             request.Headers.Authorization = new AuthenticationHeaderValue("Basic", Convert.ToBase64String(credentials));
             request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
             using var response = await client.SendAsync(request, cancellationToken);
@@ -57,8 +63,7 @@ internal sealed class BandwidthTokenProvider(string name, BandwidthOptions optio
                 !IsBearerToken(value) ||
                 !body.TryGetProperty("token_type", out var type) || type.ValueKind != JsonValueKind.String ||
                 !string.Equals(type.GetString(), "Bearer", StringComparison.OrdinalIgnoreCase) ||
-                !body.TryGetProperty("expires_in", out var expiry) || expiry.ValueKind != JsonValueKind.Number ||
-                !expiry.TryGetInt32(out var seconds) ||
+                !body.TryGetProperty("expires_in", out var expiry) || !TryReadExpiry(expiry, out var seconds) ||
                 seconds <= 10)
                 return Failure("oauth_invalid_response", true);
 
@@ -70,6 +75,11 @@ internal sealed class BandwidthTokenProvider(string name, BandwidthOptions optio
         }
         catch (JsonException)
         {
+            return Failure("oauth_invalid_response", true);
+        }
+        catch (InvalidOperationException error) when (error.InnerException is ArgumentException)
+        {
+            // An unsupported charset makes the token body unreadable, as in JsonSmsSender.
             return Failure("oauth_invalid_response", true);
         }
         catch (HttpRequestException)
@@ -93,6 +103,17 @@ internal sealed class BandwidthTokenProvider(string name, BandwidthOptions optio
             Interlocked.CompareExchange(ref _cached, null, cached);
     }
 
+    private bool TryReadExpiry(JsonElement expiry, out int seconds)
+    {
+        seconds = 0;
+        if (expiry.ValueKind == JsonValueKind.Number)
+            return expiry.TryGetInt32(out seconds);
+        // Some providers document expires_in as a JSON string of digits.
+        return endpoint.AcceptStringExpiry && expiry.ValueKind == JsonValueKind.String &&
+            expiry.GetString() is { Length: > 0 and <= 9 } text && text.All(char.IsAsciiDigit) &&
+            int.TryParse(text, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out seconds);
+    }
+
     private bool IsUsable(CachedToken? cached) => cached is not null &&
         timeProvider.GetElapsedTime(cached.IssuedAt) < cached.RefreshAfter;
 
@@ -110,7 +131,7 @@ internal sealed class BandwidthTokenProvider(string name, BandwidthOptions optio
 
     // Token requests cannot submit an SMS. Failover on transient auth failure is safe.
     private TokenResult Failure(string code, bool transient) => new(null,
-        SmsSendResult.Failed(name, code, "Bandwidth OAuth authentication failed before SMS submission.",
+        SmsSendResult.Failed(name, code, $"{endpoint.DisplayName} OAuth authentication failed before SMS submission.",
             isTransient: transient));
 
     public void Dispose() => _refreshLock.Dispose();

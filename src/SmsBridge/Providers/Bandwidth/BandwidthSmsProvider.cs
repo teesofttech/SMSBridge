@@ -8,7 +8,10 @@ namespace SmsBridge.Providers.Bandwidth;
 internal sealed class BandwidthSmsProvider(string name, BandwidthOptions options, IHttpClientFactory factory,
     TimeProvider? timeProvider = null) : ISmsProvider, IDisposable
 {
-    private readonly BandwidthTokenProvider _tokens = new(name, options, factory, timeProvider ?? TimeProvider.System);
+    private static readonly ClientCredentialsEndpoint OAuth = new(
+        "Bandwidth", HttpClientNames.BandwidthOAuth, "https://api.bandwidth.com/api/v1/oauth2/token");
+    private readonly ClientCredentialsTokenProvider _tokens = new(name, OAuth, options.ClientId, options.ClientSecret,
+        factory, timeProvider ?? TimeProvider.System);
     public string Name { get; } = name;
     public SmsProviderType Type => SmsProviderType.Bandwidth;
 

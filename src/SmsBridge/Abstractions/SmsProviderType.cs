@@ -65,5 +65,9 @@ public enum SmsProviderType
     Clickatell = 60,
     SmsLive247 = 61,
     Eudor = 62,
-    Sendozi = 63
+    Sendozi = 63,
+    Orange = 64,
+    Advanta = 65,
+    SmsLeopard = 66,
+    OnfonMedia = 67
 }
