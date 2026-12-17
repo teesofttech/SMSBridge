@@ -3,13 +3,39 @@ name: publish
 on:
   release:
     types: [published]
+  # Publishes an existing release tag again, for example after a failed NuGet push.
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to publish, such as v0.13.0
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  # Lets NuGet trusted publishing exchange the GitHub OIDC token for a short-lived API key.
+  id-token: write
 
 jobs:
   publish:
     runs-on: ubuntu-latest
 
     steps:
+      - name: Resolve release tag
+        id: version
+        env:
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::'$TAG' is not a release tag such as v0.13.0."
+            exit 1
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "value=${TAG#v}" >> "$GITHUB_OUTPUT"
+
       - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ steps.version.outputs.tag }}
 
       - uses: actions/setup-dotnet@v6
         with:
@@ -17,10 +43,6 @@ jobs:
           dotnet-version: |
             10.0.x
             11.0.x
-
-      - name: Extract version from tag
-        id: version
-        run: echo "value=${GITHUB_REF_NAME#v}" >> $GITHUB_OUTPUT
 
       - name: Restore
         run: dotnet restore
@@ -34,5 +56,13 @@ jobs:
       - name: Pack
         run: dotnet build src/SmsBridge/SmsBridge.csproj --configuration Release --no-restore --target:Pack -p:PackageOutputPath=${{ github.workspace }}/artifacts -p:Version=${{ steps.version.outputs.value }}
 
+      # Trusted publishing: no stored API key. The policy on nuget.org trusts this workflow
+      # (teesofttech/SMSBridge, publish.yml) to push new versions of SmsBridge.
+      - name: NuGet login
+        id: nuget-login
+        uses: NuGet/login@v1
+        with:
+          user: Teesofttech
+
       - name: Publish to NuGet
-        run: dotnet nuget push ./artifacts/*.nupkg --api-key ${{ secrets.NUGET_API_KEY }} --source https://api.nuget.org/v3/index.json --skip-duplicate
+        run: dotnet nuget push ./artifacts/*.nupkg --api-key ${{ steps.nuget-login.outputs.NUGET_API_KEY }} --source https://api.nuget.org/v3/index.json --skip-duplicate
