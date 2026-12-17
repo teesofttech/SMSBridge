@@ -42,8 +42,8 @@ SMSPortal REST v3 is available in source and is unreleased. See its
 [setup and scope](providers.html#smsportal).
 
 Sendly, Telerivet, Hubtel, GatewayAPI, 46elks, BulkSMSNigeria, MultiTexter, The SMS Works,
-FireText, SignalWire, Telesign, Sendchamp, SMSBoosting, Clickatell, SMSLive247, Eudor and Sendozi
-are also available in source and are unreleased.
+FireText, SignalWire, Telesign, Sendchamp, SMSBoosting, Clickatell, SMSLive247, Eudor, Sendozi,
+Orange, Advanta Africa, SMSLeopard and Onfon Media are also available in source and are unreleased.
 See the [Sendly](providers.html#sendly), [Telerivet](providers.html#telerivet),
 [Hubtel](providers.html#hubtel), [GatewayAPI](providers.html#gatewayapi),
 [46elks](providers.html#fortysixelks), [BulkSMSNigeria](providers.html#bulksmsnigeria),
@@ -51,5 +51,7 @@ See the [Sendly](providers.html#sendly), [Telerivet](providers.html#telerivet),
 [FireText](providers.html#firetext), [SignalWire](providers.html#signalwire),
 [Telesign](providers.html#telesign), [Sendchamp](providers.html#sendchamp),
 [SMSBoosting](providers.html#smsboosting), [Clickatell](providers.html#clickatell),
-[SMSLive247](providers.html#smslive247), [Eudor](providers.html#eudor) and
-[Sendozi](providers.html#sendozi) setup notes.
+[SMSLive247](providers.html#smslive247), [Eudor](providers.html#eudor),
+[Sendozi](providers.html#sendozi), [Orange](providers.html#orange),
+[Advanta Africa](providers.html#advanta), [SMSLeopard](providers.html#smsleopard) and
+[Onfon Media](providers.html#onfonmedia) setup notes.

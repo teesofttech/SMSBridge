@@ -404,6 +404,10 @@ See the [provider setup guide](https://teesofttech.github.io/SMSBridge/providers
 | SMSLive247 | Unreleased |
 | Eudor | Unreleased |
 | Sendozi | Unreleased |
+| Orange SMS Africa and Middle East | Unreleased |
+| Advanta Africa | Unreleased |
+| SMSLeopard | Unreleased |
+| Onfon Media | Unreleased |
 
 ---
 

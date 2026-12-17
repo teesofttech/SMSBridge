@@ -2261,3 +2261,152 @@ failover. Headers are redacted and redirects are disabled.
 See the [SMS API](https://sendozi.com/docs/sms-api), [errors](https://sendozi.com/docs/errors),
 [rate limits](https://sendozi.com/docs/rate-limits) and the
 [contract verification notes](sendozi-contract-verification.html). No live sends were performed.
+
+## Orange SMS Africa and Middle East {#orange}
+
+{% include provider-availability.html id="orange" %}
+
+```csharp
+.UseOrange("orange", o =>
+{
+    o.ClientId = configuration["Orange:ClientId"];
+    o.ClientSecret = configuration["Orange:ClientSecret"];
+    o.SenderAddress = "tel:+2250000";   // the country sender number, here Côte d'Ivoire
+    o.SenderName = "MonService";        // optional approved sender name, up to 11 characters
+})
+```
+
+Configuration uses `Type = Orange` with `ClientId`, `ClientSecret`, `SenderAddress` and an
+optional `SenderName`. `SenderAddress` is the country sender number from the Orange table,
+written as `tel:+2250000`, `+2250000` or `2250000`: for example `tel:+2210000` for Senegal,
+`tel:+2370000` for Cameroon or `tel:+2430000` for DR Congo. Without `SenderName` Orange uses
+its default sender; some countries now require an approved, whitelisted sender name.
+
+The adapter gets an OAuth v3 token with `POST https://api.orange.com/oauth/v3/token`,
+`grant_type=client_credentials` and HTTP Basic client authentication, and reuses it until ten
+seconds before it expires (one hour). It then sends one JSON
+`POST https://api.orange.com/smsmessaging/v1/outbound/tel%3A%2B{sender}/requests` with
+`Authorization: Bearer {token}` and an `outboundSMSMessageRequest` holding `address`
+(`tel:` plus the recipient), `senderAddress`, the optional `senderName` and
+`outboundSMSTextMessage.message`. `SmsMessage.To` must be in international format with a
+leading `+`, such as `+2250700000000`. `SmsMessage.From` overrides `SenderName`.
+
+HTTP 201 returns success; the resource ID at the end of `resourceURL` is the message ID,
+which delivery receipts refer to. `serviceException` and `policyException` IDs (such as
+`SVC0004` or `POL0001`) and Orange's numeric error codes are kept in `ErrorCode`; their text is
+not copied. 400, 401, 403, 404 and other 4xx are permanent. Code 42 (expired credentials)
+discards the token and is transient, without resending the message. Code 53 (too many
+requests, on 429 or 403) is a refusal, so it is transient and allows failover. Token failures
+happen before any SMS is sent, so they allow failover too. 409, any other 429, 408/5xx,
+timeouts, ambiguous transport errors, a 3xx and a 201 without a resource ID are reported as
+possibly accepted and suppress failover. Headers are redacted and redirects are disabled on
+both the token and the SMS client.
+
+See [getting started](https://developer.orange.com/apis/sms/getting-started), the
+[API reference](https://developer.orange.com/apis/sms/api-reference), the
+[OAuth guide](https://developer.orange.com/tech_guide/2-legged-oauth-2-v3/) and the
+[contract verification notes](orange-contract-verification.html). No live sends were performed.
+
+## Advanta Africa {#advanta}
+
+{% include provider-availability.html id="advanta" %}
+
+```csharp
+.UseAdvanta("advanta", o =>
+{
+    o.ApiKey = configuration["Advanta:ApiKey"];
+    o.PartnerId = configuration["Advanta:PartnerId"];
+    o.Shortcode = "ADVANTA";   // the sender ID or shortcode assigned to the account (case-sensitive)
+})
+```
+
+Configuration uses `Type = Advanta` with `ApiKey`, `PartnerId` and `Shortcode`. Use the
+account's API key, not an app key.
+
+The adapter sends one JSON `POST https://quicksms.advantasms.com/api/services/sendsms` with
+`apikey`, `partnerID`, `message`, `shortcode` and `mobile`; Advanta takes the credentials in
+the body. `SmsMessage.To` is one number such as `+254700000000`, `254700000000` or
+`0700000000`; a leading `+` is removed. Advanta documents GSM-7 messages. `SmsMessage.From`
+overrides `Shortcode`.
+
+Advanta reports the result in the body, even with HTTP 200. A single `responses` entry with
+`response-code` 200 and a `messageid` (string or integer) returns success. Any other code is
+kept in `ErrorCode` and is permanent, for example 1001 (invalid sender ID), 1003 (invalid
+mobile number), 1004 (low bulk credits) or 1006 (invalid credentials, returned at the top
+level). 1005 and 1007 (system error) and 4090 (internal error) are transient and reported as
+possibly accepted. Other 4xx are permanent; 408, 429, 5xx, timeouts, ambiguous transport
+errors, a 3xx and unexpected acknowledgements are reported as possibly accepted and suppress
+failover. Headers are redacted and redirects are disabled.
+
+See [send SMS](https://developers.advantasms.com/sms-api/send-sms.html),
+[response codes](https://developers.advantasms.com/sms-api/codes.html) and the
+[contract verification notes](advanta-contract-verification.html). No live sends were performed.
+
+## SMSLeopard
+
+{% include provider-availability.html id="smsleopard" %}
+
+```csharp
+.UseSmsLeopard("smsleopard", o =>
+{
+    o.ApiKey = configuration["SmsLeopard:ApiKey"];
+    o.ApiSecret = configuration["SmsLeopard:ApiSecret"];
+    o.Source = "MyBrand";   // an assigned sender ID; SMS_Leopard for testing
+})
+```
+
+Configuration uses `Type = SmsLeopard` with `ApiKey`, `ApiSecret` and `Source`.
+
+The adapter sends one JSON `POST https://api.smsleopard.com/v1/sms/send` with HTTP Basic
+authentication (`ApiKey:ApiSecret`) and `source`, `message` and one `destination` number.
+`SmsMessage.To` is sent with its country code and without the `+`, as the docs ask, for
+example `254700000000`. `SmsMessage.From` overrides `Source`.
+
+The single recipient's `status` decides the result. `queued` with an `id` returns success
+with `Queued`. Any other documented status, such as `invalid_phone`, `in_denylist`,
+`restricted_send_time` or `airtel_message_length_exceeded`, is kept in `ErrorCode` and is
+permanent, both inside an HTTP 201 and in the 400 "no valid recipients" response. Other 400,
+401 and 404 responses (insufficient balance, invalid credentials, unknown sender ID) are
+permanent with the HTTP status; their messages are not copied. 429 with
+`error_code: too_many_requests` is a refusal, so it is transient and allows failover. Any
+other 429, 408/5xx, timeouts, ambiguous transport errors, a 3xx and unexpected
+acknowledgements are reported as possibly accepted and suppress failover. Headers are
+redacted and redirects are disabled.
+
+See the [SMS API](https://developers.smsleopard.com/sms-api),
+[sending a single SMS](https://developers.smsleopard.com/sms-api/how-to-send-sms/send-single-sms)
+and the [contract verification notes](smsleopard-contract-verification.html). No live sends
+were performed.
+
+## Onfon Media {#onfonmedia}
+
+{% include provider-availability.html id="onfonmedia" %}
+
+```csharp
+.UseOnfonMedia("onfon", o =>
+{
+    o.AccessKey = configuration["Onfon:AccessKey"];
+    o.ApiKey = configuration["Onfon:ApiKey"];
+    o.ClientId = configuration["Onfon:ClientId"];
+    o.SenderId = "MyBrand";   // approved sender ID
+})
+```
+
+Configuration uses `Type = OnfonMedia` with `AccessKey`, `ApiKey`, `ClientId` and `SenderId`.
+
+The adapter sends one JSON `POST https://api.onfonmedia.co.ke/v1/sms/SendBulkSMS` with the
+`AccessKey` header and `SenderId`, `IsUnicode`, `IsFlash` (false), `ApiKey`, `ClientId` and
+one `MessageParameters` entry with `Number` and `Text`. `IsUnicode` is set when the text is
+not GSM-7. `SmsMessage.To` is sent with its country code and without the `+`, for example
+`254703012012`. `SmsMessage.From` overrides `SenderId`.
+
+`ErrorCode` 0 with a `MessageId` for the number returns success. Any other `ErrorCode` is a
+permanent failure, even with HTTP 200; Onfon does not publish its error codes, so the code is
+kept and the description is not copied. Other 4xx are permanent; 408, 429, 5xx, timeouts,
+ambiguous transport errors, a 3xx and unexpected acknowledgements are reported as possibly
+accepted and suppress failover. Headers are redacted and redirects are disabled.
+
+See [sending MT SMS](https://www.docs.onfonmedia.co.ke/rest/sms/),
+[authentication](https://www.docs.onfonmedia.co.ke/rest/authentication/) and the
+[contract verification notes](onfonmedia-contract-verification.html). No live sends were
+performed.

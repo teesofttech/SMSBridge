@@ -3,6 +3,9 @@ providers:
   - name: "46elks"
     id: fortysixelks
     availability: unreleased
+  - name: "Advanta Africa"
+    id: advanta
+    availability: unreleased
   - name: "Africa's Talking"
     id: africas-talking
     availability: nuget
@@ -102,6 +105,12 @@ providers:
   - name: "NextSMS"
     id: nextsms
     availability: nuget
+  - name: "Onfon Media"
+    id: onfonmedia
+    availability: unreleased
+  - name: "Orange SMS Africa and Middle East"
+    id: orange
+    availability: unreleased
   - name: "Plivo"
     id: plivo
     availability: nuget
@@ -132,6 +141,9 @@ providers:
   - name: "Sinch"
     id: sinch
     availability: nuget
+  - name: "SMSLeopard"
+    id: smsleopard
+    availability: unreleased
   - name: "SMSLive247"
     id: smslive247
     availability: unreleased
